@@ -128,7 +128,7 @@ section.controls{margin:14px auto 0;max-width:620px;width:calc(100% - 20px)}
 .tt{position:absolute;z-index:9;top:1.2%;right:3%;font:700 2.4cqw system-ui,Arial;color:#fff0ce;background:#0009;padding:.6cqw 1.8cqw;border-radius:99px}.tt:empty{display:none}
 html.live header,html.live section.controls{display:none}html.live body{padding:0}
 .tt{transition:opacity .6s}
-html.live,html.live body{overflow:hidden;height:100%;margin:0;padding:0;background:#0a0806}
+html.live,html.live body{overflow:hidden;height:100%;margin:0;padding:0;background:linear-gradient(#3a1d0c,#1c0e06 60%,#120904)}
 html.live .live-dot{left:calc((1 - var(--f,1))*50% + 4%);top:calc(3% + env(safe-area-inset-top,0px))}html.live .tt{right:calc((1 - var(--f,1))*50% + 3%);top:calc(1.2% + env(safe-area-inset-top,0px))}html.live .board{left:calc((1 - var(--f,1))*50% + 2%);right:calc((1 - var(--f,1))*50% + 2%)}
 .fshint{position:absolute;z-index:9;left:50%;top:1.2%;transform:translateX(-50%);background:#000b;color:#fff;font:700 2.6cqw system-ui,Arial;padding:.8cqw 2.4cqw;border-radius:99px;white-space:nowrap;transition:opacity .6s}
 </style></head>
@@ -266,7 +266,7 @@ if(window.TT_LIVE){const tt=$('tt'),B=t=>{tt.textContent='TikTok: '+t;tt.style.o
  es.onerror=()=>B('reconnecting…');
  setInterval(()=>fetch('/ping').catch(()=>{}),240000)}
 if(window.TT_LIVE&&document.documentElement.classList.contains('live')){
- const root=document.documentElement,fit=()=>{const W=innerWidth,H=innerHeight,sw=Math.max(W,H/1.787);scene.style.maxWidth='none';scene.style.width=sw+'px';scene.style.margin='0 0 0 '+((W-sw)/2)+'px';root.style.setProperty('--f',W/sw)};
+ const root=document.documentElement,fit=()=>{const W=innerWidth,H=innerHeight,sw=Math.min(W,H/1.787);scene.style.maxWidth='none';scene.style.width=sw+'px';scene.style.margin='0 0 0 '+((W-sw)/2)+'px';root.style.setProperty('--f',1)};
  fit();addEventListener('resize',fit);
  const hint=document.createElement('div');hint.className='fshint';hint.textContent='Tap once for fullscreen';scene.appendChild(hint);
  setTimeout(()=>{hint.style.opacity=0},8000);
