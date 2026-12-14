@@ -126,6 +126,11 @@ section.controls{margin:14px auto 0;max-width:620px;width:calc(100% - 20px)}
 .card.mini .nm{font-size:2.9cqw;margin-top:.6cqw}
 .card.mini .cnt{font-size:2.3cqw;margin-top:.3cqw}
 .card.mini .ty2,.card.mini i{display:none}
+.card.tag{min-width:0}
+html.live .fl{display:none}
+.card.tag .frame{padding:.6cqw .8cqw;justify-content:center}
+.card.tag .nm{font-size:3.3cqw;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .card.mini .msg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:1.9cqw;line-height:1.2;margin:.5cqw .4cqw 0}
 
 .fire{display:none;position:fixed;left:0;right:0;bottom:0;height:34vh;z-index:2;pointer-events:none;overflow:hidden}
@@ -149,7 +154,7 @@ html.live #spk{display:block}
 .em{position:absolute;bottom:4vh;width:.9vw;height:.9vw;border-radius:50%;background:#ffd36a;box-shadow:0 0 1.2vw #ff9a2a;opacity:0;animation:ember linear infinite}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(3vw,-18vh);opacity:0}}
 .gs{display:none}
-html.live .gs{display:flex;flex-direction:column;gap:1.2cqw;position:absolute;right:1.5%;top:56%;z-index:5;pointer-events:none}
+html.live .gs{display:none;flex-direction:column;gap:1.2cqw;position:absolute;right:1.5%;top:56%;z-index:5;pointer-events:none}
 .gs i{font-style:normal;display:flex;align-items:center;gap:.8cqw;background:#000a;border-radius:99px;padding:.5cqw 1.8cqw .5cqw 1cqw;font-size:4.6cqw;line-height:1.1;color:#fff0ce;box-shadow:0 .4cqw 1cqw #0008}
 .gs b{font-size:2.6cqw;font-weight:800}
 html.live .led,html.live .live-dot,html.live .ban{display:none}
@@ -212,7 +217,7 @@ const XMAS=['Merry Christmas, {n}! Thank you for the gift.','Happy holidays, {n}
 const BACK=['You are back! Thank you again, {n}.','Our favorite regular is here: thanks, {n}!','{n}, you keep spoiling us. Thank you!'];
 const TOPM=['{n} is our #1 supporter tonight!','Tonight\'s star supporter: {n}. Thank you!'];
 const SHORT=['Thank you for being here!','You made our day!','Merry Christmas, {n}!','Warm thanks, {n}!','You are wonderful!','Happy holidays, {n}!','Thank you, {n}, you are kind!','Wishing you a lovely Christmas!','Your kindness warms our hearts!'];
-function pickMsg(l,pool,name,x,short){if(short){const R=a=>a[Math.floor(Math.random()*a.length)];return R(SHORT).replace(/\{n\}/g,esc(name.replace(/^@/,'')))}const R=a=>a[Math.floor(Math.random()*a.length)],n=name.replace(/^@/,'');let t;
+function pickMsg(l,pool,name,x,short){if(short||(x&&x.eng)){const R=a=>a[Math.floor(Math.random()*a.length)];return R(SHORT).replace(/\{n\}/g,esc(name.replace(/^@/,'')))}const R=a=>a[Math.floor(Math.random()*a.length)],n=name.replace(/^@/,'');let t;
  const top=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0];
  if(top&&top[0]===name&&top[1]>=20&&Math.random()<.7)t=R(TOPM);
  else if(x&&x.gift&&!/^rose$/i.test(x.gift)&&Math.random()<.6)t='Thank you for the '+esc(x.gift)+', {n}! You are amazing.';
@@ -241,13 +246,13 @@ function updGoal(){if(window.TT_LIVE)while(score>=goal)goal+=200;$('gfill').styl
 function sendGift(l,n,x){n=n||$('supporter').value.trim()||'@YourSupporter';lastAct=Date.now();inviteShown=false;
  const now=Date.now();combo=now-lastGift<7000?combo+1:1;lastGift=now;if(combo>=3&&!window.TT_LIVE)banner('🔥 COMBO ×'+combo+'!',1800);
  x=x||{};x.ret=!!totals[n];const cv=x.coins!=null?x.coins:VAL[l];
- if(['small','medium','bundle'].includes(l)){const q=queue.find(e=>e[1]===n&&e[0]===l);if(q){q[2]=q[2]||{};q[2].count=(q[2].count||T[l][3])+(x.count||T[l][3]);if(q[2].coins!=null)q[2].coins+=cv;score+=cv;totals[n]=(totals[n]||0)+cv;updGoal();$('status').textContent=queue.length+' gifts waiting';return}}
+ if(['small','medium','bundle'].includes(l)&&!(x&&x.eng)){const q=queue.find(e=>e[1]===n&&e[0]===l&&!(e[2]&&e[2].eng));if(q){q[2]=q[2]||{};q[2].count=(q[2].count||T[l][3])+(x.count||T[l][3]);if(q[2].coins!=null)q[2].coins+=cv;score+=cv;totals[n]=(totals[n]||0)+cv;updGoal();$('status').textContent=queue.length+' gifts waiting';return}}
  score+=cv;totals[n]=(totals[n]||0)+cv;updGoal();
  if(!window.TT_LIVE&&score>=goal){goldLeft=3;goal+=200;updGoal();banner('🎯 GOAL REACHED! THE NEXT 3 CARDS PRINT GOLDEN!',4200);burst(['🎉','✨','🌹','💛'],28)}
  queue.push([l,n,x]);$('status').textContent=queue.length+(queue.length===1?' gift waiting':' gifts waiting');runQueue()}
-function mk(l,name,x){if(l==='invite'){const q=document.createElement('div');q.className='card s invite solo';q.innerHTML='<div class="frame"><div class="ph">📷</div><div class="ty2">Your photo here!</div><div class="nm">Send a 🌹 and get printed LIVE</div></div>';return q}
+function mk(l,name,x){if(x&&x.eng){const q=document.createElement('div');q.className='card s mini tag';q.innerHTML='<div class="frame"><div class="nm"><b>♥</b> '+esc(name)+' <b>♥</b></div></div>';return q}if(l==='invite'){const q=document.createElement('div');q.className='card s invite solo';q.innerHTML='<div class="frame"><div class="ph">📷</div><div class="ty2">Your photo here!</div><div class="nm">Send a 🌹 and get printed LIVE</div></div>';return q}
  const d=T[l],c=document.createElement('div'),m=MSG[l],msg=pickMsg(l,m,name,x,d[0]===1),h=(x&&x.uid)||name.replace(/^@/,''),img='<div class="ph"><img data-n="'+esc(name)+'" onerror="this.onerror=null;this.src=avatar(this.dataset.n)" src="'+(x&&x.pic?esc(x.pic):(photo||avatar(name)))+'"></div>',
- nm='<div class="nm"><b>♥</b> '+esc(name)+' <b>♥</b></div>',cnt='<div class="cnt">'+(x&&x.gift&&!/^rose$/i.test(x.gift)?'🎁 '+esc(x.gift)+(x.count>1?' ×'+x.count:''):'🌹 ×'+((x&&x.count)||d[3]))+'</div>';c.className='card '+d[1]+(d[0]===1?' mini':'');const gold=goldLeft>0;if(gold)goldLeft--;
+ nm='<div class="nm"><b>♥</b> '+esc(name)+' <b>♥</b></div>',cnt='<div class="cnt">'+(x&&x.eng?'':x&&x.gift&&!/^rose$/i.test(x.gift)?'🎁 '+esc(x.gift)+(x.count>1?' ×'+x.count:''):'🌹 ×'+((x&&x.count)||d[3]))+'</div>';c.className='card '+d[1]+(d[0]===1?' mini':'');const gold=goldLeft>0;if(gold)goldLeft--;
  if(d[0]===2)c.innerHTML='<div class="frame">'+img+(d[2]?'<div class="cr">'+d[2]+'</div>':'')+'<i class="lt a">'+LANT+'</i><i class="lt b">'+LANT+'</i><i class="fw a">'+FLOW+'</i><i class="fw b">'+FLOW+'</i><i class="fw c">'+FLOW+'</i><div class="ty"><i class="ht">'+HEART+'</i><span>thank you!</span></div>'+nm+'<div class="stamp">'+d[5]+'</div>'+cnt+'</div><div class="hl">'+esc(HL[l](h))+'</div><div class="fl">Show some love: follow @'+esc(h)+'!</div><div class="msg">'+msg+'</div>';
  else c.innerHTML='<div class="frame">'+(d[1]==='m'?'<i class="fw a">'+FLOW+'</i><i class="fw b">'+FLOW+'</i>':'')+img+'<div class="ty2">thank you!</div>'+nm+'<div class="msg">'+msg+'</div>'+cnt+'</div>';
  if(gold)c.querySelector('.frame').insertAdjacentHTML('beforeend','<div class="gtag">★ GOLDEN</div>');
@@ -262,6 +267,7 @@ function layout(row,cards,big){const R=Math.random,xmin=23.5,xmax=77.5,rr=m=>(R(
  const offs=[R()*3,5+R()*9];if(R()<.5)offs.reverse();
  cards.forEach((c,i)=>{let W,H,s,rot,v,t;
   if(big){W=56;H=full?92:82;s=full?.955+R()*.02:.6+R()*.13;rot=full?rr(1.2):rr(6)}
+  else if(c.classList.contains('tag')){W=24;H=7.5+R()*1.5;s=.85+R()*.2;rot=rr(4)}
   else{const isM=c.classList.contains('m');W=27;H=W*(1.02+R()*.2);s=(isM?.9:.8)+R()*.42;rot=rr(5)}
   const vw=W*s+1.5;
   if(big){v=full?xmin+(xmax-xmin-W*s)/2:xmin+1+R()*Math.max(0,xmax-xmin-vw-2);t=full?R()*1.5:R()*4}
@@ -302,7 +308,7 @@ if(window.TT_LIVE){const tt=$('tt'),B=t=>{tt.textContent='TikTok: '+t;tt.style.o
  const es=new EventSource('/events');
  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
   if(m.type==='status')B(m.state==='connected'?'● connected':m.msg);
-  else if(m.type==='gift')sendGift(tierFor(m.coins,m.count),m.nick||m.user,{uid:m.user,pic:m.pic,count:m.count,coins:m.coins,gift:m.gift})};
+  else if(m.type==='gift'){const E=/^(member)$/.test(m.gift);sendGift(E?'small':tierFor(m.coins,m.count),m.nick||m.user,E?{uid:m.user,pic:m.pic,count:1,coins:0,eng:1}:{uid:m.user,pic:m.pic,count:m.count,coins:m.coins,gift:m.gift})}};
  es.onerror=()=>B('reconnecting…');
  setInterval(()=>fetch('/ping').catch(()=>{}),240000)}
 if(window.TT_LIVE&&document.documentElement.classList.contains('live')){

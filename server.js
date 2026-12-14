@@ -35,6 +35,28 @@ function findPic(u) {
   for (const v of Object.values(u)) { const f = isObj(v) ? firstUrl(v) : undefined; if (typeof f === 'string' && f.startsWith('http') && /avatar|tiktokcdn|p16|p77|p19/.test(f)) return f; }
   return '';
 }
+
+// Engagement cards: a small card for comments, follows, shares and joins (free, one per person per cooldown)
+const engSeen = new Map();
+const ENG = { chat: 90000, member: 900000, follow: 86400000, share: 600000 };
+function onEngage(kind, d) {
+  try {
+    lastEvt = Date.now();
+    const u = findUser(d);
+    const uid = u.uniqueId || u.displayId || d.uniqueId || d.nickname || '';
+    if (!uid) return;
+    const key = kind + '|' + uid, now = Date.now();
+    if (engSeen.has(key) && now - engSeen.get(key) < ENG[kind]) return;
+    if (now - lastEng < 3500) return; // never print faster than one card every 3.5 s
+    engSeen.set(key, now); lastEng = now;
+    if (engSeen.size > 3000) for (const [k, t] of engSeen) if (now - t > 900000) engSeen.delete(k);
+    const nick = u.nickname || d.nickname || uid;
+    const o = { type: 'gift', user: uid, nick, pic: findPic(u) || d.profilePictureUrl || '', per: 1, count: 1, coins: 1, gift: kind };
+    console.log('[engage]', kind, uid);
+    send(o);
+  } catch (e) { console.log('[engage error]', e?.message || e); }
+}
+let lastEng = 0;
 const seen = new Map();
 function dup(key) {
   const now = Date.now();
@@ -44,6 +66,7 @@ function dup(key) {
   return false;
 }
 function onGift(d) {
+  if (process.env.GIFT_CARDS === '0') return; // set GIFT_CARDS=0 to stop printing gift cards
   const mid = d.common?.msgId || d.msgId || d.common?.logId || d.logId;
   const sig = mid ? 'id:' + mid : 'sig:' + (d.user?.userId || d.user?.uniqueId || d.common?.describe) + '|' + (d.giftId || d.giftDetails?.id || '') + '|' + (d.repeatCount || 1) + '|' + (d.groupId || d.common?.createTime || '');
   if (dup(sig)) { console.log('[gift] duplicate ignored', sig); return; }
@@ -86,6 +109,7 @@ async function start() {
   try {
     conn = new Conn(USER, process.env.EULER_API_KEY ? { apiKey: process.env.EULER_API_KEY } : {});
     conn.on(GIFT, onGift);
+    for (const k of ['member']) conn.on(TTL.WebcastEvent?.[k.toUpperCase()] ?? k, d => onEngage(k, d));
     for (const ev of ['chat', 'member', 'like', 'roomUser']) conn.on(TTL.WebcastEvent?.[ev.toUpperCase()] ?? TTL.WebcastEvent?.[ev === 'roomUser' ? 'ROOM_USER' : ev.toUpperCase()] ?? ev, () => { lastEvt = Date.now(); });
     conn.on('disconnected', () => { status('disconnected', 'disconnected, retrying'); retryLater(); });
     conn.on('error', e => console.log('[conn error]', e?.message || e));
