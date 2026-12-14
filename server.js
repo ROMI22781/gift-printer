@@ -35,7 +35,18 @@ function findPic(u) {
   for (const v of Object.values(u)) { const f = isObj(v) ? firstUrl(v) : undefined; if (typeof f === 'string' && f.startsWith('http') && /avatar|tiktokcdn|p16|p77|p19/.test(f)) return f; }
   return '';
 }
+const seen = new Map();
+function dup(key) {
+  const now = Date.now();
+  for (const [k, t] of seen) if (now - t > 120000) seen.delete(k);
+  if (seen.has(key)) return true;
+  seen.set(key, now);
+  return false;
+}
 function onGift(d) {
+  const mid = d.common?.msgId || d.msgId || d.common?.logId || d.logId;
+  const sig = mid ? 'id:' + mid : 'sig:' + (d.user?.userId || d.user?.uniqueId || d.common?.describe) + '|' + (d.giftId || d.giftDetails?.id || '') + '|' + (d.repeatCount || 1) + '|' + (d.groupId || d.common?.createTime || '');
+  if (dup(sig)) { console.log('[gift] duplicate ignored', sig); return; }
   if (logged++ < 4) { try { const { common, ...rest } = d; console.log('[raw gift keys]', Object.keys(d).join(','), JSON.stringify(rest).slice(0, 1800)); } catch (_) {} }
   const type = d.giftType ?? d.giftDetails?.giftType;
   if (type === 1 && !d.repeatEnd) return;               // streak still running: wait for the final message
@@ -61,7 +72,7 @@ function retryLater() {
 
 async function start() {
   if (!USER) return status('error', 'TIKTOK_USERNAME is not set');
-  try { await conn?.disconnect?.(); } catch (_) {}
+  try { conn?.removeAllListeners?.(); await conn?.disconnect?.(); } catch (_) {}
   status('connecting', 'connecting to @' + USER + ' …');
   try {
     conn = new Conn(USER, process.env.EULER_API_KEY ? { apiKey: process.env.EULER_API_KEY } : {});
