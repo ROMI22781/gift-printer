@@ -122,16 +122,17 @@ section.controls{margin:14px auto 0;max-width:620px;width:calc(100% - 20px)}
 .flash{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at 50% 40%,#ffe9a8cc,#ffd25a55 45%,transparent 70%);animation:flash 1s ease-out forwards}
 @keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 .card.mini .frame{padding:.8cqw .6cqw;justify-content:center}
-.card.mini .ph{width:14.5cqw}
-.card.mini .nm{font-size:3.1cqw;margin-top:.7cqw}
+.card.mini .ph{width:12.5cqw}
+.card.mini .nm{font-size:2.9cqw;margin-top:.6cqw}
 .card.mini .cnt{font-size:2.3cqw;margin-top:.3cqw}
-.card.mini .ty2,.card.mini .msg,.card.mini i{display:none}
+.card.mini .ty2,.card.mini i{display:none}
+.card.mini .msg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:1.9cqw;line-height:1.2;margin:.5cqw .4cqw 0}
 .cf{position:absolute;z-index:8;pointer-events:none;font-style:normal;opacity:0;animation:cfall linear forwards}
 @keyframes cfall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(70cqw) rotate(360deg)}}
 .row{display:block;padding:0}.row:after{display:none}
 .card{position:absolute;height:auto}
 .tt{position:absolute;z-index:9;top:1.2%;right:3%;font:700 2.4cqw system-ui,Arial;color:#fff0ce;background:#0009;padding:.6cqw 1.8cqw;border-radius:99px}.tt:empty{display:none}
-html.live header,html.live section.controls{display:none}html.live body{padding:0}
+html.live header,html.live section.controls,html.live .board{display:none}html.live body{padding:0}
 .tt{transition:opacity .6s}
 html.live,html.live body{overflow:hidden;height:100%;margin:0;padding:0;background:linear-gradient(#3a1d0c,#1c0e06 60%,#120904)}
 html.live .live-dot{left:calc((1 - var(--f,1))*50% + 4%);top:1.4%}html.live .tt{right:calc((1 - var(--f,1))*50% + 3%);top:1.2%}html.live .chips{position:absolute;left:0;right:0;top:-15.2cqw;pointer-events:none}html.live .chip{padding:.5cqw .3cqw}html.live .chip b{font-size:2.8cqw}html.live .chip span{font-size:1.6cqw}html.live .board{left:calc((1 - var(--f,1))*50% + 14%);right:calc((1 - var(--f,1))*50% + 14%);top:14.9%;bottom:auto;height:3.3%;padding:.4cqw 1.6cqw;border-radius:1.2cqw}
@@ -182,7 +183,8 @@ bundle:['Ten roses, ten reasons to smile. Thank you!','A whole bouquet of kindne
 const XMAS=['Merry Christmas, {n}! Thank you for the gift.','Happy holidays, {n}! You made our LIVE brighter.','Warm Christmas wishes to you, {n}!'];
 const BACK=['You are back! Thank you again, {n}.','Our favorite regular is here: thanks, {n}!','{n}, you keep spoiling us. Thank you!'];
 const TOPM=['{n} is our #1 supporter tonight!','Tonight\'s star supporter: {n}. Thank you!'];
-function pickMsg(l,pool,name,x){const R=a=>a[Math.floor(Math.random()*a.length)],n=name.replace(/^@/,'');let t;
+const SHORT=['Thank you for being here!','You made our day!','Merry Christmas, {n}!','Warm thanks, {n}!','You are wonderful!','Happy holidays, {n}!','Thank you, {n}, you are kind!','Wishing you a lovely Christmas!','Your kindness warms our hearts!'];
+function pickMsg(l,pool,name,x,short){if(short){const R=a=>a[Math.floor(Math.random()*a.length)];return R(SHORT).replace(/\{n\}/g,esc(name.replace(/^@/,'')))}const R=a=>a[Math.floor(Math.random()*a.length)],n=name.replace(/^@/,'');let t;
  const top=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0];
  if(top&&top[0]===name&&top[1]>=20&&Math.random()<.7)t=R(TOPM);
  else if(x&&x.gift&&!/^rose$/i.test(x.gift)&&Math.random()<.6)t='Thank you for the '+esc(x.gift)+', {n}! You are amazing.';
@@ -216,7 +218,7 @@ function sendGift(l,n,x){n=n||$('supporter').value.trim()||'@YourSupporter';last
  if(!window.TT_LIVE&&score>=goal){goldLeft=3;goal+=200;updGoal();banner('🎯 GOAL REACHED! THE NEXT 3 CARDS PRINT GOLDEN!',4200);burst(['🎉','✨','🌹','💛'],28)}
  queue.push([l,n,x]);$('status').textContent=queue.length+(queue.length===1?' gift waiting':' gifts waiting');runQueue()}
 function mk(l,name,x){if(l==='invite'){const q=document.createElement('div');q.className='card s invite solo';q.innerHTML='<div class="frame"><div class="ph">📷</div><div class="ty2">Your photo here!</div><div class="nm">Send a 🌹 and get printed LIVE</div></div>';return q}
- const d=T[l],c=document.createElement('div'),m=MSG[l],msg=pickMsg(l,m,name,x),h=(x&&x.uid)||name.replace(/^@/,''),img='<div class="ph"><img data-n="'+esc(name)+'" onerror="this.onerror=null;this.src=avatar(this.dataset.n)" src="'+(x&&x.pic?esc(x.pic):(photo||avatar(name)))+'"></div>',
+ const d=T[l],c=document.createElement('div'),m=MSG[l],msg=pickMsg(l,m,name,x,d[0]===1),h=(x&&x.uid)||name.replace(/^@/,''),img='<div class="ph"><img data-n="'+esc(name)+'" onerror="this.onerror=null;this.src=avatar(this.dataset.n)" src="'+(x&&x.pic?esc(x.pic):(photo||avatar(name)))+'"></div>',
  nm='<div class="nm"><b>♥</b> '+esc(name)+' <b>♥</b></div>',cnt='<div class="cnt">'+(x&&x.gift&&!/^rose$/i.test(x.gift)?'🎁 '+esc(x.gift)+(x.count>1?' ×'+x.count:''):'🌹 ×'+((x&&x.count)||d[3]))+'</div>';c.className='card '+d[1]+(d[0]===1?' mini':'');const gold=goldLeft>0;if(gold)goldLeft--;
  if(d[0]===2)c.innerHTML='<div class="frame">'+img+(d[2]?'<div class="cr">'+d[2]+'</div>':'')+'<i class="lt a">'+LANT+'</i><i class="lt b">'+LANT+'</i><i class="fw a">'+FLOW+'</i><i class="fw b">'+FLOW+'</i><i class="fw c">'+FLOW+'</i><div class="ty"><i class="ht">'+HEART+'</i><span>thank you!</span></div>'+nm+'<div class="stamp">'+d[5]+'</div>'+cnt+'</div><div class="hl">'+esc(HL[l](h))+'</div><div class="fl">Show some love: follow @'+esc(h)+'!</div><div class="msg">'+msg+'</div>';
  else c.innerHTML='<div class="frame">'+(d[1]==='m'?'<i class="fw a">'+FLOW+'</i><i class="fw b">'+FLOW+'</i>':'')+img+'<div class="ty2">thank you!</div>'+nm+'<div class="msg">'+msg+'</div>'+cnt+'</div>';
@@ -232,7 +234,7 @@ function layout(row,cards,big){const R=Math.random,xmin=23.5,xmax=77.5,rr=m=>(R(
  const offs=[R()*3,5+R()*9];if(R()<.5)offs.reverse();
  cards.forEach((c,i)=>{let W,H,s,rot,v,t;
   if(big){W=56;H=full?92:82;s=full?.955+R()*.02:.6+R()*.13;rot=full?rr(1.2):rr(6)}
-  else{const isM=c.classList.contains('m');W=26;H=W*(.84+R()*.2);s=(isM?.9:.8)+R()*.42;rot=rr(5)}
+  else{const isM=c.classList.contains('m');W=27;H=W*(1.02+R()*.2);s=(isM?.9:.8)+R()*.42;rot=rr(5)}
   const vw=W*s+1.5;
   if(big){v=full?xmin+(xmax-xmin-W*s)/2:xmin+1+R()*Math.max(0,xmax-xmin-vw-2);t=full?R()*1.5:R()*4}
   else if(n===2){v=i===0?xmin+1+R()*4:xmax-vw-1-R()*4;t=offs[i]}
@@ -261,7 +263,7 @@ async function clearBoard(){if(busy){$('status').textContent='Please wait until 
 const NAMES=['Timo','Apis','marta','The Best','Kunigas','VuThanh','pikehunter','MICHI','Petya','Dian_d63','Wilson','jenoskae'];
 function toggleAuto(){if(autoT){clearInterval(autoT);autoT=null;$('autoBtn').textContent='▶ AUTO LIVE';return}$('autoBtn').textContent='■ STOP AUTO';
  const tick=()=>{const r=Math.random(),l=r<.5?'small':r<.7?'medium':r<.82?'bundle':r<.93?'large':r<.97?'royal':'limited';sendGift(l,NAMES[Math.floor(Math.random()*NAMES.length)])};tick();autoT=setInterval(tick,2200)}
-function ledMsgs(){if(window.TT_LIVE){const top=Object.entries(totals).sort((x,y)=>y[1]-x[1])[0],m=['🎄 MERRY CHRISTMAS AND THANK YOU FOR BEING HERE!','❤ THANK YOU TO EVERYONE WHO SUPPORTS THIS LIVE','🎁 EVERY SUPPORTER GETS THEIR OWN CARD'];if(top&&top[1]>=5)m.splice(1,0,'👑 TOP SUPPORTER TONIGHT: '+top[0].replace(/^@/,'').toUpperCase());return m}
+function ledMsgs(){if(window.TT_LIVE){const top=Object.entries(totals).sort((x,y)=>y[1]-x[1])[0],m=['🎄 MERRY CHRISTMAS AND THANK YOU FOR BEING HERE!','❤ THANK YOU TO EVERYONE WHO WATCHES THIS LIVE','🎅 WISHING YOU A WARM AND HAPPY HOLIDAY SEASON'];if(top&&top[1]>=5)m.splice(1,0,'👑 THANK YOU, '+top[0].replace(/^@/,'').toUpperCase()+'!');return m}
 const top=Object.entries(totals).sort((x,y)=>y[1]-x[1])[0];const m=['🎄 MERRY CHRISTMAS! SEND A GIFT AND GET A CARD','🌹 SEND A ROSE AND YOUR PHOTO PRINTS LIVE!','🍩 BIG GIFT = VIP CARD WITH CHRISTMAS BAUBLES AND YOUR NAME','👑 LEGENDARY VIPP = ONE-OF-A-KIND CARD AND A SHOUT-OUT','🎯 GOAL '+score+'/'+goal+' — REACH IT AND 3 GOLDEN CARDS PRINT!','❤ TAP THE SCREEN TO KEEP THE PRINTER WARM'];if(top)m.splice(2,0,'👑 TOP SUPPORTER: '+top[0].replace(/^@/,'').toUpperCase()+' ('+top[1]+' COINS)');return m}
 let ledI=0;const led=$('ledt');function ledNext(){const m=ledMsgs(),t=m[ledI++%m.length];led.textContent=t;led.style.animationDuration=Math.max(10,t.length*.32)+'s'}
 led.addEventListener('animationiteration',ledNext);ledNext();
