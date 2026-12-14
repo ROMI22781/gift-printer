@@ -34,52 +34,65 @@
       notes: parse('A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:3 A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:1.5 B4:.5 A4:1 G#4:1.5 F#4:.5 G#4:1 A4:3')
     }
   ];
-  var ctx, master, dry, wet, started = false;
+  var SR = 22050, ctx, master, started = false, tuneIdx = 0, nextT = 0;
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-  function bell(f, when, dur, vol, bus) {
+  function bell(c, bus, f, when, dur, vol) {
     [[1, 1], [2.01, 0.22]].forEach(function (p) {
-      var o = ctx.createOscillator(), g = ctx.createGain();
+      var o = c.createOscillator(), g = c.createGain();
       o.type = 'sine'; o.frequency.value = f * p[0];
       g.gain.setValueAtTime(0.0001, when);
       g.gain.linearRampToValueAtTime(vol * p[1], when + 0.03);
       g.gain.exponentialRampToValueAtTime(0.0001, when + Math.min(1.8, dur * 1.5 + 0.4));
-      o.connect(g); g.connect(bus || dry);
+      o.connect(g); g.connect(bus);
       o.start(when); o.stop(when + Math.min(1.9, dur * 1.5 + 0.5));
     });
   }
-  function playTune(t, t0) {
+  /* Render a whole tune ahead of time into one audio buffer: playing a ready buffer is far lighter than hundreds of live oscillators, so no crackle. */
+  function renderTune(t) {
+    var total = 0;
+    t.notes.forEach(function (n) { total += n[1] * t.beat; });
+    total += 2.5;
+    var oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(total * SR), SR);
+    var dry = oc.createGain(), wet = oc.createGain(), conv = oc.createConvolver(), out = oc.createGain();
+    wet.gain.value = 0.22; out.gain.value = 1;
+    var len = Math.floor(SR * 1.2), ir = oc.createBuffer(1, len, SR), d = ir.getChannelData(0), lp = 0;
+    for (var i = 0; i < len; i++) { lp = lp * 0.85 + (Math.random() * 2 - 1) * 0.15; d[i] = lp * 4 * Math.pow(1 - i / len, 3); }
+    conv.buffer = ir;
+    dry.connect(out); dry.connect(conv); conv.connect(wet); wet.connect(out); out.connect(oc.destination);
     var acc = 0;
     t.notes.forEach(function (n) {
-      var d = n[1] * t.beat;
-      if (n[0] !== null) { bell(hz(n[0]), t0 + acc, d, 0.16); }
-      acc += d;
+      var du = n[1] * t.beat;
+      if (n[0] !== null) bell(oc, dry, hz(n[0]), acc, du, 0.16);
+      acc += du;
     });
-    return t0 + acc;
+    return oc.startRendering().then(function (buf) {
+      var a = buf.getChannelData(0), pk = 0, k;
+      for (k = 0; k < a.length; k++) { var v = Math.abs(a[k]); if (v > pk) pk = v; }
+      if (pk > 0) { var g = 0.7 / pk; for (k = 0; k < a.length; k++) a[k] *= g; }
+      return buf;
+    });
   }
-  function build() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    ctx = new AC();
-    var comp = ctx.createDynamicsCompressor();
-    master = ctx.createGain(); master.gain.value = VOL * 0.8;
-    dry = ctx.createGain(); wet = ctx.createGain(); wet.gain.value = 0.2;
-    var conv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 1.2), buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (var c = 0; c < 2; c++) { var lp = 0, d = buf.getChannelData(c); for (var i = 0; i < len; i++) { lp = lp * 0.85 + (Math.random() * 2 - 1) * 0.15; d[i] = lp * 4 * Math.pow(1 - i / len, 3); } }
-    conv.buffer = buf;
-    dry.connect(master); dry.connect(conv); conv.connect(wet); wet.connect(master);
-    master.connect(comp); comp.connect(ctx.destination);
+  function nextTune() {
+    renderTune(TUNES[tuneIdx++ % TUNES.length]).then(function (buf) {
+      var src = ctx.createBufferSource();
+      src.buffer = buf; src.connect(master);
+      nextT = Math.max(nextT, ctx.currentTime + 0.1);
+      src.start(nextT);
+      nextT += buf.duration - 1.2;
+      setTimeout(nextTune, Math.max(300, (nextT - ctx.currentTime - 6) * 1000));
+    }).catch(function (e) { console.log('music error', e); });
   }
   function start() {
     if (started) { if (ctx && ctx.state === 'suspended') ctx.resume(); return; }
     started = true;
     try {
-      build();
+      var AC = window.AudioContext || window.webkitAudioContext;
+      try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); }
+      master = ctx.createGain(); master.gain.value = VOL;
+      master.connect(ctx.destination);
       if (ctx.resume) ctx.resume();
-      var t = ctx.currentTime + 0.3, i = 0;
-      (function sched() {
-        var end = playTune(TUNES[i++ % TUNES.length], t);
-        t = end + 1.8;
-        setTimeout(sched, Math.max(500, (t - ctx.currentTime - 1.2) * 1000));
-      })();
+      nextT = ctx.currentTime + 0.1;
+      nextTune();
     } catch (e) { console.log('music error', e); }
   }
   var CH = { small: [79, 84], medium: [81, 85, 88], bundle: [79, 83, 86, 91], large: [72, 76, 79, 84, 88], royal: [72, 76, 79, 84, 88, 91], limited: [72, 76, 79, 84, 88, 91, 96] };
@@ -87,7 +100,7 @@
     if (!started || !ctx) return;
     try {
       var seq = CH[tier] || CH.small, t = ctx.currentTime + 0.05;
-      seq.forEach(function (m, k) { bell(hz(m), t + k * 0.1, 0.4, 0.28); });
+      seq.forEach(function (m, k) { bell(ctx, master, hz(m), t + k * 0.1, 0.4, 0.28); });
     } catch (e) {}
   }
   ['click', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, start); });
