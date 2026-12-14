@@ -76,9 +76,14 @@ http.createServer((req, res) => {
     send({ type: 'gift', user: name, nick: name, pic: '', per, count, coins: per * count, gift: url.searchParams.get('gift') || 'Rose' });
     res.writeHead(200); return res.end('sent');
   }
+  if (url.pathname === '/music.js') {
+    try { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'music.js'))); }
+    catch (_) { res.writeHead(404); return res.end('no music'); }
+  }
   if (url.pathname === '/') {
     let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
     html = html.replace('</head>', "<script>window.TT_LIVE=true;if(!/controls=1/.test(location.search))document.documentElement.classList.add('live')</script></head>");
+    if (fs.existsSync(path.join(dir, 'music.js'))) html = html.replace('</body>', '<script src="/music.js"></script></body>');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     return res.end(html);
   }
