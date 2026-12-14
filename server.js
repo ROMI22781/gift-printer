@@ -11,7 +11,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 const USER = (process.env.TIKTOK_USERNAME || '').replace(/^@/, '').trim();
 const clients = new Set();
-let conn = null, timer = null, retry = 0, last = { type: 'status', state: 'idle', msg: 'starting…' };
+let conn = null, timer = null, retry = 0, lastEvt = Date.now(), last = { type: 'status', state: 'idle', msg: 'starting…' };
 
 const send = o => { const s = 'data: ' + JSON.stringify(o) + '\n\n'; for (const r of clients) r.write(s); };
 const status = (state, msg) => { last = { type: 'status', state, msg }; send(last); console.log('[status]', state, msg); };
@@ -29,6 +29,7 @@ function onGift(d) {
   const per = Number(d.giftDetails?.diamondCount ?? d.diamondCount ?? d.extendedGiftInfo?.diamond_count ?? 1) || 1;
   const count = Number(d.repeatCount) || 1;
   const gift = d.giftDetails?.giftName || d.giftName || d.extendedGiftInfo?.name || 'Rose';
+  console.log('[gift]', uid, gift, 'x' + count, per * count);
   send({ type: 'gift', user: uid, nick, pic, per, count, coins: per * count, gift });
 }
 
@@ -46,10 +47,11 @@ async function start() {
   try {
     conn = new Conn(USER, process.env.EULER_API_KEY ? { apiKey: process.env.EULER_API_KEY } : {});
     conn.on(GIFT, onGift);
+    for (const ev of ['chat', 'member', 'like', 'roomUser']) conn.on(TTL.WebcastEvent?.[ev.toUpperCase()] ?? TTL.WebcastEvent?.[ev === 'roomUser' ? 'ROOM_USER' : ev.toUpperCase()] ?? ev, () => { lastEvt = Date.now(); });
     conn.on('disconnected', () => { status('disconnected', 'disconnected, retrying'); retryLater(); });
     conn.on('error', e => console.log('[conn error]', e?.message || e));
     await conn.connect();
-    retry = 0;
+    retry = 0; lastEvt = Date.now();
     status('connected', 'connected to @' + USER);
   } catch (e) {
     const m = String(e?.message || e);
@@ -89,3 +91,6 @@ http.createServer((req, res) => {
   }
   res.writeHead(404); res.end('not found');
 }).listen(PORT, () => { console.log('listening on', PORT); start(); });
+
+// Watchdog: if the connection is silent for 3 minutes (e.g. it was opened before the LIVE started), reconnect.
+setInterval(() => { if (!timer && Date.now() - lastEvt > 180000) { console.log('[watchdog] silent, reconnecting'); lastEvt = Date.now(); start(); } }, 60000);
