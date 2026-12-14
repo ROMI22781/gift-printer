@@ -126,7 +126,7 @@ section.controls{margin:14px auto 0;max-width:620px;width:calc(100% - 20px)}
 .row{display:block;padding:0}.row:after{display:none}
 .card{position:absolute;height:auto}
 .tt{position:absolute;z-index:9;top:1.2%;right:3%;font:700 2.4cqw system-ui,Arial;color:#fff0ce;background:#0009;padding:.6cqw 1.8cqw;border-radius:99px}.tt:empty{display:none}
-html.live header,html.live section.controls{display:none}html.live body{padding:0}
+html.live header,html.live section.controls,html.live .board{display:none}html.live body{padding:0}
 .tt{transition:opacity .6s}
 html.live,html.live body{overflow:hidden;height:100%;margin:0;padding:0;background:linear-gradient(#3a1d0c,#1c0e06 60%,#120904)}
 html.live .live-dot{left:calc((1 - var(--f,1))*50% + 4%);top:calc(3% + env(safe-area-inset-top,0px))}html.live .tt{right:calc((1 - var(--f,1))*50% + 3%);top:calc(1.2% + env(safe-area-inset-top,0px))}html.live .board{left:calc((1 - var(--f,1))*50% + 2%);right:calc((1 - var(--f,1))*50% + 2%)}
@@ -204,11 +204,11 @@ function flash(){const e=document.createElement('div');e.className='flash';scene
 (function(){for(let i=0;i<10;i++){const e=document.createElement('i');e.className='snow';e.textContent='❄';e.style.left=(Math.random()*100)+'%';e.style.fontSize=(1.6+Math.random()*2.2)+'cqw';e.style.animationDuration=(9+Math.random()*8)+'s';e.style.animationDelay=(-Math.random()*14)+'s';scene.appendChild(e)}})();
 function updGoal(){$('gfill').style.width=Math.min(100,score/goal*100)+'%';$('gtxt').textContent=score+'/'+goal}
 function sendGift(l,n,x){n=n||$('supporter').value.trim()||'@YourSupporter';lastAct=Date.now();inviteShown=false;
- const now=Date.now();combo=now-lastGift<7000?combo+1:1;lastGift=now;if(combo>=3)banner('🔥 COMBO ×'+combo+'!',1800);
+ const now=Date.now();combo=now-lastGift<7000?combo+1:1;lastGift=now;if(combo>=3&&!window.TT_LIVE)banner('🔥 COMBO ×'+combo+'!',1800);
  x=x||{};x.ret=!!totals[n];const cv=x.coins!=null?x.coins:VAL[l];
  if(['small','medium','bundle'].includes(l)){const q=queue.find(e=>e[1]===n&&e[0]===l);if(q){q[2]=q[2]||{};q[2].count=(q[2].count||T[l][3])+(x.count||T[l][3]);if(q[2].coins!=null)q[2].coins+=cv;score+=cv;totals[n]=(totals[n]||0)+cv;updGoal();$('status').textContent=queue.length+' gifts waiting';return}}
  score+=cv;totals[n]=(totals[n]||0)+cv;updGoal();
- if(score>=goal){goldLeft=3;goal+=200;updGoal();banner('🎯 GOAL REACHED! THE NEXT 3 CARDS PRINT GOLDEN!',4200);burst(['🎉','✨','🌹','💛'],28)}
+ if(!window.TT_LIVE&&score>=goal){goldLeft=3;goal+=200;updGoal();banner('🎯 GOAL REACHED! THE NEXT 3 CARDS PRINT GOLDEN!',4200);burst(['🎉','✨','🌹','💛'],28)}
  queue.push([l,n,x]);$('status').textContent=queue.length+(queue.length===1?' gift waiting':' gifts waiting');runQueue()}
 function mk(l,name,x){if(l==='invite'){const q=document.createElement('div');q.className='card s invite solo';q.innerHTML='<div class="frame"><div class="ph">📷</div><div class="ty2">Your photo here!</div><div class="nm">Send a 🌹 and get printed LIVE</div></div>';return q}
  const d=T[l],c=document.createElement('div'),m=MSG[l],msg=pickMsg(l,m,name,x),h=(x&&x.uid)||name.replace(/^@/,''),img='<div class="ph"><img data-n="'+esc(name)+'" onerror="this.onerror=null;this.src=avatar(this.dataset.n)" src="'+(x&&x.pic?esc(x.pic):(photo||avatar(name)))+'"></div>',
@@ -253,10 +253,11 @@ async function clearBoard(){if(busy){$('status').textContent='Please wait until 
 const NAMES=['Timo','Apis','marta','The Best','Kunigas','VuThanh','pikehunter','MICHI','Petya','Dian_d63','Wilson','jenoskae'];
 function toggleAuto(){if(autoT){clearInterval(autoT);autoT=null;$('autoBtn').textContent='▶ AUTO LIVE';return}$('autoBtn').textContent='■ STOP AUTO';
  const tick=()=>{const r=Math.random(),l=r<.5?'small':r<.7?'medium':r<.82?'bundle':r<.93?'large':r<.97?'royal':'limited';sendGift(l,NAMES[Math.floor(Math.random()*NAMES.length)])};tick();autoT=setInterval(tick,2200)}
-function ledMsgs(){const top=Object.entries(totals).sort((x,y)=>y[1]-x[1])[0];const m=['🎄 MERRY CHRISTMAS! SEND A GIFT AND GET A CARD','🌹 SEND A ROSE AND YOUR PHOTO PRINTS LIVE!','🍩 BIG GIFT = VIP CARD WITH CHRISTMAS BAUBLES AND YOUR NAME','👑 LEGENDARY VIPP = ONE-OF-A-KIND CARD AND A SHOUT-OUT','🎯 GOAL '+score+'/'+goal+' — REACH IT AND 3 GOLDEN CARDS PRINT!','❤ TAP THE SCREEN TO KEEP THE PRINTER WARM'];if(top)m.splice(2,0,'👑 TOP SUPPORTER: '+top[0].replace(/^@/,'').toUpperCase()+' ('+top[1]+' COINS)');return m}
+function ledMsgs(){if(window.TT_LIVE){const top=Object.entries(totals).sort((x,y)=>y[1]-x[1])[0],m=['🎄 MERRY CHRISTMAS AND THANK YOU FOR BEING HERE!','❤ THANK YOU TO EVERYONE WHO SUPPORTS THIS LIVE','🎁 EVERY SUPPORTER GETS THEIR OWN CARD'];if(top&&top[1]>=5)m.splice(1,0,'👑 TOP SUPPORTER TONIGHT: '+top[0].replace(/^@/,'').toUpperCase());return m}
+const top=Object.entries(totals).sort((x,y)=>y[1]-x[1])[0];const m=['🎄 MERRY CHRISTMAS! SEND A GIFT AND GET A CARD','🌹 SEND A ROSE AND YOUR PHOTO PRINTS LIVE!','🍩 BIG GIFT = VIP CARD WITH CHRISTMAS BAUBLES AND YOUR NAME','👑 LEGENDARY VIPP = ONE-OF-A-KIND CARD AND A SHOUT-OUT','🎯 GOAL '+score+'/'+goal+' — REACH IT AND 3 GOLDEN CARDS PRINT!','❤ TAP THE SCREEN TO KEEP THE PRINTER WARM'];if(top)m.splice(2,0,'👑 TOP SUPPORTER: '+top[0].replace(/^@/,'').toUpperCase()+' ('+top[1]+' COINS)');return m}
 let ledI=0;const led=$('ledt');function ledNext(){const m=ledMsgs(),t=m[ledI++%m.length];led.textContent=t;led.style.animationDuration=Math.max(10,t.length*.32)+'s'}
 led.addEventListener('animationiteration',ledNext);ledNext();
-setInterval(()=>{if(!busy&&!queue.length&&!autoT&&!inviteShown&&Date.now()-lastAct>9000){inviteShown=true;queue.push(['invite','']);runQueue()}},2000);
+setInterval(()=>{if(!busy&&!queue.length&&!autoT&&!inviteShown&&!window.TT_LIVE&&Date.now()-lastAct>9000){inviteShown=true;queue.push(['invite','']);runQueue()}},2000);
 function tierFor(c,n){return c>=100?'limited':c>=60?'royal':c>=30?'large':(n>=10||c>=10)?'bundle':c>=5?'medium':'small'}
 if(window.TT_LIVE){const tt=$('tt'),B=t=>{tt.textContent='TikTok: '+t;tt.style.opacity=1;clearTimeout(B.t);if(/^● connected/.test(t))B.t=setTimeout(()=>{tt.style.opacity=0},4000)};B('connecting…');
  const es=new EventSource('/events');
