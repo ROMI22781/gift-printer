@@ -37,21 +37,21 @@
   var ctx, master, dry, wet, started = false;
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function bell(f, when, dur, vol, bus) {
-    [[1, 1], [2.01, 0.3], [3.0, 0.12]].forEach(function (p) {
+    [[1, 1], [2.01, 0.22]].forEach(function (p) {
       var o = ctx.createOscillator(), g = ctx.createGain();
       o.type = 'sine'; o.frequency.value = f * p[0];
       g.gain.setValueAtTime(0.0001, when);
-      g.gain.linearRampToValueAtTime(vol * p[1], when + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, when + Math.min(2.6, dur * 1.9 + 0.5));
+      g.gain.linearRampToValueAtTime(vol * p[1], when + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + Math.min(1.8, dur * 1.5 + 0.4));
       o.connect(g); g.connect(bus || dry);
-      o.start(when); o.stop(when + Math.min(2.7, dur * 1.9 + 0.6));
+      o.start(when); o.stop(when + Math.min(1.9, dur * 1.5 + 0.5));
     });
   }
   function playTune(t, t0) {
     var acc = 0;
     t.notes.forEach(function (n) {
       var d = n[1] * t.beat;
-      if (n[0] !== null) { bell(hz(n[0]), t0 + acc, d, 0.2); bell(hz(n[0] - 12), t0 + acc, d, 0.07); }
+      if (n[0] !== null) { bell(hz(n[0]), t0 + acc, d, 0.16); }
       acc += d;
     });
     return t0 + acc;
@@ -60,10 +60,10 @@
     var AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
     var comp = ctx.createDynamicsCompressor();
-    master = ctx.createGain(); master.gain.value = VOL;
-    dry = ctx.createGain(); wet = ctx.createGain(); wet.gain.value = 0.38;
-    var conv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.2), buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (var c = 0; c < 2; c++) { var d = buf.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    master = ctx.createGain(); master.gain.value = VOL * 0.8;
+    dry = ctx.createGain(); wet = ctx.createGain(); wet.gain.value = 0.2;
+    var conv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 1.2), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (var c = 0; c < 2; c++) { var lp = 0, d = buf.getChannelData(c); for (var i = 0; i < len; i++) { lp = lp * 0.85 + (Math.random() * 2 - 1) * 0.15; d[i] = lp * 4 * Math.pow(1 - i / len, 3); } }
     conv.buffer = buf;
     dry.connect(master); dry.connect(conv); conv.connect(wet); wet.connect(master);
     master.connect(comp); comp.connect(ctx.destination);
