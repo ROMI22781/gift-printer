@@ -123,6 +123,10 @@ section.controls{margin:14px auto 0;max-width:620px;width:calc(100% - 20px)}
 .card{position:absolute;height:auto}
 .tt{position:absolute;z-index:9;top:1.2%;right:3%;font:700 2.4cqw system-ui,Arial;color:#fff0ce;background:#0009;padding:.6cqw 1.8cqw;border-radius:99px}.tt:empty{display:none}
 html.live header,html.live section.controls{display:none}html.live body{padding:0}
+.tt{transition:opacity .6s}
+html.live,html.live body{overflow:hidden;height:100%;margin:0;padding:0;background:#0a0806}
+html.live .board{left:calc((1 - var(--f,1))*50% + 2%);right:calc((1 - var(--f,1))*50% + 2%)}
+.fshint{position:absolute;z-index:9;left:50%;top:1.2%;transform:translateX(-50%);background:#000b;color:#fff;font:700 2.6cqw system-ui,Arial;padding:.8cqw 2.4cqw;border-radius:99px;white-space:nowrap;transition:opacity .6s}
 </style></head>
 <body>
 <header><div class="kicker">CHRISTMAS LIVE EXPERIENCE</div><h1>THE GIFT PRINTER</h1><div class="sub">Every gift deserves a special thank-you</div></header>
@@ -234,12 +238,22 @@ let ledI=0;const led=$('ledt');function ledNext(){const m=ledMsgs(),t=m[ledI++%m
 led.addEventListener('animationiteration',ledNext);ledNext();
 setInterval(()=>{if(!busy&&!queue.length&&!autoT&&!inviteShown&&Date.now()-lastAct>9000){inviteShown=true;queue.push(['invite','']);runQueue()}},2000);
 function tierFor(c,n){return c>=100?'limited':c>=60?'royal':c>=30?'large':(n>=10||c>=10)?'bundle':c>=5?'medium':'small'}
-if(window.TT_LIVE){const tt=$('tt'),B=t=>{tt.textContent='TikTok: '+t};B('connecting…');
+if(window.TT_LIVE){const tt=$('tt'),B=t=>{tt.textContent='TikTok: '+t;tt.style.opacity=1;clearTimeout(B.t);if(/^● connected/.test(t))B.t=setTimeout(()=>{tt.style.opacity=0},4000)};B('connecting…');
  const es=new EventSource('/events');
  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
   if(m.type==='status')B(m.state==='connected'?'● connected':m.msg);
   else if(m.type==='gift')sendGift(tierFor(m.coins,m.count),m.nick||m.user,{uid:m.user,pic:m.pic,count:m.count,coins:m.coins,gift:m.gift})};
  es.onerror=()=>B('reconnecting…');
  setInterval(()=>fetch('/ping').catch(()=>{}),240000)}
+if(window.TT_LIVE&&document.documentElement.classList.contains('live')){
+ const root=document.documentElement,fit=()=>{const W=innerWidth,H=innerHeight,sw=Math.max(W,H/1.787);scene.style.maxWidth='none';scene.style.width=sw+'px';scene.style.margin='0 0 0 '+((W-sw)/2)+'px';root.style.setProperty('--f',W/sw)};
+ fit();addEventListener('resize',fit);
+ const hint=document.createElement('div');hint.className='fshint';hint.textContent='Tap once for fullscreen';scene.appendChild(hint);
+ setTimeout(()=>{hint.style.opacity=0},8000);
+ const goFS=()=>{const f=root.requestFullscreen||root.webkitRequestFullscreen;if(f)Promise.resolve(f.call(root)).catch(()=>{})};
+ document.addEventListener('click',()=>{if(!document.fullscreenElement)goFS()});
+ document.addEventListener('fullscreenchange',()=>{hint.style.display=document.fullscreenElement?'none':'block';fit()});
+ const wl=async()=>{try{await navigator.wakeLock.request('screen')}catch(_){}};wl();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)wl()})}
 requestAnimationFrame(loop);
 </script></body></html>
