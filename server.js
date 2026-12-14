@@ -49,7 +49,6 @@ function onGift(d) {
   if (dup(sig)) { console.log('[gift] duplicate ignored', sig); return; }
   if (logged++ < 4) { try { const { common, ...rest } = d; console.log('[raw gift keys]', Object.keys(d).join(','), JSON.stringify(rest).slice(0, 1800)); } catch (_) {} }
   const type = d.giftType ?? d.giftDetails?.giftType;
-  if (type === 1 && !d.repeatEnd) return;               // streak still running: wait for the final message
   const u = findUser(d);
   const desc = String(d.common?.describe || '');
   const descName = /^(.+?):\s*gifted/i.exec(desc)?.[1]?.trim();
@@ -59,9 +58,19 @@ function onGift(d) {
   const per = Number(d.giftDetails?.diamondCount ?? d.diamondCount ?? d.extendedGiftInfo?.diamond_count ?? 1) || 1;
   const count = Number(d.repeatCount) || 1;
   const gift = d.giftDetails?.giftName || d.giftName || d.extendedGiftInfo?.name || /gifted the host \d+ (.+)$/i.exec(desc)?.[1] || 'Rose';
-  console.log('[gift]', uid, nick, gift, 'x' + count, per * count, pic ? 'pic' : 'nopic');
-  send({ type: 'gift', user: uid, nick, pic, per, count, coins: per * count, gift });
+  const out = { type: 'gift', user: uid, nick, pic, per, count, coins: per * count, gift };
+  const emit = o => { console.log('[gift]', o.user, o.nick, o.gift, 'x' + o.count, o.coins, o.pic ? 'pic' : 'nopic'); send(o); };
+  // A non-streak gift is sent at once. A streak (rose etc.) is collected: one card when the streak ends, or 4 s after the last message.
+  if (type !== undefined && type !== null && type !== 1) return emit(out);
+  const key = uid + '|' + gift;
+  const prev = pending.get(key);
+  if (prev) clearTimeout(prev.t);
+  const best = prev && prev.o.count > out.count ? { ...out, count: prev.o.count, coins: prev.o.count * per } : out;
+  const fire = () => { pending.delete(key); emit(best); };
+  if (d.repeatEnd) return fire();
+  pending.set(key, { o: best, t: setTimeout(fire, 4000) });
 }
+const pending = new Map();
 
 function retryLater() {
   if (timer) return;
