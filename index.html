@@ -121,6 +121,11 @@ section.controls{margin:14px auto 0;max-width:620px;width:calc(100% - 20px)}
 @keyframes snowfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(6cqw,110cqw) rotate(180deg)}}
 .flash{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at 50% 40%,#ffe9a8cc,#ffd25a55 45%,transparent 70%);animation:flash 1s ease-out forwards}
 @keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.card.mini .frame{padding:.8cqw .6cqw;justify-content:center}
+.card.mini .ph{width:14.5cqw}
+.card.mini .nm{font-size:3.1cqw;margin-top:.7cqw}
+.card.mini .cnt{font-size:2.3cqw;margin-top:.3cqw}
+.card.mini .ty2,.card.mini .msg,.card.mini i{display:none}
 .cf{position:absolute;z-index:8;pointer-events:none;font-style:normal;opacity:0;animation:cfall linear forwards}
 @keyframes cfall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(70cqw) rotate(360deg)}}
 .row{display:block;padding:0}.row:after{display:none}
@@ -212,7 +217,7 @@ function sendGift(l,n,x){n=n||$('supporter').value.trim()||'@YourSupporter';last
  queue.push([l,n,x]);$('status').textContent=queue.length+(queue.length===1?' gift waiting':' gifts waiting');runQueue()}
 function mk(l,name,x){if(l==='invite'){const q=document.createElement('div');q.className='card s invite solo';q.innerHTML='<div class="frame"><div class="ph">📷</div><div class="ty2">Your photo here!</div><div class="nm">Send a 🌹 and get printed LIVE</div></div>';return q}
  const d=T[l],c=document.createElement('div'),m=MSG[l],msg=pickMsg(l,m,name,x),h=(x&&x.uid)||name.replace(/^@/,''),img='<div class="ph"><img data-n="'+esc(name)+'" onerror="this.onerror=null;this.src=avatar(this.dataset.n)" src="'+(x&&x.pic?esc(x.pic):(photo||avatar(name)))+'"></div>',
- nm='<div class="nm"><b>♥</b> '+esc(name)+' <b>♥</b></div>',cnt='<div class="cnt">'+(x&&x.gift&&!/^rose$/i.test(x.gift)?'🎁 '+esc(x.gift)+(x.count>1?' ×'+x.count:''):'🌹 ×'+((x&&x.count)||d[3]))+'</div>';c.className='card '+d[1];const gold=goldLeft>0;if(gold)goldLeft--;
+ nm='<div class="nm"><b>♥</b> '+esc(name)+' <b>♥</b></div>',cnt='<div class="cnt">'+(x&&x.gift&&!/^rose$/i.test(x.gift)?'🎁 '+esc(x.gift)+(x.count>1?' ×'+x.count:''):'🌹 ×'+((x&&x.count)||d[3]))+'</div>';c.className='card '+d[1]+(d[0]===1?' mini':'');const gold=goldLeft>0;if(gold)goldLeft--;
  if(d[0]===2)c.innerHTML='<div class="frame">'+img+(d[2]?'<div class="cr">'+d[2]+'</div>':'')+'<i class="lt a">'+LANT+'</i><i class="lt b">'+LANT+'</i><i class="fw a">'+FLOW+'</i><i class="fw b">'+FLOW+'</i><i class="fw c">'+FLOW+'</i><div class="ty"><i class="ht">'+HEART+'</i><span>thank you!</span></div>'+nm+'<div class="stamp">'+d[5]+'</div>'+cnt+'</div><div class="hl">'+esc(HL[l](h))+'</div><div class="fl">Show some love: follow @'+esc(h)+'!</div><div class="msg">'+msg+'</div>';
  else c.innerHTML='<div class="frame">'+(d[1]==='m'?'<i class="fw a">'+FLOW+'</i><i class="fw b">'+FLOW+'</i>':'')+img+'<div class="ty2">thank you!</div>'+nm+'<div class="msg">'+msg+'</div>'+cnt+'</div>';
  if(gold)c.querySelector('.frame').insertAdjacentHTML('beforeend','<div class="gtag">★ GOLDEN</div>');
@@ -222,16 +227,19 @@ function runAnim(from,to,ms){sheet.style.transform=csheet.style.transform='trans
 async function feed(row){sheet.prepend(row);csheet.innerHTML=sheet.innerHTML;const H=row.offsetHeight;await runAnim(-H,0,Math.min(1400,500+H*1.4));
  const S=scene.getBoundingClientRect(),lim=S.top+S.height*.907+5;[...sheet.children].forEach(r=>{if(r.getBoundingClientRect().top>lim)r.remove()})}
 async function print(c,ms){printing={c,t0:performance.now(),ms};await sleep(ms+150);c.style.clipPath='none';printing=null;tgt={...PARK};gantry.style.setProperty('--glow',0);await sleep(200)}
-function layout(row,cards,big){const pair=cards.length===2,full=big&&(cards[0].classList.contains('royal')||cards[0].classList.contains('limited')),R=Math.random,xmin=23.5,xmax=77.5,rr=m=>(R()*2-1)*m,W=big?56:pair?25:40,H=big?(full?92:82):pair?44:62;let bottom=0;
- const offs=[R()*3,5+R()*12];if(R()<.5)offs.reverse();
- cards.forEach((c,i)=>{const isM=c.classList.contains('m'),
-  s=full?.955+R()*.02:big?.6+R()*.13:pair?(isM?.78:.68)+R()*.26:(isM?.62:.5)+R()*(isM?.34:.3),
-  rot=full?rr(1.2):big?rr(6):pair?rr(6):rr(7.5),vw=W*s+1.5;let v,t;
-  if(pair){c.classList.add('pair');v=i===0?xmin+1+R()*3:xmax-vw-1-R()*3;t=offs[i]}
-  else{if(!big)c.classList.add('solo');v=full?xmin+(xmax-xmin-W*s)/2:xmin+1+R()*Math.max(0,xmax-xmin-vw-2);t=full?R()*1.5:R()*(big?4:9)}
+let sideFlip=false;
+function layout(row,cards,big){const R=Math.random,xmin=23.5,xmax=77.5,rr=m=>(R()*2-1)*m,n=cards.length,full=big&&(cards[0].classList.contains('royal')||cards[0].classList.contains('limited'));let bottom=0;
+ const offs=[R()*3,5+R()*9];if(R()<.5)offs.reverse();
+ cards.forEach((c,i)=>{let W,H,s,rot,v,t;
+  if(big){W=56;H=full?92:82;s=full?.955+R()*.02:.6+R()*.13;rot=full?rr(1.2):rr(6)}
+  else{const isM=c.classList.contains('m');W=26;H=W*(.84+R()*.2);s=(isM?.9:.8)+R()*.42;rot=rr(5)}
+  const vw=W*s+1.5;
+  if(big){v=full?xmin+(xmax-xmin-W*s)/2:xmin+1+R()*Math.max(0,xmax-xmin-vw-2);t=full?R()*1.5:R()*4}
+  else if(n===2){v=i===0?xmin+1+R()*4:xmax-vw-1-R()*4;t=offs[i]}
+  else{sideFlip=!sideFlip;v=sideFlip?xmin+1+R()*5:xmax-vw-1-R()*5;t=R()*5}
   c.style.width=W+'cqw';c.style.height=H+'cqw';c.style.left=(v-W*(1-s)/2)+'cqw';c.style.top=(t-H*(1-s)/2)+'cqw';c.style.transform='rotate('+rot.toFixed(1)+'deg) scale('+s.toFixed(3)+')';
   bottom=Math.max(bottom,t+H*s)});
- row.style.height=(bottom+(full?2+R()*3:R()*6))+'cqw'}
+ row.style.height=(bottom+(big?(full?2+R()*3:R()*6):1+R()*3))+'cqw'}
 async function runQueue(){if(busy||!queue.length)return;busy=true;const a=queue.shift(),da=T[a[0]];let job=[a];
  if(da[0]===1&&a[0]!=='invite'&&queue.length&&queue[0][0]!=='invite'&&T[queue[0][0]][0]===1)job.push(queue.shift());
  const row=document.createElement('div');row.className='row';const cards=job.map(j=>mk(j[0],j[1],j[2]));layout(row,cards,da[0]===2);
