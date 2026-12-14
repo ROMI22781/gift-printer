@@ -18,18 +18,37 @@ const status = (state, msg) => { last = { type: 'status', state, msg }; send(las
 const firstUrl = p => p?.url?.[0] ?? p?.urls?.[0] ?? p?.urlList?.[0] ?? (Array.isArray(p) ? p[0] : undefined);
 
 let logged = 0;
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+// find the sender object wherever the library put it
+function findUser(d) {
+  for (const k of ['user', 'sender', 'fromUser', 'userInfo']) if (isObj(d[k]) && (d[k].nickname || d[k].uniqueId || d[k].displayId || d[k].userId || d[k].id)) return d[k];
+  for (const v of Object.values(d)) if (isObj(v) && v !== d.common && (v.nickname || v.uniqueId || v.displayId)) return v;
+  return {};
+}
+function findPic(u) {
+  for (const k of ['profilePicture', 'avatarThumb', 'avatarMedium', 'avatarLarger', 'profilePictureUrl', 'avatar']) {
+    const p = u[k];
+    if (typeof p === 'string' && p.startsWith('http')) return p;
+    const f = firstUrl(p);
+    if (typeof f === 'string' && f.startsWith('http')) return f;
+  }
+  for (const v of Object.values(u)) { const f = isObj(v) ? firstUrl(v) : undefined; if (typeof f === 'string' && f.startsWith('http') && /avatar|tiktokcdn|p16|p77|p19/.test(f)) return f; }
+  return '';
+}
 function onGift(d) {
-  if (logged++ < 3) console.log('[raw gift]', JSON.stringify(d).slice(0, 600));
+  if (logged++ < 4) { try { const { common, ...rest } = d; console.log('[raw gift keys]', Object.keys(d).join(','), JSON.stringify(rest).slice(0, 1800)); } catch (_) {} }
   const type = d.giftType ?? d.giftDetails?.giftType;
   if (type === 1 && !d.repeatEnd) return;               // streak still running: wait for the final message
-  const u = d.user || {};
-  const uid = u.uniqueId || d.uniqueId || 'viewer';
-  const nick = u.nickname || d.nickname || uid;
-  const pic = firstUrl(u.profilePicture) || d.profilePictureUrl || '';
+  const u = findUser(d);
+  const desc = String(d.common?.describe || '');
+  const descName = /^(.+?):\s*gifted/i.exec(desc)?.[1]?.trim();
+  const uid = u.uniqueId || u.displayId || d.uniqueId || descName || 'viewer';
+  const nick = u.nickname || d.nickname || descName || uid;
+  const pic = findPic(u) || d.profilePictureUrl || '';
   const per = Number(d.giftDetails?.diamondCount ?? d.diamondCount ?? d.extendedGiftInfo?.diamond_count ?? 1) || 1;
   const count = Number(d.repeatCount) || 1;
-  const gift = d.giftDetails?.giftName || d.giftName || d.extendedGiftInfo?.name || 'Rose';
-  console.log('[gift]', uid, gift, 'x' + count, per * count);
+  const gift = d.giftDetails?.giftName || d.giftName || d.extendedGiftInfo?.name || /gifted the host \d+ (.+)$/i.exec(desc)?.[1] || 'Rose';
+  console.log('[gift]', uid, nick, gift, 'x' + count, per * count, pic ? 'pic' : 'nopic');
   send({ type: 'gift', user: uid, nick, pic, per, count, coins: per * count, gift });
 }
 
