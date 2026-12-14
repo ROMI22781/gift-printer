@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 const TTL = await import('tiktok-live-connector');
 const Conn = TTL.TikTokLiveConnection ?? TTL.default?.TikTokLiveConnection;
 const GIFT = TTL.WebcastEvent?.GIFT ?? 'gift';
+const YTM = await import('youtube-chat').catch(e => { console.log('[youtube] package missing', e?.message); return null; });
+const LiveChat = YTM?.LiveChat ?? YTM?.default?.LiveChat;
+const YT_CHANNEL = (process.env.YT_CHANNEL_ID || '').trim();
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -103,7 +106,7 @@ function retryLater() {
 }
 
 async function start() {
-  if (!USER) return status('error', 'TIKTOK_USERNAME is not set');
+  if (!USER) return;
   try { conn?.removeAllListeners?.(); await conn?.disconnect?.(); } catch (_) {}
   status('connecting', 'connecting to @' + USER + ' …');
   try {
@@ -121,6 +124,49 @@ async function start() {
     status(/offline|not live|UserOffline/i.test(m + (e?.name || '')) ? 'offline' : 'error', m.slice(0, 120));
     retryLater();
   }
+}
+
+
+// ---- YouTube live chat (no gifts on YouTube: a chat message gets a name tag, a Super Chat gets a photo card) ----
+const ytSeen = new Map();
+let ytChat = null, ytTimer = null, ytLastTag = 0;
+function ytLater(ms = 30000) { if (ytTimer) return; ytTimer = setTimeout(() => { ytTimer = null; ytStart(); }, ms); }
+function ytNum(s) {
+  const t = String(s ?? '').replace(/[^0-9.,]/g, '');
+  const v = Number((t.includes(',') && !t.includes('.') ? t.replace(',', '.') : t.replace(/,/g, '')));
+  return Number.isFinite(v) ? v : 0;
+}
+function onYtChat(c) {
+  try {
+    lastEvt = Date.now();
+    if (!c?.author || c.isOwner) return;
+    const uid = c.author.channelId || c.author.name, nick = c.author.name || 'viewer', pic = c.author.thumbnail?.url || '';
+    if (c.superchat) {
+      const amt = ytNum(c.superchat.amount), coins = Math.max(1, Math.round(amt * 10));
+      console.log('[youtube] superchat', nick, c.superchat.amount, '->', coins);
+      return send({ type: 'gift', user: uid, nick, pic, per: coins, count: 1, coins, gift: 'Super Chat' });
+    }
+    const now = Date.now();
+    if (ytSeen.has(uid) && now - ytSeen.get(uid) < 1800000) return;
+    if (now - ytLastTag < 3500) return;
+    ytSeen.set(uid, now); ytLastTag = now;
+    if (ytSeen.size > 3000) for (const [k, t] of ytSeen) if (now - t > 1800000) ytSeen.delete(k);
+    console.log('[youtube] chat', nick);
+    send({ type: 'gift', user: uid, nick, pic, per: 1, count: 1, coins: 1, gift: 'member' });
+  } catch (e) { console.log('[youtube error]', e?.message || e); }
+}
+async function ytStart() {
+  if (!YT_CHANNEL || !LiveChat) return;
+  try { ytChat?.stop?.(); } catch (_) {}
+  try {
+    ytChat = new LiveChat({ channelId: YT_CHANNEL });
+    ytChat.on('start', id => { console.log('[youtube] watching live', id); status('connected', 'youtube live ' + id); });
+    ytChat.on('end', r => { console.log('[youtube] end', r || ''); ytLater(); });
+    ytChat.on('error', e => console.log('[youtube error]', e?.message || e));
+    ytChat.on('chat', onYtChat);
+    const ok = await ytChat.start();
+    if (!ok) { console.log('[youtube] no live stream yet, retrying'); ytLater(); }
+  } catch (e) { console.log('[youtube start error]', e?.message || e); ytLater(); }
 }
 
 http.createServer((req, res) => {
@@ -153,7 +199,7 @@ http.createServer((req, res) => {
     return res.end(html);
   }
   res.writeHead(404); res.end('not found');
-}).listen(PORT, () => { console.log('listening on', PORT); start(); });
+}).listen(PORT, () => { console.log('listening on', PORT); start(); ytStart(); });
 
 // Watchdog: if the connection is silent for 3 minutes (e.g. it was opened before the LIVE started), reconnect.
 setInterval(() => { if (!timer && Date.now() - lastEvt > 180000) { console.log('[watchdog] silent, reconnecting'); lastEvt = Date.now(); start(); } }, 60000);
