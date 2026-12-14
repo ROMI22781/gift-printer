@@ -117,6 +117,10 @@ section.controls{margin:14px auto 0;max-width:620px;width:calc(100% - 20px)}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:0;overflow:hidden;background:linear-gradient(90deg,#d6264a,#ff8f5a,#ffd36b);transition:width .6s;box-shadow:0 0 1.5cqw #ff8f5a}
 .bar i:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fff7 50%,transparent 70%);animation:shm 2s linear infinite}
 @keyframes shm{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.snow{position:absolute;z-index:6;top:-4cqw;pointer-events:none;color:#fff;opacity:.75;font-style:normal;animation:snowfall linear infinite;will-change:transform}
+@keyframes snowfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(6cqw,110cqw) rotate(180deg)}}
+.flash{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at 50% 40%,#ffe9a8cc,#ffd25a55 45%,transparent 70%);animation:flash 1s ease-out forwards}
+@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 .cf{position:absolute;z-index:8;pointer-events:none;font-style:normal;opacity:0;animation:cfall linear forwards}
 @keyframes cfall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(70cqw) rotate(360deg)}}
 .row{display:block;padding:0}.row:after{display:none}
@@ -170,9 +174,19 @@ large:['Thank you for making this LIVE unforgettable. You are a true VIP!','Your
 royal:['Royalty has arrived! Thank you for your incredible generosity.','A crown for a heart of gold. We are so grateful!','Every LIVE needs a legend, and tonight it is you.'],
 limited:['One of a kind, just like you. Thank you from the bottom of our hearts!','This moment will never repeat, and neither will you.','You gave the most precious gift of all tonight.'],
 bundle:['Ten roses, ten reasons to smile. Thank you!','A whole bouquet of kindness. We are so thankful!','You filled the LIVE with roses and our hearts with joy!']};
+const XMAS=['Merry Christmas, {n}! Thank you for the gift.','Happy holidays, {n}! You made our LIVE brighter.','Warm Christmas wishes to you, {n}!'];
+const BACK=['You are back! Thank you again, {n}.','Our favorite regular is here: thanks, {n}!','{n}, you keep spoiling us. Thank you!'];
+const TOPM=['{n} is our #1 supporter tonight!','Tonight\'s star supporter: {n}. Thank you!'];
+function pickMsg(l,pool,name,x){const R=a=>a[Math.floor(Math.random()*a.length)],n=name.replace(/^@/,'');let t;
+ const top=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0];
+ if(top&&top[0]===name&&top[1]>=20&&Math.random()<.7)t=R(TOPM);
+ else if(x&&x.gift&&!/^rose$/i.test(x.gift)&&Math.random()<.6)t='Thank you for the '+esc(x.gift)+', {n}! You are amazing.';
+ else if(x&&x.ret&&Math.random()<.6)t=R(BACK);
+ else t=Math.random()<.3?R(XMAS):R(pool);
+ return t.replace(/\{n\}/g,esc(n))}
 const HL={large:n=>'Huge thanks, '+n+'!',royal:n=>'Royal thanks, '+n+'!',limited:n=>'One of a kind, '+n+'!'};
-const LANT='<svg viewBox="0 0 24 40"><rect x="9" y="0" width="6" height="4" fill="#d4a02a"/><rect x="2" y="4" width="20" height="26" rx="9" fill="#d3192c"/><rect x="6" y="4" width="12" height="26" rx="5" fill="none" stroke="#a80f20" stroke-width="1"/><rect x="7" y="29" width="10" height="3" fill="#d4a02a"/><path d="M12 32v6" stroke="#d4a02a" stroke-width="1.5"/><circle cx="12" cy="38" r="1.6" fill="#d4a02a"/></svg>';
-const FLOW='<svg viewBox="0 0 40 40"><g fill="#e0283c"><circle cx="20" cy="9" r="7"/><circle cx="31" cy="20" r="7"/><circle cx="20" cy="31" r="7"/><circle cx="9" cy="20" r="7"/><circle cx="28" cy="12" r="6"/><circle cx="28" cy="28" r="6"/><circle cx="12" cy="28" r="6"/><circle cx="12" cy="12" r="6"/></g><circle cx="20" cy="20" r="8" fill="#fff"/><circle cx="20" cy="20" r="4.5" fill="#d4a02a"/></svg>';
+const LANT='<svg viewBox="0 0 24 40"><path d="M12 0v7" stroke="#d4a02a" stroke-width="1.4"/><rect x="8.5" y="5" width="7" height="5" rx="1.5" fill="#d4a02a"/><circle cx="12" cy="25" r="13" fill="#c8102e"/><path d="M0.5 22q11.5 7 23 0" fill="none" stroke="#f3d27a" stroke-width="1.8"/><path d="M1.5 29q10.5 6 21 0" fill="none" stroke="#f3d27a" stroke-width="1.2"/><ellipse cx="7" cy="18" rx="2.4" ry="4.2" fill="#fff" opacity=".4" transform="rotate(25 7 18)"/></svg>';
+const FLOW='<svg viewBox="0 0 40 40"><g fill="#1f7a3a"><ellipse cx="20" cy="4" rx="4" ry="8"/><ellipse cx="36" cy="20" rx="8" ry="4"/><ellipse cx="20" cy="36" rx="4" ry="8"/><ellipse cx="4" cy="20" rx="8" ry="4"/></g><g fill="#d3192c"><circle cx="20" cy="9" r="7"/><circle cx="31" cy="20" r="7"/><circle cx="20" cy="31" r="7"/><circle cx="9" cy="20" r="7"/><circle cx="28" cy="12" r="6"/><circle cx="28" cy="28" r="6"/><circle cx="12" cy="28" r="6"/><circle cx="12" cy="12" r="6"/></g><circle cx="20" cy="20" r="7" fill="#e9b84b"/><circle cx="18" cy="19" r="1.4" fill="#a8741a"/><circle cx="22" cy="18" r="1.4" fill="#a8741a"/><circle cx="21" cy="22" r="1.4" fill="#a8741a"/></svg>';
 const HEART='<svg viewBox="0 0 40 36"><path d="M20 33C6 22 2 14 7 8c4-4 10-2 13 3 3-5 9-7 13-3 5 6 1 14-13 25z" fill="#f9d3cb" stroke="#e57a74" stroke-width="1.6"/></svg>';
 const PARK={x:.4,y:.2004};let queue=[],busy=false,photo='',autoT=null,printing=null,cur={...PARK},tgt={...PARK},anim=null,offBase=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -186,14 +200,18 @@ function avatar(n){let q=0;for(const c of n)q=(q*31+c.charCodeAt(0))|0;const r=r
 $('giftPhoto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>photo=r.result;r.readAsDataURL(f)});
 function banner(t,ms){const e=$('ban');e.textContent=t;e.classList.add('show');clearTimeout(banner.t);banner.t=setTimeout(()=>e.classList.remove('show'),ms||2600)}
 function burst(ch,n){for(let i=0;i<n;i++){const e=document.createElement('i');e.className='cf';e.textContent=ch[Math.floor(Math.random()*ch.length)];e.style.left=(8+Math.random()*84)+'%';e.style.top='17%';e.style.fontSize=(3+Math.random()*3.5)+'cqw';e.style.animationDuration=(1.8+Math.random()*1.6)+'s';e.style.animationDelay=(Math.random()*.5)+'s';scene.appendChild(e);setTimeout(()=>e.remove(),4500)}}
+function flash(){const e=document.createElement('div');e.className='flash';scene.appendChild(e);setTimeout(()=>e.remove(),1100)}
+(function(){for(let i=0;i<10;i++){const e=document.createElement('i');e.className='snow';e.textContent='❄';e.style.left=(Math.random()*100)+'%';e.style.fontSize=(1.6+Math.random()*2.2)+'cqw';e.style.animationDuration=(9+Math.random()*8)+'s';e.style.animationDelay=(-Math.random()*14)+'s';scene.appendChild(e)}})();
 function updGoal(){$('gfill').style.width=Math.min(100,score/goal*100)+'%';$('gtxt').textContent=score+'/'+goal}
 function sendGift(l,n,x){n=n||$('supporter').value.trim()||'@YourSupporter';lastAct=Date.now();inviteShown=false;
  const now=Date.now();combo=now-lastGift<7000?combo+1:1;lastGift=now;if(combo>=3)banner('🔥 COMBO ×'+combo+'!',1800);
- const cv=x&&x.coins!=null?x.coins:VAL[l];score+=cv;totals[n]=(totals[n]||0)+cv;updGoal();
+ x=x||{};x.ret=!!totals[n];const cv=x.coins!=null?x.coins:VAL[l];
+ if(['small','medium','bundle'].includes(l)){const q=queue.find(e=>e[1]===n&&e[0]===l);if(q){q[2]=q[2]||{};q[2].count=(q[2].count||T[l][3])+(x.count||T[l][3]);if(q[2].coins!=null)q[2].coins+=cv;score+=cv;totals[n]=(totals[n]||0)+cv;updGoal();$('status').textContent=queue.length+' gifts waiting';return}}
+ score+=cv;totals[n]=(totals[n]||0)+cv;updGoal();
  if(score>=goal){goldLeft=3;goal+=200;updGoal();banner('🎯 GOAL REACHED! THE NEXT 3 CARDS PRINT GOLDEN!',4200);burst(['🎉','✨','🌹','💛'],28)}
  queue.push([l,n,x]);$('status').textContent=queue.length+(queue.length===1?' gift waiting':' gifts waiting');runQueue()}
 function mk(l,name,x){if(l==='invite'){const q=document.createElement('div');q.className='card s invite solo';q.innerHTML='<div class="frame"><div class="ph">📷</div><div class="ty2">Your photo here!</div><div class="nm">Send a 🌹 and get printed LIVE</div></div>';return q}
- const d=T[l],c=document.createElement('div'),m=MSG[l],msg=m[Math.floor(Math.random()*m.length)],h=(x&&x.uid)||name.replace(/^@/,''),img='<div class="ph"><img data-n="'+esc(name)+'" onerror="this.onerror=null;this.src=avatar(this.dataset.n)" src="'+(x&&x.pic?esc(x.pic):(photo||avatar(name)))+'"></div>',
+ const d=T[l],c=document.createElement('div'),m=MSG[l],msg=pickMsg(l,m,name,x),h=(x&&x.uid)||name.replace(/^@/,''),img='<div class="ph"><img data-n="'+esc(name)+'" onerror="this.onerror=null;this.src=avatar(this.dataset.n)" src="'+(x&&x.pic?esc(x.pic):(photo||avatar(name)))+'"></div>',
  nm='<div class="nm"><b>♥</b> '+esc(name)+' <b>♥</b></div>',cnt='<div class="cnt">'+(x&&x.gift&&!/^rose$/i.test(x.gift)?'🎁 '+esc(x.gift)+(x.count>1?' ×'+x.count:''):'🌹 ×'+((x&&x.count)||d[3]))+'</div>';c.className='card '+d[1];const gold=goldLeft>0;if(gold)goldLeft--;
  if(d[0]===2)c.innerHTML='<div class="frame">'+img+(d[2]?'<div class="cr">'+d[2]+'</div>':'')+'<i class="lt a">'+LANT+'</i><i class="lt b">'+LANT+'</i><i class="fw a">'+FLOW+'</i><i class="fw b">'+FLOW+'</i><i class="fw c">'+FLOW+'</i><div class="ty"><i class="ht">'+HEART+'</i><span>thank you!</span></div>'+nm+'<div class="stamp">'+d[5]+'</div>'+cnt+'</div><div class="hl">'+esc(HL[l](h))+'</div><div class="fl">Show some love: follow @'+esc(h)+'!</div><div class="msg">'+msg+'</div>';
  else c.innerHTML='<div class="frame">'+(d[1]==='m'?'<i class="fw a">'+FLOW+'</i><i class="fw b">'+FLOW+'</i>':'')+img+'<div class="ty2">thank you!</div>'+nm+'<div class="msg">'+msg+'</div>'+cnt+'</div>';
@@ -215,7 +233,7 @@ function layout(row,cards,big){const pair=cards.length===2,W=big?56:pair?25:40,H
 async function runQueue(){if(busy||!queue.length)return;busy=true;const a=queue.shift(),da=T[a[0]];let job=[a];
  if(da[0]===1&&a[0]!=='invite'&&queue.length&&queue[0][0]!=='invite'&&T[queue[0][0]][0]===1)job.push(queue.shift());
  const row=document.createElement('div');row.className='row';const cards=job.map(j=>mk(j[0],j[1],j[2]));layout(row,cards,da[0]===2);
- if(da[0]===2){banner((a[0]==='limited'?'✨ LEGENDARY VIPP: ':a[0]==='royal'?'👑 ROYAL SUPPORTER: ':'🎉 NEW VIP: ')+a[1].replace(/^@/,'')+'!',3200);burst(a[0]==='limited'?['✨','👑','💛','🌹']:['✨','🌹','💛'],a[0]==='limited'?26:14)}
+ if(da[0]===2){banner((a[0]==='limited'?'✨ LEGENDARY VIPP: ':a[0]==='royal'?'👑 ROYAL SUPPORTER: ':'🎉 NEW VIP: ')+a[1].replace(/^@/,'')+'!',4200);flash();burst(a[0]==='limited'?['✨','👑','❄️','🎄','⭐','🎁']:['✨','🎄','❄️','⭐','🎁'],a[0]==='limited'?36:24)}
 cards.forEach(c=>row.appendChild(c));
  $('status').textContent='Feeding paper…';await feed(row);
  for(let i=0;i<cards.length;i++){$('status').textContent='Printing '+job[i][1];await print(cards[i],T[job[i][0]][4])}
@@ -233,7 +251,7 @@ async function clearBoard(){if(busy){$('status').textContent='Please wait until 
 const NAMES=['Timo','Apis','marta','The Best','Kunigas','VuThanh','pikehunter','MICHI','Petya','Dian_d63','Wilson','jenoskae'];
 function toggleAuto(){if(autoT){clearInterval(autoT);autoT=null;$('autoBtn').textContent='▶ AUTO LIVE';return}$('autoBtn').textContent='■ STOP AUTO';
  const tick=()=>{const r=Math.random(),l=r<.5?'small':r<.7?'medium':r<.82?'bundle':r<.93?'large':r<.97?'royal':'limited';sendGift(l,NAMES[Math.floor(Math.random()*NAMES.length)])};tick();autoT=setInterval(tick,2200)}
-function ledMsgs(){const top=Object.entries(totals).sort((x,y)=>y[1]-x[1])[0];const m=['🌹 SEND A ROSE AND YOUR PHOTO PRINTS LIVE!','🍩 BIG GIFT = VIP CARD WITH LANTERNS AND YOUR NAME','👑 LEGENDARY VIPP = ONE-OF-A-KIND CARD AND A SHOUT-OUT','🎯 GOAL '+score+'/'+goal+' — REACH IT AND 3 GOLDEN CARDS PRINT!','❤ TAP THE SCREEN TO KEEP THE PRINTER WARM'];if(top)m.splice(2,0,'👑 TOP SUPPORTER: '+top[0].replace(/^@/,'').toUpperCase()+' ('+top[1]+' COINS)');return m}
+function ledMsgs(){const top=Object.entries(totals).sort((x,y)=>y[1]-x[1])[0];const m=['🎄 MERRY CHRISTMAS! SEND A GIFT AND GET A CARD','🌹 SEND A ROSE AND YOUR PHOTO PRINTS LIVE!','🍩 BIG GIFT = VIP CARD WITH CHRISTMAS BAUBLES AND YOUR NAME','👑 LEGENDARY VIPP = ONE-OF-A-KIND CARD AND A SHOUT-OUT','🎯 GOAL '+score+'/'+goal+' — REACH IT AND 3 GOLDEN CARDS PRINT!','❤ TAP THE SCREEN TO KEEP THE PRINTER WARM'];if(top)m.splice(2,0,'👑 TOP SUPPORTER: '+top[0].replace(/^@/,'').toUpperCase()+' ('+top[1]+' COINS)');return m}
 let ledI=0;const led=$('ledt');function ledNext(){const m=ledMsgs(),t=m[ledI++%m.length];led.textContent=t;led.style.animationDuration=Math.max(10,t.length*.32)+'s'}
 led.addEventListener('animationiteration',ledNext);ledNext();
 setInterval(()=>{if(!busy&&!queue.length&&!autoT&&!inviteShown&&Date.now()-lastAct>9000){inviteShown=true;queue.push(['invite','']);runQueue()}},2000);
