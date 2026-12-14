@@ -126,10 +126,10 @@ section.controls{margin:14px auto 0;max-width:620px;width:calc(100% - 20px)}
 .row{display:block;padding:0}.row:after{display:none}
 .card{position:absolute;height:auto}
 .tt{position:absolute;z-index:9;top:1.2%;right:3%;font:700 2.4cqw system-ui,Arial;color:#fff0ce;background:#0009;padding:.6cqw 1.8cqw;border-radius:99px}.tt:empty{display:none}
-html.live header,html.live section.controls,html.live .board{display:none}html.live body{padding:0}
+html.live header,html.live section.controls,html.live .chips{display:none}html.live body{padding:0}
 .tt{transition:opacity .6s}
 html.live,html.live body{overflow:hidden;height:100%;margin:0;padding:0;background:linear-gradient(#3a1d0c,#1c0e06 60%,#120904)}
-html.live .live-dot{left:calc((1 - var(--f,1))*50% + 4%);top:calc(3% + env(safe-area-inset-top,0px))}html.live .tt{right:calc((1 - var(--f,1))*50% + 3%);top:calc(1.2% + env(safe-area-inset-top,0px))}html.live .board{left:calc((1 - var(--f,1))*50% + 2%);right:calc((1 - var(--f,1))*50% + 2%)}
+html.live .live-dot{left:calc((1 - var(--f,1))*50% + 4%);top:calc(3% + env(safe-area-inset-top,0px))}html.live .tt{right:calc((1 - var(--f,1))*50% + 3%);top:calc(1.2% + env(safe-area-inset-top,0px))}html.live .board{left:calc((1 - var(--f,1))*50% + 14%);right:calc((1 - var(--f,1))*50% + 14%);top:14.9%;bottom:auto;height:3.3%;padding:.4cqw 1.6cqw;border-radius:1.2cqw}
 .fshint{position:absolute;z-index:9;left:50%;top:1.2%;transform:translateX(-50%);background:#000b;color:#fff;font:700 2.6cqw system-ui,Arial;padding:.8cqw 2.4cqw;border-radius:99px;white-space:nowrap;transition:opacity .6s}
 </style></head>
 <body>
@@ -140,7 +140,7 @@ html.live .live-dot{left:calc((1 - var(--f,1))*50% + 4%);top:calc(3% + env(safe-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="pc" clipPathUnits="objectBoundingBox"><polygon points="0.2020,0.1760 0.1860,0.2400 0.1670,0.3000 0.1470,0.3600 0.1280,0.4200 0.1090,0.4800 0.0890,0.5400 0.0710,0.6000 0.0640,0.6400 0.0570,0.6800 0.0520,0.7200 0.0500,0.7600 0.0480,0.8000 0.0495,0.8120 0.0560,0.8190 0.0680,0.8220 0.9400,0.8220 0.9520,0.8190 0.9585,0.8120 0.9600,0.8000 0.9580,0.7600 0.9560,0.7200 0.9510,0.6800 0.9440,0.6400 0.9370,0.6000 0.9190,0.5400 0.8990,0.4800 0.8800,0.4200 0.8610,0.3600 0.8410,0.3000 0.8220,0.2400 0.8060,0.1760"/></clipPath></defs></svg>
 <div class="pw"><div class="paper"><div class="win" id="win"><div class="tex" id="tex"></div><div class="sheet" id="sheet"></div></div><div class="curl" id="curl"></div><div class="cs"></div></div></div>
 <div class="tt" id="tt"></div><div class="led"><span id="ledt"></span></div><div class="ban" id="ban"></div>
-<div class="board"><div class="chips"><button class="chip" onclick="sendGift('small')"><b>🌹 1</b><span>Print</span></button><button class="chip" onclick="sendGift('large')"><b>🍩 30</b><span>Big VIP</span></button><button class="chip" onclick="sendGift('limited')"><b>💎 100</b><span>Legendary VIPP</span></button></div><div class="goal"><span>🎯 GOAL</span><div class="bar"><i id="gfill"></i></div><span id="gtxt">0/200</span></div></div>
+<div class="board"><div class="chips"><button class="chip" onclick="sendGift('small')"><b>🌹 1</b><span>Print</span></button><button class="chip" onclick="sendGift('large')"><b>🍩 30</b><span>Big VIP</span></button><button class="chip" onclick="sendGift('limited')"><b>💎 100</b><span>Legendary VIPP</span></button></div><div class="goal"><span>🎄 TONIGHT</span><div class="bar"><i id="gfill"></i></div><span id="gtxt">0/200</span></div></div>
 <div class="gantry" id="gantry"><div class="rod"></div><div class="hd" id="head"></div></div>
 </div>
 <section class="controls">
@@ -202,7 +202,7 @@ function banner(t,ms){const e=$('ban');e.textContent=t;e.classList.add('show');c
 function burst(ch,n){for(let i=0;i<n;i++){const e=document.createElement('i');e.className='cf';e.textContent=ch[Math.floor(Math.random()*ch.length)];e.style.left=(8+Math.random()*84)+'%';e.style.top='17%';e.style.fontSize=(3+Math.random()*3.5)+'cqw';e.style.animationDuration=(1.8+Math.random()*1.6)+'s';e.style.animationDelay=(Math.random()*.5)+'s';scene.appendChild(e);setTimeout(()=>e.remove(),4500)}}
 function flash(){const e=document.createElement('div');e.className='flash';scene.appendChild(e);setTimeout(()=>e.remove(),1100)}
 (function(){for(let i=0;i<10;i++){const e=document.createElement('i');e.className='snow';e.textContent='❄';e.style.left=(Math.random()*100)+'%';e.style.fontSize=(1.6+Math.random()*2.2)+'cqw';e.style.animationDuration=(9+Math.random()*8)+'s';e.style.animationDelay=(-Math.random()*14)+'s';scene.appendChild(e)}})();
-function updGoal(){$('gfill').style.width=Math.min(100,score/goal*100)+'%';$('gtxt').textContent=score+'/'+goal}
+function updGoal(){if(window.TT_LIVE)while(score>=goal)goal+=200;$('gfill').style.width=Math.min(100,score/goal*100)+'%';$('gtxt').textContent=score+'/'+goal}
 function sendGift(l,n,x){n=n||$('supporter').value.trim()||'@YourSupporter';lastAct=Date.now();inviteShown=false;
  const now=Date.now();combo=now-lastGift<7000?combo+1:1;lastGift=now;if(combo>=3&&!window.TT_LIVE)banner('🔥 COMBO ×'+combo+'!',1800);
  x=x||{};x.ret=!!totals[n];const cv=x.coins!=null?x.coins:VAL[l];
