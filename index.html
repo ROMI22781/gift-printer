@@ -222,14 +222,16 @@ function runAnim(from,to,ms){sheet.style.transform=csheet.style.transform='trans
 async function feed(row){sheet.prepend(row);csheet.innerHTML=sheet.innerHTML;const H=row.offsetHeight;await runAnim(-H,0,Math.min(1400,500+H*1.4));
  const S=scene.getBoundingClientRect(),lim=S.top+S.height*.907+5;[...sheet.children].forEach(r=>{if(r.getBoundingClientRect().top>lim)r.remove()})}
 async function print(c,ms){printing={c,t0:performance.now(),ms};await sleep(ms+150);c.style.clipPath='none';printing=null;tgt={...PARK};gantry.style.setProperty('--glow',0);await sleep(200)}
-function layout(row,cards,big){const pair=cards.length===2,W=big?56:pair?25:40,H=big?82:pair?44:62,R=Math.random,xmin=23.5,xmax=77.5,rr=m=>(R()*2-1)*m;let bottom=0;
+function layout(row,cards,big){const pair=cards.length===2,full=big&&(cards[0].classList.contains('royal')||cards[0].classList.contains('limited')),R=Math.random,xmin=23.5,xmax=77.5,rr=m=>(R()*2-1)*m,W=big?56:pair?25:40,H=big?(full?92:82):pair?44:62;let bottom=0;
  const offs=[R()*3,5+R()*12];if(R()<.5)offs.reverse();
- cards.forEach((c,i)=>{const s=big?.82+R()*.2:pair?.78+R()*.32:.66+R()*.52,rot=big?rr(3.5):pair?rr(6):rr(7.5),vw=W*s+1.5;let v,t;
+ cards.forEach((c,i)=>{const isM=c.classList.contains('m'),
+  s=full?.955+R()*.02:big?.6+R()*.13:pair?(isM?.78:.68)+R()*.26:(isM?.62:.5)+R()*(isM?.34:.3),
+  rot=full?rr(1.2):big?rr(6):pair?rr(6):rr(7.5),vw=W*s+1.5;let v,t;
   if(pair){c.classList.add('pair');v=i===0?xmin+1+R()*3:xmax-vw-1-R()*3;t=offs[i]}
-  else{if(!big)c.classList.add('solo');v=xmin+1+R()*Math.max(0,xmax-xmin-vw-2);t=R()*(big?3:9)}
+  else{if(!big)c.classList.add('solo');v=full?xmin+(xmax-xmin-W*s)/2:xmin+1+R()*Math.max(0,xmax-xmin-vw-2);t=full?R()*1.5:R()*(big?4:9)}
   c.style.width=W+'cqw';c.style.height=H+'cqw';c.style.left=(v-W*(1-s)/2)+'cqw';c.style.top=(t-H*(1-s)/2)+'cqw';c.style.transform='rotate('+rot.toFixed(1)+'deg) scale('+s.toFixed(3)+')';
   bottom=Math.max(bottom,t+H*s)});
- row.style.height=(bottom+R()*6)+'cqw'}
+ row.style.height=(bottom+(full?2+R()*3:R()*6))+'cqw'}
 async function runQueue(){if(busy||!queue.length)return;busy=true;const a=queue.shift(),da=T[a[0]];let job=[a];
  if(da[0]===1&&a[0]!=='invite'&&queue.length&&queue[0][0]!=='invite'&&T[queue[0][0]][0]===1)job.push(queue.shift());
  const row=document.createElement('div');row.className='row';const cards=job.map(j=>mk(j[0],j[1],j[2]));layout(row,cards,da[0]===2);
