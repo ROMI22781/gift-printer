@@ -34,7 +34,7 @@
       notes: parse('A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:3 A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:1.5 B4:.5 A4:1 G#4:1.5 F#4:.5 G#4:1 A4:3')
     }
   ];
-  var SR = 22050, ctx, master, started = false, tuneIdx = 0, nextT = 0;
+  var TEMPO = 0.78, ORDER = [2, 3, 1, 4, 0], SR = 22050, ctx, master, started = false, tuneIdx = 0, nextT = 0;
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function bell(c, bus, f, when, dur, vol) {
     [[1, 1], [2.01, 0.22]].forEach(function (p) {
@@ -50,7 +50,8 @@
   /* Render a whole tune ahead of time into one audio buffer: playing a ready buffer is far lighter than hundreds of live oscillators, so no crackle. */
   function renderTune(t) {
     var total = 0;
-    t.notes.forEach(function (n) { total += n[1] * t.beat; });
+    var bt = t.beat * TEMPO;
+    t.notes.forEach(function (n) { total += n[1] * bt; });
     total += 2.5;
     var oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(total * SR), SR);
     var dry = oc.createGain(), wet = oc.createGain(), conv = oc.createConvolver(), out = oc.createGain();
@@ -61,10 +62,18 @@
     dry.connect(out); dry.connect(conv); conv.connect(wet); wet.connect(out); out.connect(oc.destination);
     var acc = 0;
     t.notes.forEach(function (n) {
-      var du = n[1] * t.beat;
+      var du = n[1] * bt;
       if (n[0] !== null) bell(oc, dry, hz(n[0]), acc, du, 0.16);
       acc += du;
     });
+    /* light sleigh-bell shaker for a livelier feel */
+    var nl = Math.floor(SR * 0.05), nb = oc.createBuffer(1, nl, SR), nd = nb.getChannelData(0), q;
+    for (q = 0; q < nl; q++) nd[q] = (Math.random() * 2 - 1) * Math.pow(1 - q / nl, 2);
+    for (var k = 0; k * bt / 2 < total - 2.5; k++) {
+      var sh = oc.createBufferSource(), hp = oc.createBiquadFilter(), sg = oc.createGain();
+      sh.buffer = nb; hp.type = 'highpass'; hp.frequency.value = 5500; sg.gain.value = (k % 2 ? 0.05 : 0.1);
+      sh.connect(hp); hp.connect(sg); sg.connect(out); sh.start(k * bt / 2);
+    }
     return oc.startRendering().then(function (buf) {
       var a = buf.getChannelData(0), pk = 0, k;
       for (k = 0; k < a.length; k++) { var v = Math.abs(a[k]); if (v > pk) pk = v; }
@@ -73,7 +82,7 @@
     });
   }
   function nextTune() {
-    renderTune(TUNES[tuneIdx++ % TUNES.length]).then(function (buf) {
+    renderTune(TUNES[ORDER[tuneIdx++ % ORDER.length]]).then(function (buf) {
       var src = ctx.createBufferSource();
       src.buffer = buf; src.connect(master);
       nextT = Math.max(nextT, ctx.currentTime + 0.1);
