@@ -130,7 +130,7 @@ section.controls{margin:14px auto 0;max-width:620px;width:calc(100% - 20px)}
 
 .fire{display:none;position:fixed;left:0;right:0;bottom:0;height:28vh;z-index:2;pointer-events:none;overflow:hidden}
 html.live .fire{display:block}
-.fire canvas{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block}
+.fire canvas{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(to top,#000 50%,transparent 100%);mask-image:linear-gradient(to top,#000 50%,transparent 100%)}
 .fire.gl .fl,.fire.gl .fglow{display:none}
 .fire.gl:before{content:"";position:absolute;left:-10%;right:-10%;bottom:-10vh;height:26vh;background:radial-gradient(ellipse at 50% 100%,#ff7a1a99,#ff4a0a33 45%,transparent 72%)}
 .fglow{position:absolute;left:-10%;right:-10%;bottom:-8vh;height:26vh;background:radial-gradient(ellipse at 50% 100%,#ff8a2acc,#ff5a1a66 40%,transparent 70%);animation:glow 1.3s ease-in-out infinite alternate}
@@ -139,6 +139,12 @@ html.live .fire{display:block}
 @keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}20%{transform:scale(.93,1.1) skewX(3deg)}45%{transform:scale(1.06,.93) skewX(-3deg)}70%{transform:scale(.96,1.08) skewX(2deg)}}
 .em{position:absolute;bottom:4vh;width:.9vw;height:.9vw;border-radius:50%;background:#ffd36a;box-shadow:0 0 1.2vw #ff9a2a;opacity:0;animation:ember linear infinite}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(3vw,-18vh);opacity:0}}
+.gs{display:none}
+html.live .gs{display:flex;flex-direction:column;gap:1.2cqw;position:absolute;right:1.5%;top:56%;z-index:5;pointer-events:none}
+.gs i{font-style:normal;display:flex;align-items:center;gap:.8cqw;background:#000a;border-radius:99px;padding:.5cqw 1.8cqw .5cqw 1cqw;font-size:4.6cqw;line-height:1.1;color:#fff0ce;box-shadow:0 .4cqw 1cqw #0008}
+.gs b{font-size:2.6cqw;font-weight:800}
+html.live .led,html.live .live-dot,html.live .ban{display:none}
+html.live:not(.dbg) .tt{display:none}
 .cf{position:absolute;z-index:8;pointer-events:none;font-style:normal;opacity:0;animation:cfall linear forwards}
 @keyframes cfall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(70cqw) rotate(360deg)}}
 .row{display:block;padding:0}.row:after{display:none}
@@ -159,6 +165,7 @@ html.live .live-dot{left:calc((1 - var(--f,1))*50% + 4%);top:1.4%}html.live .tt{
 <div class="pw"><div class="paper"><div class="win" id="win"><div class="tex" id="tex"></div><div class="sheet" id="sheet"></div></div><div class="curl" id="curl"></div><div class="cs"></div></div></div>
 <div class="tt" id="tt"></div><div class="led"><span id="ledt"></span></div><div class="ban" id="ban"></div>
 <div class="board"><div class="chips"><button class="chip" onclick="sendGift('small')"><b>🌹 1</b><span>Small card</span></button><button class="chip" onclick="sendGift('large')"><b>🍩 30</b><span>Medium card</span></button><button class="chip" onclick="sendGift('limited')"><b>💎 100</b><span>Full page</span></button></div><div class="goal"><span>🎄 TONIGHT</span><div class="bar"><i id="gfill"></i></div><span id="gtxt">0/200</span></div></div>
+<div class="gs" aria-hidden="true"><i>🌹<b>1</b></i><i>🍩<b>30</b></i><i>💎<b>100</b></i></div>
 <div class="gantry" id="gantry"><div class="rod"></div><div class="hd" id="head"></div></div>
 </div>
 <section class="controls">
@@ -277,7 +284,8 @@ function toggleAuto(){if(autoT){clearInterval(autoT);autoT=null;$('autoBtn').tex
  const tick=()=>{const r=Math.random(),l=r<.5?'small':r<.7?'medium':r<.82?'bundle':r<.93?'large':r<.97?'royal':'limited';sendGift(l,NAMES[Math.floor(Math.random()*NAMES.length)])};tick();autoT=setInterval(tick,2200)}
 function ledMsgs(){if(window.TT_LIVE){const top=Object.entries(totals).sort((x,y)=>y[1]-x[1])[0],m=['🎄 MERRY CHRISTMAS AND THANK YOU FOR BEING HERE!','❤ THANK YOU TO EVERYONE WHO WATCHES THIS LIVE','🎅 WISHING YOU A WARM AND HAPPY HOLIDAY SEASON'];if(top&&top[1]>=5)m.splice(1,0,'👑 THANK YOU, '+top[0].replace(/^@/,'').toUpperCase()+'!');return m}
 const top=Object.entries(totals).sort((x,y)=>y[1]-x[1])[0];const m=['🎄 MERRY CHRISTMAS! SEND A GIFT AND GET A CARD','🌹 SEND A ROSE AND YOUR PHOTO PRINTS LIVE!','🍩 BIG GIFT = VIP CARD WITH CHRISTMAS BAUBLES AND YOUR NAME','👑 LEGENDARY VIPP = ONE-OF-A-KIND CARD AND A SHOUT-OUT','🎯 GOAL '+score+'/'+goal+' — REACH IT AND 3 GOLDEN CARDS PRINT!','❤ TAP THE SCREEN TO KEEP THE PRINTER WARM'];if(top)m.splice(2,0,'👑 TOP SUPPORTER: '+top[0].replace(/^@/,'').toUpperCase()+' ('+top[1]+' COINS)');return m}
-let ledI=0;const led=$('ledt');function ledNext(){const m=ledMsgs(),t=m[ledI++%m.length];led.textContent=t;led.style.animationDuration=Math.max(10,t.length*.32)+'s'}
+let ledI=0;const led=$('ledt');if(/debug=1/.test(location.search))document.documentElement.classList.add('dbg');
+function ledNext(){const m=ledMsgs(),t=m[ledI++%m.length];led.textContent=t;led.style.animationDuration=Math.max(10,t.length*.32)+'s'}
 led.addEventListener('animationiteration',ledNext);ledNext();
 setInterval(()=>{if(!busy&&!queue.length&&!autoT&&!inviteShown&&!window.TT_LIVE&&Date.now()-lastAct>9000){inviteShown=true;queue.push(['invite','']);runQueue()}},2000);
 function tierFor(c,n){return c>=100?'limited':c>=60?'royal':c>=30?'large':(n>=10||c>=10)?'bundle':c>=5?'medium':'small'}
@@ -316,9 +324,9 @@ var fs=['#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','pr
 ' float core=fbm(vec2(x*asp*3.2,h*3.-t*1.7));',
 ' float f=core*1.35+(1.-h/(.40+.75*tongues))*.62-.40;',
 ' f=clamp(f,0.,1.);',
-' vec3 c=mix(vec3(.35,.01,0.),vec3(.95,.28,.02),smoothstep(.10,.45,f));',
+' vec3 c=mix(vec3(.85,.16,.0),vec3(.98,.34,.03),smoothstep(.12,.45,f));',
 ' c=mix(c,vec3(1.,.62,.12),smoothstep(.40,.72,f));c=mix(c,vec3(1.,.9,.45),smoothstep(.72,.95,f));',
-' float a=smoothstep(.10,.34,f)*(1.-smoothstep(.5,.97,h));',
+' float a=smoothstep(.17,.42,f)*(1.-smoothstep(.45,.95,h));',
 ' gl_FragColor=vec4(c*a,a);}'].join('\n');
 function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.log('shader',gl.getShaderInfoLog(s));return null}return s}
 var v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs);if(!v||!f)return;
