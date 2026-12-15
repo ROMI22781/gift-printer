@@ -191,7 +191,8 @@ window.ttsTest=function(){const o={api:'speechSynthesis' in window,voices:0,err:
 })();
 function hostTalk(t,on){const h=document.getElementById('hostw');if(!h)return;h.classList.toggle('talk',!!on);if(on){const c=document.getElementById('hcap');if(c)c.textContent=t}}
 function say(t){
-  if(!VOICE_ON||!('speechSynthesis' in window))return;
+  if(!VOICE_ON)return;
+  if(!window.speechSynthesis){hostTalk(t,true);setTimeout(()=>hostTalk('',false),Math.max(2200,t.length*62+600));return}
   if(spQ.length>=2)spQ.shift();
   spQ.push(t);nextSay();
 }
