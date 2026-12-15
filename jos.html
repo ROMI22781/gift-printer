@@ -10,7 +10,21 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Georgia,'Times
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #st{position:relative;aspect-ratio:9/16;height:100vh;max-width:100vw;max-height:calc(100vw*16/9);container-type:inline-size;overflow:hidden;background:#1a0b33}
 @supports not (height:100dvh){}
-#scene{position:absolute;inset:0;width:100%;height:100%}
+#scene{position:absolute;inset:0;transform-origin:50% 100%;animation:breathe 6s ease-in-out infinite}
+#art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lt{position:absolute;transform:translate(-50%,-50%);mix-blend-mode:screen;pointer-events:none}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+@keyframes flick2{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}60%{opacity:.7;transform:translate(-50%,-50%) scale(.92)}}
+.lt.fl{animation:flick2 .9s infinite}.lt.f2{animation-duration:1.2s}.lt.f3{animation-duration:.7s}
+.lid{position:absolute;width:8cqw;height:3.7cqw;transform:translateX(-50%) scaleY(0);transform-origin:top center;border-radius:48% 48% 55% 55%;background:linear-gradient(#a8664c,#c98a68 60%,#b87858);animation:blink2 4.4s infinite;pointer-events:none}
+@keyframes blink2{0%,93%,100%{transform:translateX(-50%) scaleY(0)}96%{transform:translateX(-50%) scaleY(1)}}
+#mouthO{position:absolute;left:50%;top:29.7%;width:4.6cqw;height:2.4cqw;transform:translate(-50%,-50%) scaleY(0);background:radial-gradient(#2a0610,#5a0f1c);border-radius:50%;box-shadow:0 0 .5cqw #8f1228}
+.talk #mouthO{animation:talk2 .34s infinite}
+@keyframes talk2{0%,100%{transform:translate(-50%,-50%) scaleY(.15)}30%{transform:translate(-50%,-50%) scaleY(1)}60%{transform:translate(-50%,-50%) scaleY(.45)}80%{transform:translate(-50%,-50%) scaleY(.85)}}
+#burst{position:absolute;left:50.5%;top:55.6%;width:30%;height:17%;transform:translate(-50%,-50%) scale(.6);border:1.2cqw solid #ffe9a3;border-radius:50%;opacity:0;pointer-events:none}
+.go #burst{animation:burst2 1.4s ease-out}
+@keyframes burst2{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}}
+.talk #scene{animation-duration:2.4s}
 .ab{position:absolute}
 /* AI label */
 #ai{left:3cqw;top:2.2cqw;font:600 2.6cqw/1.2 system-ui,sans-serif;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:1.2cqw 2.6cqw;color:#e9d8ff;z-index:9}
@@ -19,24 +33,24 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Georgia,'Times
 #banner{left:0;right:0;top:9cqw;text-align:center;font:700 6.2cqw/1.15 Georgia,serif;color:#f4d27a;text-shadow:0 .6cqw 1.6cqw #000,0 0 3cqw #8a4bff;opacity:0;transition:opacity .35s;padding:0 4cqw;z-index:8}
 #banner.on{opacity:1}
 /* bubble */
-#bub{left:4cqw;right:4cqw;top:21cqw;min-height:20cqw;background:linear-gradient(#2a1650ee,#1c0e38ee);border:.45cqw solid #c9a24a;border-radius:3cqw;padding:3cqw 4cqw;text-align:center;font:700 5.1cqw/1.28 system-ui,sans-serif;color:#fff;box-shadow:0 1cqw 4cqw #000a;display:flex;align-items:center;justify-content:center;z-index:8;transition:opacity .3s}
+#bub{left:4cqw;right:4cqw;top:133cqw;min-height:21cqw;background:linear-gradient(#2a1650ee,#1c0e38ee);border:.45cqw solid #c9a24a;border-radius:3cqw;padding:3cqw 4cqw;text-align:center;font:700 5.1cqw/1.28 system-ui,sans-serif;color:#fff;box-shadow:0 1cqw 4cqw #000a;display:flex;align-items:center;justify-content:center;z-index:8;transition:opacity .3s}
 #bub.hide{opacity:0}
 /* leaderboard */
-#lb{left:3cqw;top:74cqw;width:34cqw;background:rgba(20,8,40,.82);border:.35cqw solid #c9a24a99;border-radius:2.4cqw;padding:2cqw 2.4cqw;z-index:7;font:600 3.1cqw/1.25 system-ui,sans-serif}
-#lb h4{font:700 3.6cqw/1.1 Georgia,serif;color:#f4d27a;margin-bottom:1cqw}
+#lb{left:2cqw;top:20cqw;width:29cqw;background:rgba(20,8,40,.82);border:.35cqw solid #c9a24a99;border-radius:2.4cqw;padding:2cqw 2.4cqw;z-index:7;font:600 3.1cqw/1.25 system-ui,sans-serif}
+#lb h4{font:700 3.3cqw/1.1 Georgia,serif;color:#f4d27a;margin-bottom:1cqw}
 #lb p{font:500 2.7cqw/1.2 system-ui,sans-serif;opacity:.8;margin-bottom:1.2cqw}
-#lb .r{display:flex;justify-content:space-between;gap:1cqw;white-space:nowrap}
-#lb .r span:first-child{overflow:hidden;text-overflow:ellipsis;max-width:23cqw}
+#lb .r{font-size:2.8cqw;display:flex;justify-content:space-between;gap:1cqw;white-space:nowrap}
+#lb .r span:first-child{overflow:hidden;text-overflow:ellipsis;max-width:19cqw}
 #lb .r b{color:#f4d27a}
 /* charge */
-#ch{left:3cqw;top:118cqw;width:34cqw;background:rgba(20,8,40,.82);border:.35cqw solid #c9a24a99;border-radius:2.4cqw;padding:2cqw 2.4cqw;z-index:7;font:600 3cqw/1.2 system-ui,sans-serif}
-#ch .t{color:#f4d27a;font:700 3.3cqw/1.1 Georgia,serif;margin-bottom:1.2cqw}
-#bar{height:2.6cqw;background:#ffffff22;border-radius:9cqw;overflow:hidden}
+#ch{left:3cqw;right:3cqw;top:158cqw;background:rgba(20,8,40,.82);border:.35cqw solid #c9a24a99;border-radius:2.4cqw;padding:1.4cqw 2.4cqw;z-index:7;font:600 3cqw/1.2 system-ui,sans-serif;display:flex;align-items:center;gap:2.4cqw}
+#ch .t{color:#f4d27a;font:700 3.2cqw/1.1 Georgia,serif;white-space:nowrap}
+#bar{flex:1;height:2.6cqw;background:#ffffff22;border-radius:9cqw;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7ac8,#ffd36a);transition:width .5s}
-#ch .n{margin-top:1cqw;opacity:.85;font-size:2.7cqw}
+#ch .n{opacity:.85;font-size:2.7cqw;white-space:nowrap}
 /* big fortune timer */
-#bg{right:3cqw;top:78cqw;width:30cqw;text-align:center;z-index:7}
-#bg .tm{font:800 8cqw/1 Georgia,serif;color:#fff2c4;background:linear-gradient(#7a4a12,#3d230a);border:.45cqw solid #f4d27a;border-radius:2cqw;padding:1.4cqw 1cqw}
+#bg{right:2cqw;top:20cqw;width:25cqw;text-align:center;z-index:7}
+#bg .tm{font:800 7cqw/1 Georgia,serif;color:#fff2c4;background:linear-gradient(#7a4a12,#3d230a);border:.45cqw solid #f4d27a;border-radius:2cqw;padding:1.4cqw 1cqw}
 #bg .lb{margin-top:1.2cqw;background:rgba(20,8,40,.85);border:.3cqw solid #c9a24a99;border-radius:1.8cqw;padding:1.2cqw;font:600 2.9cqw/1.2 system-ui,sans-serif}
 /* legend */
 #leg{left:3cqw;right:3cqw;bottom:2.4cqw;background:rgba(10,4,24,.78);border:.3cqw solid #c9a24a66;border-radius:2.2cqw;padding:1.8cqw 3cqw;text-align:center;font:600 2.7cqw/1.35 system-ui,sans-serif;color:#e9ddff;z-index:7}
@@ -69,118 +83,27 @@ html.live #tap{opacity:.0;pointer-events:auto}
 </head>
 <body>
 <div id="wrap"><div id="st">
-<svg id="scene" viewBox="0 0 540 960" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-<defs>
- <linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0a3c"/><stop offset=".6" stop-color="#3a1666"/><stop offset="1" stop-color="#25103f"/></linearGradient>
- <linearGradient id="cur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a0d52"/><stop offset=".5" stop-color="#5b2a9a"/><stop offset="1" stop-color="#2a0d52"/></linearGradient>
- <radialGradient id="ballG" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#d9c6ff"/><stop offset=".7" stop-color="#7a52d6"/><stop offset="1" stop-color="#2d1670"/></radialGradient>
- <radialGradient id="glowG"><stop offset="0" stop-color="#d9a6ff" stop-opacity=".9"/><stop offset="1" stop-color="#d9a6ff" stop-opacity="0"/></radialGradient>
- <linearGradient id="tbl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4a2a"/><stop offset="1" stop-color="#3f1d10"/></linearGradient>
- <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b2fbf"/><stop offset="1" stop-color="#3b1470"/></linearGradient>
- <linearGradient id="scarf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0398f"/><stop offset="1" stop-color="#8c1f6e"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#b8892b"/></linearGradient>
- <radialGradient id="floorG"><stop offset="0" stop-color="#6b2a8f"/><stop offset="1" stop-color="#2b1048"/></radialGradient>
-</defs>
-<rect width="540" height="960" fill="url(#bgG)"/>
-<g id="stars"></g>
-<!-- window moon -->
-<g transform="translate(270,205)"><ellipse rx="70" ry="86" fill="#120633" stroke="#c9a24a" stroke-width="5"/><path d="M12,-40 A38,38 0 1 0 12,40 A30,30 0 1 1 12,-40Z" fill="#fbe9a8"/><circle cx="-34" cy="-30" r="2" fill="#fff"/><circle cx="30" cy="26" r="1.6" fill="#fff"/></g>
-<!-- curtains -->
-<path d="M0,0 H120 C90,200 140,420 100,640 C80,760 60,860 0,960Z" fill="url(#cur)"/>
-<path d="M540,0 H420 C450,200 400,420 440,640 C460,760 480,860 540,960Z" fill="url(#cur)"/>
-<path d="M30,0 C20,300 50,500 20,900" stroke="#1b0836" stroke-width="5" fill="none" opacity=".6"/>
-<path d="M70,0 C60,260 100,460 60,860" stroke="#1b0836" stroke-width="4" fill="none" opacity=".5"/>
-<path d="M510,0 C520,300 490,500 520,900" stroke="#1b0836" stroke-width="5" fill="none" opacity=".6"/>
-<path d="M470,0 C480,260 440,460 480,860" stroke="#1b0836" stroke-width="4" fill="none" opacity=".5"/>
-<rect x="0" y="0" width="540" height="22" fill="#c9a24a"/>
-<!-- floor -->
-<ellipse cx="270" cy="850" rx="380" ry="150" fill="url(#floorG)"/>
-<ellipse cx="270" cy="860" rx="250" ry="90" fill="none" stroke="#c9a24a" stroke-width="3" opacity=".6"/>
-<path d="M270,790 L292,850 L350,850 L303,885 L321,940 L270,905 L219,940 L237,885 L190,850 L248,850Z" fill="none" stroke="#c9a24a" stroke-width="2" opacity=".45"/>
-<g id="char">
- <!-- back hair -->
- <path d="M205,400 C190,470 200,540 235,560 L305,560 C340,540 350,470 335,400Z" fill="#3a1a1a"/>
- <!-- body / robe -->
- <path d="M150,760 C150,640 170,590 215,570 L325,570 C370,590 390,640 390,760Z" fill="url(#robe)"/>
- <path d="M215,570 C245,610 295,610 325,570" fill="none" stroke="url(#gold)" stroke-width="6"/>
- <path d="M240,600 C255,640 285,640 300,600" fill="none" stroke="#f4d27a" stroke-width="3" opacity=".8"/>
- <circle cx="270" cy="640" r="10" fill="url(#gold)"/><circle cx="270" cy="640" r="4" fill="#7b2fbf"/>
- <g fill="#f4d27a"><circle cx="228" cy="580" r="3"/><circle cx="240" cy="590" r="3"/><circle cx="255" cy="597" r="3"/><circle cx="270" cy="600" r="3"/><circle cx="285" cy="597" r="3"/><circle cx="300" cy="590" r="3"/><circle cx="312" cy="580" r="3"/></g>
- <!-- neck -->
- <rect x="248" y="505" width="44" height="70" rx="18" fill="#e6b88f"/>
- <!-- head -->
- <ellipse cx="270" cy="440" rx="62" ry="74" fill="#f0c9a4"/>
- <!-- ears + hoops -->
- <ellipse cx="207" cy="450" rx="8" ry="14" fill="#e8bb92"/><ellipse cx="333" cy="450" rx="8" ry="14" fill="#e8bb92"/>
- <circle cx="205" cy="480" r="12" fill="none" stroke="url(#gold)" stroke-width="4"/><circle cx="335" cy="480" r="12" fill="none" stroke="url(#gold)" stroke-width="4"/>
- <!-- cheeks -->
- <ellipse cx="236" cy="478" rx="14" ry="8" fill="#f59b9b" opacity=".45"/><ellipse cx="304" cy="478" rx="14" ry="8" fill="#f59b9b" opacity=".45"/>
- <!-- eyes -->
- <g>
-  <ellipse cx="244" cy="440" rx="15" ry="11" fill="#fff"/><circle cx="246" cy="441" r="7" fill="#4a2b86"/><circle cx="246" cy="441" r="3.2" fill="#12062b"/><circle cx="249" cy="438" r="2" fill="#fff"/>
-  <ellipse cx="296" cy="440" rx="15" ry="11" fill="#fff"/><circle cx="294" cy="441" r="7" fill="#4a2b86"/><circle cx="294" cy="441" r="3.2" fill="#12062b"/><circle cx="297" cy="438" r="2" fill="#fff"/>
-  <rect class="lid" x="229" y="428" width="30" height="24" fill="#f0c9a4"/><rect class="lid" x="281" y="428" width="30" height="24" fill="#f0c9a4"/>
-  <path d="M228,436 Q244,424 260,436" stroke="#2a1010" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-  <path d="M280,436 Q296,424 312,436" stroke="#2a1010" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-  <path d="M226,418 Q244,404 262,416" stroke="#3a1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M278,416 Q296,404 314,418" stroke="#3a1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
- </g>
- <!-- nose -->
- <path d="M270,450 Q262,474 272,478 Q280,478 276,472" stroke="#c98f66" stroke-width="3" fill="none" stroke-linecap="round"/>
- <!-- mouth -->
- <g id="mouth"><path d="M250,498 Q270,486 290,498 Q270,520 250,498Z" fill="#c2273d"/><ellipse id="mouthIn" cx="270" cy="502" rx="12" ry="8" fill="#4a0a18"/><path d="M250,498 Q270,486 290,498" stroke="#8f1228" stroke-width="2" fill="none"/></g>
- <!-- headscarf -->
- <path d="M204,430 C196,350 230,330 270,328 C310,330 344,350 336,430 C330,395 300,372 270,372 C240,372 210,395 204,430Z" fill="url(#scarf)"/>
- <path d="M206,416 C230,386 310,386 334,416" stroke="url(#gold)" stroke-width="7" fill="none"/>
- <circle cx="270" cy="386" r="11" fill="url(#gold)"/><circle cx="270" cy="386" r="5" fill="#2d1670"/>
- <path d="M334,410 C372,400 384,440 360,500 C352,470 344,440 334,410Z" fill="url(#scarf)"/>
- <path d="M206,410 C170,402 158,442 180,500 C190,470 198,440 206,410Z" fill="url(#scarf)"/>
- <g fill="#f4d27a"><circle cx="232" cy="358" r="3"/><circle cx="252" cy="346" r="3"/><circle cx="288" cy="346" r="3"/><circle cx="308" cy="358" r="3"/></g>
-</g>
-<!-- table -->
-<ellipse cx="270" cy="748" rx="250" ry="52" fill="url(#tbl)"/>
-<path d="M20,748 Q20,790 60,806 Q270,860 480,806 Q520,790 520,748 Q500,800 270,812 Q40,800 20,748Z" fill="#2c1208"/>
-<ellipse cx="270" cy="748" rx="250" ry="52" fill="none" stroke="#b9794a" stroke-width="2" opacity=".5"/>
-<path d="M240,808 L300,808 L330,930 L210,930Z" fill="#2a1007"/>
-<!-- tablecloth runner -->
-<ellipse cx="270" cy="752" rx="140" ry="28" fill="#5a1f8e" opacity=".85"/>
-<!-- crystal ball -->
-<ellipse id="glow" cx="270" cy="700" rx="140" ry="120" fill="url(#glowG)"/>
-<path d="M218,750 Q270,764 322,750 L312,730 Q270,740 228,730Z" fill="url(#gold)"/>
-<circle cx="270" cy="690" r="60" fill="url(#ballG)"/>
-<g id="burstG"><circle id="burst" cx="270" cy="690" r="70" fill="none" stroke="#ffe9a3" stroke-width="6"/></g>
-<path d="M240,668 Q255,654 278,658" stroke="#fff" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>
-<!-- hands -->
-<g>
- <path d="M185,742 C200,700 222,672 246,664 C252,676 246,692 232,704 C222,720 214,736 205,748Z" fill="#f0c9a4"/>
- <path d="M355,742 C340,700 318,672 294,664 C288,676 294,692 308,704 C318,720 326,736 335,748Z" fill="#f0c9a4"/>
- <g fill="#f0c9a4"><ellipse cx="243" cy="670" rx="8" ry="14" transform="rotate(-30 243 670)"/><ellipse cx="297" cy="670" rx="8" ry="14" transform="rotate(30 297 670)"/></g>
- <path d="M160,768 C170,730 186,700 196,690 L214,712 C200,730 196,750 192,775Z" fill="#7b2fbf"/>
- <path d="M380,768 C370,730 354,700 344,690 L326,712 C340,730 344,750 348,775Z" fill="#7b2fbf"/>
- <circle cx="222" cy="696" r="5" fill="url(#gold)"/><circle cx="318" cy="696" r="5" fill="url(#gold)"/>
-</g>
-<!-- candles -->
-<g transform="translate(78,690)">
- <rect x="-8" y="0" width="16" height="50" fill="#fff3d6"/><ellipse cx="0" cy="52" rx="22" ry="6" fill="#c9a24a"/>
- <g class="fl"><path d="M0,-30 C10,-14 8,-2 0,0 C-8,-2 -10,-14 0,-30Z" fill="#ffb347"/><path d="M0,-18 C5,-9 4,-2 0,0 C-4,-2 -5,-9 0,-18Z" fill="#fff2a8"/></g>
-</g>
-<g transform="translate(462,700)">
- <rect x="-8" y="0" width="16" height="40" fill="#fff3d6"/><ellipse cx="0" cy="42" rx="22" ry="6" fill="#c9a24a"/>
- <g class="fl fl2"><path d="M0,-30 C10,-14 8,-2 0,0 C-8,-2 -10,-14 0,-30Z" fill="#ffb347"/><path d="M0,-18 C5,-9 4,-2 0,0 C-4,-2 -5,-9 0,-18Z" fill="#fff2a8"/></g>
-</g>
-<!-- tarot cards on table -->
-<g transform="translate(405,742) rotate(-8)"><rect x="-22" y="-30" width="44" height="64" rx="5" fill="#f4e6c0" stroke="#7a4a12" stroke-width="2"/><circle cx="0" cy="2" r="12" fill="none" stroke="#7b2fbf" stroke-width="3"/><path d="M0,-12 L3,2 L0,16 L-3,2Z" fill="#c9a24a"/></g>
-<g transform="translate(150,748) rotate(7)"><rect x="-22" y="-30" width="44" height="64" rx="5" fill="#f4e6c0" stroke="#7a4a12" stroke-width="2"/><path d="M-12,12 A14,14 0 1 1 12,12 A9,9 0 1 0 -12,12Z" fill="#7b2fbf"/></g>
-</svg>
+<div id="scene">
+ <img id="art" src="/jos.jpg" alt="">
+ <div class="lt" style="left:50.5%;top:55.6%;width:34%;height:19%;background:radial-gradient(closest-side,rgba(215,150,255,.75),rgba(215,150,255,0));animation:pulse 3s ease-in-out infinite"></div>
+ <div class="lt fl" style="left:11.7%;top:49%;width:9%;height:8%;background:radial-gradient(closest-side,rgba(255,190,90,.7),rgba(255,190,90,0))"></div>
+ <div class="lt fl f2" style="left:3.8%;top:54.6%;width:8%;height:7%;background:radial-gradient(closest-side,rgba(255,190,90,.7),rgba(255,190,90,0))"></div>
+ <div class="lt fl f3" style="left:26%;top:60%;width:8%;height:7%;background:radial-gradient(closest-side,rgba(255,190,90,.7),rgba(255,190,90,0))"></div>
+ <div class="lt fl f2" style="left:11.9%;top:21%;width:8%;height:7%;background:radial-gradient(closest-side,rgba(255,190,90,.6),rgba(255,190,90,0))"></div>
+ <div class="lt fl f3" style="left:16.8%;top:23%;width:7%;height:6%;background:radial-gradient(closest-side,rgba(255,190,90,.6),rgba(255,190,90,0))"></div>
+ <div class="lid" style="left:47.2%;top:23.8%"></div><div class="lid" style="left:58.1%;top:23.8%"></div>
+ <div id="mouthO"></div>
+ <div id="burst"></div>
+</div>
 
 <div id="ai" class="ab">✨ MI által generált animáció · szórakoztatás, nem valódi jóslás</div>
 <div id="vw" class="ab">👀 0</div>
 <div id="banner" class="ab"></div>
 <div id="bub" class="ab hide"><span id="btxt"></span></div>
 <div id="lb" class="ab"><h4>🔮 Szerencse-rangsor</h4><p>Írj bármit a chatbe, és gyűjtöd a pontokat</p><div id="lbl"></div></div>
-<div id="ch" class="ab"><div class="t">Gömb töltése · <span id="lv">1</span>. szint</div><div id="bar"><i></i></div><div class="n" id="cn">0 / 150</div></div>
+<div id="ch" class="ab"><div class="t">🔮 Gömb · <span id="lv">1</span>. szint</div><div id="bar"><i></i></div><div class="n" id="cn">0 / 150</div></div>
 <div id="bg" class="ab"><div class="tm" id="tm">5:00</div><div class="lb">Nagy jóslás</div></div>
-<div id="leg" class="ab"><b>Belépés</b> +1 pont · <b>Chat</b> +1 pont · <b>Ajándék</b> sok pont és gyorsabb gömbtöltés. Jolán mindenkire figyel.</div>
+<div id="leg" class="ab"><b>Belépés</b> +1 pont · <b>Chat</b> +1 pont · <b>Ajándék</b> sok pont és gyorsabb gömbtöltés</div>
 <div id="tap" class="ab">🔮 Koppints egyszer a hanghoz<small>(zene és hang bekapcsolása)</small></div>
 <div id="dbg" class="ab"></div>
 </div></div>
@@ -192,8 +115,6 @@ var st=document.getElementById('st'), svg=document.getElementById('scene');
 var $=function(i){return document.getElementById(i)};
 if(DBG)$('dbg').style.display='block';
 function dbg(s){if(DBG)$('dbg').textContent=s}
-/* stars */
-(function(){var g=$('stars'),h='';for(var i=0;i<46;i++){var x=Math.random()*540,y=Math.random()*470;h+='<circle class="star" cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(Math.random()*1.6+.6).toFixed(1)+'" fill="#fff" style="animation-delay:'+(Math.random()*3).toFixed(1)+'s"/>'}g.innerHTML=h})();
 /* helpers */
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 var lastPick={};
