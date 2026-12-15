@@ -68,14 +68,15 @@ body{display:flex;justify-content:center}
 #legend span{color:#ffd48a;white-space:nowrap}
 
 /* ---- AI host window (Jolan) ---- */
-#hostw{position:absolute;left:63cqw;width:35cqw;height:33cqw;bottom:8%;z-index:6;border-radius:3cqw;overflow:hidden;border:.45cqw solid #d9b25a;box-shadow:0 .8cqw 3cqw #000a;background:#1a0b33;pointer-events:none}
-#hostw .in{position:absolute;left:-20.5cqw;top:-20.4cqw;width:76.1cqw;height:135.1cqw;transform-origin:50% 38%}
-#hostw img{position:absolute;inset:0;width:100%;height:100%;display:block}
-@keyframes hwb{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
-#hostw .lid{position:absolute;width:6.1cqw;height:2.85cqw;transform:translateX(-50%) scaleY(0);transform-origin:top center;border-radius:48% 48% 55% 55%;background:linear-gradient(#a8664c,#c98a68 60%,#b87858)}
-#hostw .eye{position:absolute;width:7.6cqw;height:3.4cqw;transform:translate(-50%,-50%);overflow:hidden;border-radius:50%;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 62%,transparent 100%)}
-#hostw .eye img{position:absolute;width:76.1cqw;height:135.1cqw;max-width:none;inset:auto}
-#hostw .mo{position:absolute;left:50%;top:29.7%;width:4.6cqw;height:2.7cqw;transform:translate(-50%,-50%) scale(1,0);border:.32cqw solid #a8182f;border-radius:50% 50% 55% 55%/45% 45% 60% 60%;background:linear-gradient(#f3ebe4 0 20%,#3a0712 20% 62%,#c25a6c 62%);opacity:0;overflow:hidden}
+#hostw{position:absolute;left:63cqw;width:35cqw;height:38cqw;bottom:6%;z-index:6;border-radius:3cqw;overflow:hidden;border:.45cqw solid #d9b25a;box-shadow:0 .8cqw 3cqw #000a;background:#1a0b33;pointer-events:none}
+#hostw .in{position:absolute;left:-17.50cqw;top:-13.40cqw;width:70.07cqw;height:124.51cqw;transform-origin:48% 40%}
+#hostw img{position:absolute;max-width:none;display:block}
+#hostw img.base{left:0;top:0;width:100%;height:100%}
+#hostw .eye img,#hostw .lid img,#hostw .mo img{width:70.07cqw;height:124.51cqw}
+#hostw .eye{position:absolute;transform:translate(-50%,-50%);overflow:hidden;border-radius:50%;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 58%,transparent 100%)}
+#hostw .lid{position:absolute;border-radius:50% 50% 46% 46%/62% 62% 38% 38%;transform:scaleY(0);transform-origin:top center;background:linear-gradient(#d4725a,#cf6a4c 60%,#a85238 90%,#4a2216);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 82%,transparent 100%)}
+#hostw .mo{position:absolute;transform:translate(-50%,-50%);overflow:hidden;border-radius:50%;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 64%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 64%,transparent 100%)}
+#hostw .mo img{transform-origin:48.35% 31.82%}
 #hostw .nm{position:absolute;left:0;right:0;bottom:0;padding:1.2cqw 1.6cqw;background:linear-gradient(transparent,#000d 55%);font:700 2.3cqw/1.25 Arial,Helvetica,sans-serif;color:#f6e7cc;text-align:center}
 #hostw .nm small{display:block;font-weight:500;color:#ffd48a;font-size:2cqw}
 #hostw .cap{display:block;max-height:5.9cqw;overflow:hidden;white-space:normal;font-size:2.2cqw}
@@ -99,7 +100,7 @@ body{display:flex;justify-content:center}
   <div class="vig"></div>
  </div>
  <div id="aiTag">✨ AI-generated virtual animation · not a real printer</div>
-<div id="hostw"><div class="in"><img src="/jos.jpg" alt=""><div class="eye" style="left:47.20%;top:24.15%"><img src="/jos.jpg" alt="" style="left:-32.12cqw;top:-30.93cqw"></div><div class="eye" style="left:58.10%;top:24.15%"><img src="/jos.jpg" alt="" style="left:-40.41cqw;top:-30.93cqw"></div><div class="lid" style="left:47.2%;top:23.8%"></div><div class="lid" style="left:58.1%;top:23.8%"></div><div class="mo"></div></div><div class="nm"><span class="cap" id="hcap">Hi, I'm Jolán!</span><small>Jolán · AI host (virtual)</small></div></div>
+<div id="hostw"><div class="in"><img class="base" src="/jos2.jpg" alt=""><div class="eye" style="left:44.421%;top:22.787%;width:6.40cqw;height:3.13cqw"><img src="/jos2.jpg" alt="" style="left:-27.93cqw;top:-26.81cqw"></div><div class="eye" style="left:58.236%;top:24.163%;width:6.85cqw;height:3.13cqw"><img src="/jos2.jpg" alt="" style="left:-37.38cqw;top:-28.52cqw"></div><div class="lid" style="left:39.851%;top:21.531%;width:6.40cqw;height:3.13cqw"></div><div class="lid" style="left:53.348%;top:22.907%;width:6.85cqw;height:3.13cqw"></div><div class="mo" style="left:48.353%;top:31.818%;width:9.23cqw;height:7.15cqw"><img src="/jos2.jpg" alt="" style="left:-29.27cqw;top:-36.04cqw"></div></div><div class="nm"><span class="cap" id="hcap">Hi, I'm Jolán!</span><small>Jolán · AI host (virtual)</small></div></div>
 <div id="livep"><div class="lh"><span><i class="dot"></i>LIVE <span id="clk">--:--:--</span></span><span class="v">👀 <span id="vw">–</span> watching</span></div><ul id="act"><li class="none">waiting for the first viewer…</li></ul></div>
 <div id="legend"><b>What gets printed</b><div><em style="font-style:normal">👋 Join · 💬 Chat · 🌹 Rose</em><span>small card</span></div><div><em style="font-style:normal">⭐ Super Chat · 🍩 Donut</em><span>big card</span></div><div><em style="font-style:normal">💎 100+ coins</em><span>full-page SUPER VIP</span></div></div>
 <div id="dot">connecting…</div>
@@ -166,21 +167,19 @@ try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
 window.ttsTest=function(){const o={api:'speechSynthesis' in window,voices:0,err:''};try{o.voices=speechSynthesis.getVoices().length}catch(e){}window.__ttsErr='';say('Hello! This is the voice test. Can you hear me?');return o};
 (function(){
  const hw=document.getElementById('hostw');if(!hw)return;
- const mo=hw.querySelector('.mo'),eyes=[...hw.querySelectorAll('.eye img')],lids=[...hw.querySelectorAll('.lid')],inn=hw.querySelector('.in');
- const bx=eyes.map(e=>parseFloat(e.style.left)),by=eyes.map(e=>parseFloat(e.style.top));
+ const moI=hw.querySelector('.mo img'),eyes=[...hw.querySelectorAll('.eye img')],lids=[...hw.querySelectorAll('.lid')],inn=hw.querySelector('.in');
  let gx=0,gy=0,tgx=0,tgy=0,nextG=0,ms=0,tm=0,nextM=0,blinkAt=performance.now()+2500,blinkP=-1,hx=0,hy=0,hr=0,thx=0,thy=0,thr=0,nextH=0;
  function frame(t){
   const talking=hw.classList.contains('talk');
-  if(t>nextG){const big=Math.random()<.28;tgx=(Math.random()*2-1)*(big?.6:.22);tgy=(Math.random()*2-1)*(big?.25:.1);nextG=t+(big?700+Math.random()*900:1100+Math.random()*2200);if(big)setTimeout(()=>{tgx=0;tgy=0},450+Math.random()*500)}
+  if(t>nextG){const big=Math.random()<.28;tgx=(Math.random()*2-1)*(big?.55:.2);tgy=(Math.random()*2-1)*(big?.22:.09);nextG=t+(big?700+Math.random()*900:1100+Math.random()*2200);if(big)setTimeout(()=>{tgx=0;tgy=0},450+Math.random()*500)}
   gx+=(tgx-gx)*.3;gy+=(tgy-gy)*.3;
-  eyes.forEach((e,i)=>{e.style.transform='translate('+gx+'cqw,'+gy+'cqw)'});
+  eyes.forEach(e=>{e.style.transform='translate('+gx+'cqw,'+gy+'cqw)'});
   if(t>blinkAt){blinkP=t;blinkAt=t+2200+Math.random()*3800;if(Math.random()<.2)blinkAt=t+280}
   let lid=0;if(blinkP>0){const d=t-blinkP;if(d<70)lid=d/70;else if(d<200)lid=1-(d-70)/130;else{lid=0;blinkP=-1}}
-  lids.forEach(l=>{l.style.transform='translateX(-50%) scaleY('+lid+')'});
-  if(talking){if(t>nextM){tm=.3+Math.random()*.7;if(Math.random()<.2)tm=.08;nextM=t+65+Math.random()*85}}else tm=0;
+  lids.forEach(l=>{l.style.transform='scaleY('+lid+')'});
+  if(talking){if(t>nextM){tm=.25+Math.random()*.75;if(Math.random()<.2)tm=0;nextM=t+65+Math.random()*85}}else tm=0;
   ms+=(tm-ms)*.4;
-  mo.style.opacity=ms>.06?1:0;
-  mo.style.transform='translate(-50%,-50%) scale('+(.8+ms*.4)+','+Math.max(.02,ms)+')';
+  moI.style.transform='scale('+(1+ms*.05)+','+(1+ms*.5)+')';
   if(t>nextH){const k=talking?1:.4;thx=(Math.random()*2-1)*.5*k;thy=(Math.random()*2-1)*.35*k;thr=(Math.random()*2-1)*.8*k;nextH=t+(talking?450+Math.random()*650:1800+Math.random()*2600)}
   hx+=(thx-hx)*.05;hy+=(thy-hy)*.05;hr+=(thr-hr)*.05;
   const br=1+.008*Math.sin(t/950);

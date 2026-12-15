@@ -297,6 +297,10 @@ http.createServer((req, res) => {
     try { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' }); return res.end(fs.readFileSync(path.join(dir, 'jos.jpg'))); }
     catch (_) { res.writeHead(404); return res.end('no image'); }
   }
+  if (url.pathname === '/jos2.jpg') {
+    try { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' }); return res.end(fs.readFileSync(path.join(dir, 'jos2.jpg'))); }
+    catch (_) { res.writeHead(404); return res.end('no image'); }
+  }
   if (url.pathname === '/jos') {
     try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'jos.html'))); }
     catch (_) { res.writeHead(404); return res.end('no page'); }
