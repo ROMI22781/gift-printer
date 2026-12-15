@@ -254,7 +254,9 @@ async function synthTTS(text) {
   const { MsEdgeTTS, OUTPUT_FORMAT } = mod;
   const tts = new MsEdgeTTS();
   await tts.setMetadata('hu-HU-NoemiNeural', OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-  const r = tts.toStream(text);
+  text = text.replace(/ha(ha)+!?/gi, 'ha ha ha!').replace(/hi(hi)+!?/gi, 'hi hi hi!');
+  let r;
+  try { r = tts.toStream(text, { rate: '-6%', pitch: '+2Hz' }); } catch (_) { r = tts.toStream(text); }
   const stream = r && r.audioStream ? r.audioStream : r;
   const chunks = [];
   await new Promise((ok, bad) => {
