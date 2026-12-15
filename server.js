@@ -76,6 +76,17 @@ function onChat(d) {
     send({ type: 'chat', user: uid, nick, text });
   } catch (e) { console.log('[chat error]', e?.message || e); }
 }
+let lastViewers = 0;
+function onRoomUser(d) {
+  try {
+    lastEvt = Date.now();
+    const n = Number(d?.viewerCount ?? d?.total ?? d?.userCount ?? 0);
+    const now = Date.now();
+    if (!Number.isFinite(n) || n <= 0 || now - lastViewers < 5000) return;
+    lastViewers = now;
+    send({ type: 'viewers', n });
+  } catch (_) {}
+}
 let lastEng = 0;
 const seen = new Map();
 function dup(key) {
@@ -131,6 +142,7 @@ async function start() {
     conn.on(GIFT, onGift);
     for (const k of ['member']) conn.on(TTL.WebcastEvent?.[k.toUpperCase()] ?? k, d => onEngage(k, d));
     conn.on(TTL.WebcastEvent?.CHAT ?? 'chat', onChat);
+    conn.on(TTL.WebcastEvent?.ROOM_USER ?? 'roomUser', onRoomUser);
     for (const ev of ['member', 'like', 'roomUser']) conn.on(TTL.WebcastEvent?.[ev.toUpperCase()] ?? TTL.WebcastEvent?.[ev === 'roomUser' ? 'ROOM_USER' : ev.toUpperCase()] ?? ev, () => { lastEvt = Date.now(); });
     conn.on('disconnected', () => { status('disconnected', 'disconnected, retrying'); retryLater(); });
     conn.on('error', e => console.log('[conn error]', e?.message || e));

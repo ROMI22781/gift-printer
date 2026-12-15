@@ -52,10 +52,19 @@ body{display:flex;justify-content:center}
 .rod{position:absolute;left:17.5cqw;top:11.42cqw;width:66.67cqw;height:3.68cqw;pointer-events:none;will-change:transform}
 .hd{position:absolute;left:45.12cqw;top:10.13cqw;width:11.23cqw;height:8.66cqw;pointer-events:none;will-change:transform}
 .rod img,.hd img{width:100%;height:100%;display:block}
-#aiTag{position:absolute;left:50%;transform:translateX(-50%);bottom:21.8%;z-index:6;white-space:nowrap;background:rgba(14,9,5,.6);color:#f6e7cc;border:1px solid rgba(255,214,150,.28);border-radius:3cqw;padding:.9cqw 2.6cqw;font:600 2.7cqw Arial,Helvetica,sans-serif;pointer-events:none}
-#legend{position:absolute;left:5%;right:5%;bottom:3.2%;z-index:6;background:rgba(14,9,5,.62);border:1px solid rgba(255,214,150,.28);border-radius:2.4cqw;padding:2cqw 3cqw;color:#f6e7cc;font-family:Arial,Helvetica,sans-serif;pointer-events:none;backdrop-filter:blur(2px)}
-#legend b{display:block;text-align:center;font-size:3cqw;letter-spacing:.35cqw;text-transform:uppercase;color:#ffd48a;margin-bottom:1.2cqw}
-#legend div{display:flex;justify-content:space-between;gap:2cqw;font-size:3.1cqw;line-height:1.55}
+#aiTag{position:absolute;left:50%;transform:translateX(-50%);bottom:35.4%;z-index:6;white-space:nowrap;background:rgba(14,9,5,.6);color:#f6e7cc;border:1px solid rgba(255,214,150,.28);border-radius:3cqw;padding:.9cqw 2.6cqw;font:600 2.7cqw Arial,Helvetica,sans-serif;pointer-events:none}
+#livep{position:absolute;left:5%;right:5%;bottom:17.5%;z-index:6;background:rgba(14,9,5,.62);border:1px solid rgba(255,214,150,.28);border-radius:2.4cqw;padding:1.4cqw 3cqw;color:#f6e7cc;font-family:Arial,Helvetica,sans-serif;pointer-events:none}
+#livep .lh{position:static;width:auto;height:auto;left:auto;top:auto;display:flex;justify-content:space-between;align-items:center;font-size:2.8cqw;font-weight:700;letter-spacing:.2cqw;margin-bottom:.8cqw}
+#livep .dot{display:inline-block;width:2.2cqw;height:2.2cqw;border-radius:50%;background:#e0202a;margin-right:1.2cqw;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.25}}
+#livep .lh span.v{color:#ffd48a}
+#livep ul{list-style:none;margin:0;padding:0;font-size:2.8cqw;line-height:1.5;min-height:12.6cqw}
+#livep li{display:flex;justify-content:space-between;gap:2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#livep li i{font-style:normal;opacity:.55}
+#livep li.none{opacity:.5}
+#legend{position:absolute;left:5%;right:5%;bottom:2%;z-index:6;background:rgba(14,9,5,.62);border:1px solid rgba(255,214,150,.28);border-radius:2.4cqw;padding:1.4cqw 3cqw;color:#f6e7cc;font-family:Arial,Helvetica,sans-serif;pointer-events:none;backdrop-filter:blur(2px)}
+#legend b{display:block;text-align:center;font-size:2.6cqw;letter-spacing:.35cqw;text-transform:uppercase;color:#ffd48a;margin-bottom:.6cqw}
+#legend div{display:flex;justify-content:space-between;gap:2cqw;font-size:2.8cqw;line-height:1.45}
 #legend span{color:#ffd48a;white-space:nowrap}
 #hint{position:absolute;left:24%;right:24%;top:25%;text-align:center;font-size:3.1cqw;font-weight:700;color:#5a4a30;line-height:1.35;transition:opacity .6s}
 #hint small{display:block;font-weight:500;font-size:2.2cqw;color:#7a6a4e;margin-top:1cqw}
@@ -77,6 +86,7 @@ body{display:flex;justify-content:center}
   <div class="vig"></div>
  </div>
  <div id="aiTag">✨ AI-generated virtual animation · not a real printer</div>
+<div id="livep"><div class="lh"><span><i class="dot"></i>LIVE <span id="clk">--:--:--</span></span><span class="v">👀 <span id="vw">–</span> watching</span></div><ul id="act"><li class="none">waiting for the first viewer…</li></ul></div>
 <div id="legend"><b>What gets printed</b><div><em style="font-style:normal">👋 Join · 💬 Chat · 🌹 Rose</em><span>small card</span></div><div><em style="font-style:normal">⭐ Super Chat · 🍩 Donut</em><span>big supporter card</span></div><div><em style="font-style:normal">💎 Big Super Chat · 100+ coins</em><span>full-page SUPER VIP</span></div></div>
 <div id="dot">connecting…</div>
 </div>
@@ -182,6 +192,18 @@ setInterval(()=>{
 },4000);
 if(/debug/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#000c;color:#7f7;font:12px monospace;padding:4px 6px;pointer-events:none';document.body.appendChild(d);
   setInterval(()=>{let v=0;try{v=speechSynthesis.getVoices().length}catch(e){}d.textContent='speech:'+('speechSynthesis' in window)+' voices:'+v+' unlocked:'+!!window._ttsOK+' busy:'+spBusy+' q:'+spQ.length+' err:'+(window.__ttsErr||'-')+' music:'+(MUS.paused?'paused':'playing')},700)}
+
+/* ---------- live panel: clock, viewers, recent activity ---------- */
+const ACT=[];
+function hhmm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function drawAct(){const u=document.getElementById('act');if(!u)return;
+  u.innerHTML=ACT.length?ACT.map(a=>'<li><span>'+a.t+'</span><i>'+a.h+'</i></li>').join(''):'<li class="none">waiting for the first viewer…</li>'}
+function addAct(t){ACT.unshift({t:t,h:hhmm(new Date())});if(ACT.length>4)ACT.pop();drawAct()}
+function actFor(o){const n=esc(String(o.nick||'viewer').slice(0,14)),g=o.gift||'';
+  if(g==='member')return '👋 '+n+' joined';
+  if(g==='Super Chat')return '⭐ '+n+' sent a Super Chat';
+  return '🎁 '+n+' sent '+esc(String(g).slice(0,14))}
+setInterval(()=>{const c=document.getElementById('clk');if(c){const d=new Date();c.textContent=hhmm(d)+':'+String(d.getSeconds()).padStart(2,'0')}},1000);
 
 /* ---------- cards on the paper: laid out flat, projected onto the slanted paper with one homography ---------- */
 const MAXC=8,PX=1/10.86;
@@ -385,7 +407,7 @@ function enqueue(o){queue.push(o);if(queue.length>12)queue.shift()}
 function connect(){
   const es=new EventSource('/events');
   es.onopen=()=>$('dot').classList.remove('on');
-  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='gift')enqueue(m);else if(m.type==='chat'){try{say(chatReply(String(m.nick||'').slice(0,16),m.text))}catch(_){}}};
+  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='gift'){enqueue(m);try{addAct(actFor(m))}catch(_){}}else if(m.type==='chat'){try{say(chatReply(String(m.nick||'').slice(0,16),m.text));addAct('💬 '+esc(String(m.nick||'viewer').slice(0,14))+' is chatting')}catch(_){}}else if(m.type==='viewers'){const v=document.getElementById('vw');if(v)v.textContent=m.n}};
   es.onerror=()=>$('dot').classList.add('on');
 }
 connect();
