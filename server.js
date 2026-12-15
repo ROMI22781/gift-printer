@@ -187,6 +187,21 @@ http.createServer((req, res) => {
     send({ type: 'gift', user: name, nick: name, pic: '', per, count, coins: per * count, gift: url.searchParams.get('gift') || 'Rose' });
     res.writeHead(200); return res.end('sent');
   }
+  if (url.pathname === '/test' && process.env.ALLOW_FAKE === '1') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    return res.end(`<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Printer test</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#120b07;color:#fff;font-family:sans-serif}#w{display:flex;justify-content:center;background:#000}iframe{border:0;width:min(100vw,calc(52vh*0.5625));height:52vh}
+#p{padding:10px 12px}input{width:100%;font-size:18px;padding:12px;border-radius:10px;border:0;margin-bottom:8px}.r{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{font-size:16px;font-weight:700;padding:14px 6px;border:0;border-radius:10px;background:#c0392b;color:#fff}button.g{background:#2e7d32}button.b{background:#6a1b9a}small{display:block;opacity:.75;margin-top:8px;line-height:1.35}</style></head><body>
+<div id="w"><iframe id="f" src="/"></iframe></div>
+<div id="p"><input id="n" value="Kinga" placeholder="Név">
+<div class="r"><button class="g" data-g="member" data-c="1">👋 Belépés (név)</button><button data-c="1">🌹 1 coin</button><button data-c="5">🍩 5 coin</button><button data-c="30">💎 30 coin (nagy)</button><button class="b" data-c="60">👑 60 coin</button><button class="b" data-c="100">🎆 100 coin (full)</button></div>
+<small>1) Koppints egyszer a nyomtatóra fent (hang engedélyezése). 2) Nyomj gombot. A teszt csak privát, élő adás nélkül fut.</small></div>
+<script>document.querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=document.getElementById('n').value||'Test';fetch('/api/fake?name='+encodeURIComponent(n)+'&coins='+b.dataset.c+'&count=1&gift='+(b.dataset.g||'Rose')).catch(()=>{})})</script></body></html>`);
+  }
+  if (url.pathname === '/music.mp3') {
+    try { res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=3600' }); return res.end(fs.readFileSync(path.join(dir, 'music.mp3'))); }
+    catch (_) { res.writeHead(404); return res.end('no music'); }
+  }
   if (url.pathname === '/music.js') {
     try { res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'music.js'))); }
     catch (_) { res.writeHead(404); return res.end('no music'); }
