@@ -100,7 +100,6 @@ function audio(){
       }
       setTimeout(crack,90+Math.random()*420);
     })();
-    const el=new Audio('/music.mp3');el.loop=true;el.volume=.55;el.addEventListener('canplay',()=>{el.play().catch(()=>{})},{once:true});el.load();
   }catch(e){}
   return AC;
 }
@@ -115,7 +114,14 @@ function whirr(dur){
     o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);
   }catch(e){}
 }
-['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{const a=audio();a&&a.state!=='running'&&a.resume()},{passive:true}));
+const MUS=new Audio('/music.mp3');MUS.loop=true;MUS.volume=.55;MUS.preload='auto';
+MUS.addEventListener('ended',()=>{MUS.currentTime=0;MUS.play().catch(()=>{})});
+function goFull(){try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return;(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)}catch(e){}}
+['pointerdown','keydown','touchstart','click'].forEach(ev=>addEventListener(ev,()=>{
+  const a=audio();a&&a.state!=='running'&&a.resume();
+  if(MUS.paused)MUS.play().catch(()=>{});
+  goFull();
+},{passive:true}));
 try{audio();AC&&AC.state!=='running'&&AC.resume&&AC.resume()}catch(e){}
 
 /* ---------- cards on the paper: laid out flat, projected onto the slanted paper with one homography ---------- */
