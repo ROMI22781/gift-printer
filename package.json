@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "tiktok-live-connector": "latest",
-    "youtube-chat": "latest"
+    "youtube-chat": "latest",
+    "msedge-tts": "latest"
   },
   "overrides": {
     "axios": "1.14.0"

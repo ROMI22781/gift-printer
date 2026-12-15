@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Gift Printer</title>
 <style>
@@ -154,17 +154,19 @@ function goFull(){try{const d=document.documentElement;if(document.fullscreenEle
   if(MUS.paused)MUS.play().catch(()=>{});
   goFull();
 },{passive:true}));
+const VA=new Audio();VA.preload='auto';
 ['click','touchend','pointerup','keydown'].forEach(ev=>addEventListener(ev,()=>{
-  try{if(!window._ttsOK&&!window._ttsTry){window._ttsTry=1;const u=new SpeechSynthesisUtterance('Voice host ready.');u.lang='en-US';u.onstart=()=>{window._ttsOK=1};u.onerror=e=>{window.__ttsErr=(e&&e.error)||'error';window._ttsTry=0};u.onend=()=>{window._ttsTry=0};speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){window._ttsTry=0}
+  if(window._ttsOK)return;
+  try{VA.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';VA.play().then(()=>{window._ttsOK=1}).catch(()=>{});window._ttsOK=1}catch(e){}
 },{passive:true}));
 try{audio();AC&&AC.state!=='running'&&AC.resume&&AC.resume()}catch(e){}
 
 
-/* ---------- AI voice host (browser text-to-speech, English) ---------- */
+/* ---------- AI voice host (Noemi hu-HU voice via /api/tts) ---------- */
 let VOICE_ON=true,spQ=[],spBusy=false,spVoice=null,spDuck=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();spVoice=v.find(x=>/en[-_](US|GB)/i.test(x.lang)&&/female|samantha|google|zira|aria|jenny/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
-window.ttsTest=function(){const o={api:'speechSynthesis' in window,voices:0,err:''};try{o.voices=speechSynthesis.getVoices().length}catch(e){}window.__ttsErr='';say('Hello! This is the voice test. Can you hear me?');return o};
+window.ttsTest=function(){const o={api:'speechSynthesis' in window,voices:0,err:''};try{o.voices=speechSynthesis.getVoices().length}catch(e){}window.__ttsErr='';say('Szia! Ez a hangteszt. Hallod, ahogy beszélek?');return o};
 (function(){
  const hw=document.getElementById('hostw');if(!hw)return;
  const moI=hw.querySelector('.mo img'),eyes=[...hw.querySelectorAll('.eye img')],lids=[...hw.querySelectorAll('.lid')],inn=hw.querySelector('.in');
@@ -191,39 +193,44 @@ window.ttsTest=function(){const o={api:'speechSynthesis' in window,voices:0,err:
 function hostTalk(t,on){const h=document.getElementById('hostw');if(!h)return;h.classList.toggle('talk',!!on);if(on){const c=document.getElementById('hcap');if(c)c.textContent=t}}
 function say(t){
   if(!VOICE_ON)return;
-  if(!window.speechSynthesis){hostTalk(t,true);setTimeout(()=>hostTalk('',false),Math.max(2200,t.length*62+600));return}
   if(spQ.length>=2)spQ.shift();
   spQ.push(t);nextSay();
 }
 function nextSay(){
   if(spBusy||!spQ.length)return;lastSpeech=Date.now();
-  const t=spQ.shift(),u=new SpeechSynthesisUtterance(t);
-  u.lang='en-US';u.rate=1.0;u.pitch=1.05;u.volume=1;
+  const t=spQ.shift();
   spBusy=true;try{MUS.volume=.22}catch(e){}hostTalk(t,true);
-  let fin=false;const done=()=>{if(fin)return;fin=true;hostTalk('',false);spBusy=false;lastSpeech=Date.now();try{MUS.volume=.55}catch(e){}setTimeout(nextSay,500)};
-  u.onend=done;u.onerror=e=>{window.__ttsErr=(e&&e.error)||'error';if(window.__ttsErr==='not-allowed'){window._ttsOK=0;window._ttsTry=0}done()};u.onstart=()=>{window._ttsOK=1};setTimeout(done,14000);
-  try{speechSynthesis.speak(u)}catch(e){done()}
+  let fin=false;const done=()=>{if(fin)return;fin=true;hostTalk('',false);spBusy=false;lastSpeech=Date.now();try{MUS.volume=.55}catch(e){}setTimeout(nextSay,400)};
+  const fallback=()=>{
+    if(fin)return;
+    if(!window.speechSynthesis){setTimeout(done,Math.max(2200,t.length*62+600));return}
+    const u=new SpeechSynthesisUtterance(t);u.lang='hu-HU';u.rate=1;u.onend=done;u.onerror=done;setTimeout(done,14000);
+    try{speechSynthesis.speak(u)}catch(e){done()}
+  };
+  VA.onended=done;VA.onerror=()=>{window.__ttsErr='audio';fallback()};
+  VA.src='/api/tts?t='+encodeURIComponent(t);
+  VA.play().catch(e=>{window.__ttsErr=(e&&e.name)||'play';fallback()});
+  setTimeout(done,20000);
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function lineFor(o,tier,nick){
   const g=o.gift||'';
-  if(tier==='vip')return pick([`Wow, ${nick}! A huge thank you. You get the full golden page tonight!`,`${nick}, that is incredibly kind. Thank you so much, this one is all yours!`]);
-  if(tier==='mid')return pick([`Thank you so much, ${nick}! Here comes your supporter card.`,`${nick}, that is really kind of you. Thank you!`]);
-  if(g&&!['member','chat','follow','share'].includes(g))return pick([`Thank you ${nick}, so sweet!`,`${nick}, thanks for the ${g}!`,`Aww, thank you ${nick}!`]);
-  return pick([`Hey ${nick}, welcome in! Your card is printing.`,`Welcome ${nick}! Take a look at the paper.`,`Nice to see you, ${nick}. Printing your card now.`,`Hi ${nick}! Glad you're here.`]);
+  if(tier==='vip')return pick([`Jaj, ${nick}! Hatalmas köszönet! Ma este te kapod az aranyoldalt!`,`${nick}, ez nagyon kedves tőled. Nagyon szépen köszönöm, ez a kártya most teljesen a tiéd!`]);
+  if(tier==='mid')return pick([`Nagyon szépen köszönöm, ${nick}! Jön a támogatói kártyád.`,`${nick}, ez igazán kedves tőled. Köszönöm!`]);
+  if(g&&!['member','chat','follow','share'].includes(g))return pick([`Köszönöm, ${nick}, nagyon aranyos vagy!`,`${nick}, köszönöm az ajándékot!`,`Jaj, köszönöm, ${nick}!`]);
+  return pick([`Szia ${nick}, üdv az adásban! Már nyomtatom a kártyádat.`,`Üdvözöllek, ${nick}! Nézd meg a papírt.`,`Örülök, hogy itt vagy, ${nick}. Nyomtatom a kártyádat.`,`Szia ${nick}! Jó, hogy itt vagy.`]);
 }
-
 /* ---------- chat reactions + idle talk (so the host never goes silent) ---------- */
 let lastSpeech=Date.now(),idleI=0;
-const IDLE=["Welcome to the live! Everyone who joins gets a card with their name and face.","This whole desk is an AI-generated animation. Every card you see belongs to someone watching right now.","Cozy fire, warm paper, good company. Let's keep it relaxed tonight.","Tell me in the chat where you are watching from.","If you just joined, look at the paper. Your card is printing right now.","Fun fact: the print head moves back and forth, and ink only appears right where it passes.","Every new viewer gets their own card with their name and face. Say hello in the chat, I will greet you.","Thanks for hanging out, everyone. I'm glad you're here.","How is your evening going? Drop a message in the chat.","I'm an AI host, so I never get tired. Talk to me in the chat anytime.","Listen to the fire crackle. Pretty relaxing, isn't it?","Share this live with a friend who likes cozy streams.","New faces keep arriving. Welcome, all of you!","Type a message in the chat and I'll say hi back."];
+const IDLE=["Üdvözlök mindenkit az adásban! Aki csatlakozik, kap egy kártyát a nevével és az arcképével.","Ez az egész asztal mesterséges intelligenciával készült animáció. Minden kártya valakié, aki éppen nézi az adást.","Meleg tűz, meleg papír, jó társaság. Legyen nyugodt az esténk.","Írd meg a chatbe, honnan nézed az adást.","Ha most csatlakoztál, nézd meg a papírt. Éppen nyomtatom a kártyádat.","Érdekesség: a nyomtatófej ide-oda mozog, és a tinta csak ott jelenik meg, ahol elhalad.","Minden új nézőnek készül egy saját kártya a nevével és az arcképével. Köszönj a chatben, és én visszaköszönök.","Köszönöm, hogy itt vagytok. Örülök, hogy veletek lehetek.","Hogy telik az estétek? Írjatok a chatbe.","Mesterséges intelligencia vagyok, ezért sosem fáradok el. Bármikor beszélgethettek velem a chatben.","Hallgasd a ropogó tüzet. Nagyon megnyugtató, nem igaz?","Oszd meg ezt az adást egy barátoddal, aki szereti a hangulatos streameket.","Folyamatosan érkeznek az új arcok. Üdv mindenkinek!","Írj egy üzenetet a chatbe, és én visszaköszönök."];
 function chatReply(nick,text){
-  const t=(text||'').toLowerCase(),n=nick||'friend';
-  if(/\b(hi|hello|hey|szia|sziasztok|hali|helo|hola|salut|buna|bună|servus)\b/.test(t))return pick([`Hi ${n}! Great to see you.`,`Hello ${n}, welcome!`,`Hey ${n}! Nice of you to say hi.`]);
-  if(/(thank|thx|köszi|koszi|multumesc|mulțumesc|merci)/.test(t))return pick([`You're welcome, ${n}!`,`Anytime, ${n}!`]);
-  if(/\?/.test(t))return pick([`Good question, ${n}! I'm an AI animation host, so I keep things simple, but I love the curiosity.`,`${n} is asking questions, I like it! Keep them coming.`]);
-  if(/(love|nice|cool|beautiful|awesome|great|szép|szep|király|kiraly|tetszik|frumos)/.test(t))return pick([`Thank you, ${n}! That makes me happy.`,`Aw, thanks ${n}, glad you like it!`]);
-  if(/(fire|tűz|tuz|foc|printer|nyomtat)/.test(t))return pick([`Yes ${n}, the fire is my favorite part too.`,`${n}, the printer and the fire make a good team.`]);
-  return pick([`Thanks for the message, ${n}!`,`Great to have you chatting, ${n}.`,`${n} is in the chat, welcome!`,`Nice one, ${n}!`]);
+  const t=(text||'').toLowerCase(),n=nick||'barátom';
+  if(/\b(hi|hello|hey|szia|sziasztok|hali|helo|hola|salut|buna|bună|servus|üdv)\b/.test(t))return pick([`Szia ${n}! Örülök, hogy itt vagy.`,`Üdv, ${n}!`,`Szia ${n}! Kedves, hogy köszöntél.`]);
+  if(/(thank|thx|köszi|koszi|multumesc|mulțumesc|merci)/.test(t))return pick([`Szívesen, ${n}!`,`Nincs mit, ${n}!`]);
+  if(/\?/.test(t))return pick([`Jó kérdés, ${n}! Én egy mesterséges intelligencia vagyok, ezért egyszerűen válaszolok, de szeretem a kíváncsiságot.`,`${n} kérdez, ez tetszik! Csak így tovább.`]);
+  if(/(love|nice|cool|beautiful|awesome|great|szép|szep|király|kiraly|tetszik|frumos)/.test(t))return pick([`Köszönöm, ${n}! Ettől boldog vagyok.`,`Jaj, köszi ${n}, örülök, hogy tetszik!`]);
+  if(/(fire|tűz|tuz|foc|printer|nyomtat)/.test(t))return pick([`Igen ${n}, nekem is a tűz a kedvencem.`,`${n}, a nyomtató és a tűz jó páros.`]);
+  return pick([`Köszönöm az üzenetet, ${n}!`,`Jó, hogy írsz, ${n}.`,`${n} itt van a chatben, üdv!`,`Szép volt, ${n}!`]);
 }
 setInterval(()=>{
   if(!window._ttsOK||spBusy||spQ.length)return;

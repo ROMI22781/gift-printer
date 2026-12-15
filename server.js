@@ -248,7 +248,29 @@ async function oracle(name, q) {
   return { verdict: v, stamp, answer };
 }
 
-http.createServer((req, res) => {
+const ttsCache = new Map(); let ttsTimes = [];
+async function synthTTS(text) {
+  const mod = await import('msedge-tts');
+  const { MsEdgeTTS, OUTPUT_FORMAT } = mod;
+  const tts = new MsEdgeTTS();
+  await tts.setMetadata('hu-HU-NoemiNeural', OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+  const r = tts.toStream(text);
+  const stream = r && r.audioStream ? r.audioStream : r;
+  const chunks = [];
+  await new Promise((ok, bad) => {
+    const to = setTimeout(() => bad(new Error('timeout')), 12000);
+    stream.on('data', c => chunks.push(c));
+    stream.on('end', () => { clearTimeout(to); ok(); });
+    stream.on('close', () => { clearTimeout(to); ok(); });
+    stream.on('error', e => { clearTimeout(to); bad(e); });
+  });
+  try { tts.close && tts.close(); } catch (_) {}
+  const buf = Buffer.concat(chunks);
+  if (buf.length < 500) throw new Error('empty audio');
+  return buf;
+}
+process.on('unhandledRejection', e => console.error('unhandled', e && e.message));
+http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
@@ -281,6 +303,21 @@ http.createServer((req, res) => {
     const name = url.searchParams.get('name') || 'TestViewer';
     send({ type: 'chat', user: name, nick: name, text: url.searchParams.get('text') || '' });
     res.writeHead(200); return res.end('sent');
+  }
+  if (url.pathname === '/api/tts') {
+    const t = String(url.searchParams.get('t') || '').trim().slice(0, 300);
+    if (!t) { res.writeHead(400); return res.end('no text'); }
+    try {
+      let buf = ttsCache.get(t);
+      if (!buf) {
+        const now = Date.now(); ttsTimes = ttsTimes.filter(x => now - x < 60000);
+        if (ttsTimes.length >= 30) { res.writeHead(429); return res.end('slow down'); }
+        ttsTimes.push(now);
+        buf = await synthTTS(t);
+        ttsCache.set(t, buf); if (ttsCache.size > 300) ttsCache.delete(ttsCache.keys().next().value);
+      }
+      res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400' }); return res.end(buf);
+    } catch (e) { console.error('TTS error', e.message); res.writeHead(502); return res.end('tts failed'); }
   }
   if (url.pathname === '/api/oracle' && req.method === 'POST') {
     let body = ''; req.on('data', c => { body += c; if (body.length > 2000) req.destroy(); });
