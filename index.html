@@ -73,6 +73,7 @@ body{display:flex;justify-content:center}
 #hostw .nm{position:absolute;left:0;right:0;bottom:0;padding:1.2cqw 1.6cqw;background:linear-gradient(transparent,#000d 55%);font:700 2.3cqw/1.25 Arial,Helvetica,sans-serif;color:#f6e7cc;text-align:center}
 #hostw .nm small{display:block;font-weight:500;color:#ffd48a;font-size:2cqw}
 #hostw .cap{display:block;max-height:5.9cqw;overflow:hidden;white-space:normal;font-size:2.2cqw}
+#legend .gbar{height:3.4cqw;border-radius:2cqw;background:rgba(255,255,255,.14);overflow:hidden;margin:.6cqw 0 .8cqw}#legend .gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb347,#ffd48a);transition:width .8s}#legend .gtxt{display:block!important;text-align:center;font-size:2.8cqw;font-weight:700;color:#ffd48a}
 #hint{position:absolute;left:24%;right:24%;top:25%;text-align:center;font-size:3.1cqw;font-weight:700;color:#5a4a30;line-height:1.35;transition:opacity .6s}
 #hint small{display:block;font-weight:500;font-size:2.2cqw;color:#7a6a4e;margin-top:1cqw}
 #st.shake #img{animation:sh .12s 3}
@@ -95,7 +96,7 @@ body{display:flex;justify-content:center}
  <div id="aiTag">✨ MI által készített virtuális animáció · nem valódi nyomtató</div>
 <div id="hostw"><video id="hv" src="/jolan_loop.mp4" poster="/jolan_poster.jpg" autoplay loop muted playsinline webkit-playsinline preload="auto"></video><div class="nm"><span class="cap" id="hcap">Szia, Jolán vagyok!</span><small>Jolán · MI műsorvezető (virtuális)</small></div></div>
 <div id="livep"><div class="lh"><span><i class="dot"></i>ÉLŐ <span id="clk">--:--:--</span></span><span class="v">👀 <span id="vw">–</span> néző</span></div><ul id="act"><li class="none">várom az első nézőt…</li></ul></div>
-<div id="legend"><b>Mi készül</b><div><em style="font-style:normal">👋 Belépés</em><span>kártya a neveddel</span></div><div><em style="font-style:normal">💬 Chat üzenet</em><span>kártya a neveddel</span></div><div><em style="font-style:normal">🗳️ Szavazás: A / B a chatben</em><span></span></div></div>
+<div id="legend"><b>🎯 Cél</b><div class="gbar"><i id="gfill"></i></div><div class="gtxt"><span id="gnow">0</span> / <span id="gtar">200</span> érme</div></div>
 <div id="dot">kapcsolódás…</div>
 </div>
 <script>
@@ -219,6 +220,11 @@ const JOKES=["Tudjátok, miért nem fél a jósnő a sötétben? Mert a jövőbe
 const QUESTIONS=["Kérdezek valamit: honnan nézitek az adást? Írjátok meg a chatbe!","Mi a kedvenc színetek? Az enyém a lila, ezen nem is lepődtök meg, ugye? Írjátok le!","Kedves nézők, mit csináltatok ma? Mesélj, kíváncsi vagyok!","Mi a kedvenc évszakotok? Szerintem a tél, mert ilyenkor jó a tűz mellett ülni.","Ki szeret késő este nézni élő adást? Írjatok egy kézfeltartást a chatbe!","Mit szeretnétek, ha kinyomtatnék a kártyátokra? Írjátok meg, hogy mi legyen!","Hány éves korotok óta hisztek a szerencsében? Írjatok egy számot!","Van valakinek ma szerencsenapja? Írjátok meg, mi jó történt veletek!","Ha egy kívánságotok teljesülhetne, mi lenne az? Én hallgatom, írjátok be!"];
 const POLLS=[{q:"Szavazás! Tea vagy kávé? Írjatok A betűt a teára, B betűt a kávéra!",a:"tea",b:"kávé"},{q:"Szavazás! Nyár vagy tél? Írjatok A betűt a nyárra, B betűt a télre!",a:"nyár",b:"tél"},{q:"Szavazás! Kutya vagy macska? Írjatok A betűt a kutyára, B betűt a macskára!",a:"kutya",b:"macska"},{q:"Szavazás! Reggeli madár vagy esti bagoly? Írjatok A betűt a reggelire, B betűt az estire!",a:"reggeli madár",b:"esti bagoly"},{q:"Szavazás! Tenger vagy hegy? Írjatok A betűt a tengerre, B betűt a hegyre!",a:"tenger",b:"hegy"}];
 let poll=null,pollI=0,lastPoll=Date.now(),beat=0;
+
+let GOAL=0;try{GOAL=+localStorage.getItem('goalCoins')||0;if(/reset/.test(location.search)){GOAL=0;localStorage.setItem('goalCoins','0')}}catch(e){}
+function drawGoal(){const t=(Math.floor(GOAL/200)+1)*200;$('gnow').textContent=GOAL;$('gtar').textContent=t;$('gfill').style.width=Math.min(100,(GOAL%200)/200*100)+'%'}
+function addGoal(c){const before=Math.floor(GOAL/200);GOAL+=Math.max(0,c|0);try{localStorage.setItem('goalCoins',String(GOAL))}catch(e){}drawGoal();const after=Math.floor(GOAL/200);return after>before?after*200:0}
+drawGoal();
 const cardSeen={};
 function chatCard(m){const k=String(m.user||m.nick||'');if(!k)return;const n=Date.now();if(cardSeen[k]&&n-cardSeen[k]<900000)return;cardSeen[k]=n;enqueue({type:'gift',user:m.user,nick:m.nick,pic:m.pic||'',gift:'chat',count:1,coins:0})}
 function voteChat(m){
@@ -467,7 +473,7 @@ function connect(){
   es.onopen=()=>$('dot').classList.remove('on');
   es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='gift'){try{addAct(actFor(m))}catch(_){}
     if(m.gift==='member'){enqueue(Object.assign({},m,{coins:0,count:1}))}
-    else{try{sayFront(giftLines(m,tierOf(m),String(m.nick||'néző').slice(0,16)))}catch(_){}}}else if(m.type==='chat'){try{chatCard(m);if(!voteChat(m))say(chatReply(String(m.nick||'').slice(0,16),m.text));addAct('💬 '+esc(String(m.nick||'néző').slice(0,14))+' ír a chatben')}catch(_){}}else if(m.type==='viewers'){const v=document.getElementById('vw');if(v)v.textContent=m.n}};
+    else{try{const hit=addGoal(m.coins||0);const L=giftLines(m,tierOf(m),String(m.nick||'néző').slice(0,16));if(hit)L.push('Elértük a '+hit+' érmés célt! Köszönöm mindenkinek, nagyszerű közösség vagytok! A következő cél: '+(hit+200)+'.');sayFront(L)}catch(_){}}}else if(m.type==='chat'){try{chatCard(m);if(!voteChat(m))say(chatReply(String(m.nick||'').slice(0,16),m.text));addAct('💬 '+esc(String(m.nick||'néző').slice(0,14))+' ír a chatben')}catch(_){}}else if(m.type==='viewers'){const v=document.getElementById('vw');if(v)v.textContent=m.n}};
   es.onerror=()=>$('dot').classList.add('on');
 }
 connect();
