@@ -123,7 +123,7 @@ function whirr(dur){
 }
 const MUS=new Audio('/music.mp3');MUS.loop=true;MUS.volume=.55;MUS.preload='auto';
 MUS.addEventListener('ended',()=>{MUS.currentTime=0;MUS.play().catch(()=>{})});
-function goFull(){try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return;(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)}catch(e){}}
+function goFull(){try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return;const r=(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 ['pointerdown','keydown','touchstart','click'].forEach(ev=>addEventListener(ev,()=>{
   const a=audio();a&&a.state!=='running'&&a.resume();
   if(MUS.paused)MUS.play().catch(()=>{});
@@ -144,11 +144,11 @@ function say(t){
   spQ.push(t);nextSay();
 }
 function nextSay(){
-  if(spBusy||!spQ.length)return;
+  if(spBusy||!spQ.length)return;lastSpeech=Date.now();
   const t=spQ.shift(),u=new SpeechSynthesisUtterance(t);
   u.lang='en-US';u.rate=1.0;u.pitch=1.05;u.volume=1;
   spBusy=true;try{MUS.volume=.22}catch(e){}
-  let fin=false;const done=()=>{if(fin)return;fin=true;spBusy=false;try{MUS.volume=.55}catch(e){}setTimeout(nextSay,500)};
+  let fin=false;const done=()=>{if(fin)return;fin=true;spBusy=false;lastSpeech=Date.now();try{MUS.volume=.55}catch(e){}setTimeout(nextSay,500)};
   u.onend=done;u.onerror=e=>{window.__ttsErr=(e&&e.error)||'error';done()};setTimeout(done,14000);
   try{speechSynthesis.speak(u)}catch(e){done()}
 }
@@ -160,6 +160,26 @@ function lineFor(o,tier,nick){
   if(g&&!['member','chat','follow','share'].includes(g))return pick([`Thank you ${nick}, so sweet!`,`${nick}, thanks for the ${g}!`,`Aww, thank you ${nick}!`]);
   return pick([`Hey ${nick}, welcome in! Your card is printing.`,`Welcome ${nick}! Take a look at the paper.`,`Nice to see you, ${nick}. Printing your card now.`,`Hi ${nick}! Glad you're here.`]);
 }
+
+/* ---------- chat reactions + idle talk (so the host never goes silent) ---------- */
+let lastSpeech=Date.now(),idleI=0;
+const IDLE=["Welcome to the live! Everyone who joins gets a card with their name and face.","This whole desk is an AI-generated animation. Every card you see belongs to someone watching right now.","Cozy fire, warm paper, good company. Let's keep it relaxed tonight.","Tell me in the chat where you are watching from.","If you just joined, look at the paper. Your card is printing right now.","Fun fact: the print head moves back and forth, and ink only appears right where it passes.","Every new viewer gets their own card with their name and face. Say hello in the chat, I will greet you.","Thanks for hanging out, everyone. I'm glad you're here.","How is your evening going? Drop a message in the chat.","I'm an AI host, so I never get tired. Talk to me in the chat anytime.","Listen to the fire crackle. Pretty relaxing, isn't it?","Share this live with a friend who likes cozy streams.","New faces keep arriving. Welcome, all of you!","Type a message in the chat and I'll say hi back."];
+function chatReply(nick,text){
+  const t=(text||'').toLowerCase(),n=nick||'friend';
+  if(/\b(hi|hello|hey|szia|sziasztok|hali|helo|hola|salut|buna|bună|servus)\b/.test(t))return pick([`Hi ${n}! Great to see you.`,`Hello ${n}, welcome!`,`Hey ${n}! Nice of you to say hi.`]);
+  if(/(thank|thx|köszi|koszi|multumesc|mulțumesc|merci)/.test(t))return pick([`You're welcome, ${n}!`,`Anytime, ${n}!`]);
+  if(/\?/.test(t))return pick([`Good question, ${n}! I'm an AI animation host, so I keep things simple, but I love the curiosity.`,`${n} is asking questions, I like it! Keep them coming.`]);
+  if(/(love|nice|cool|beautiful|awesome|great|szép|szep|király|kiraly|tetszik|frumos)/.test(t))return pick([`Thank you, ${n}! That makes me happy.`,`Aw, thanks ${n}, glad you like it!`]);
+  if(/(fire|tűz|tuz|foc|printer|nyomtat)/.test(t))return pick([`Yes ${n}, the fire is my favorite part too.`,`${n}, the printer and the fire make a good team.`]);
+  return pick([`Thanks for the message, ${n}!`,`Great to have you chatting, ${n}.`,`${n} is in the chat, welcome!`,`Nice one, ${n}!`]);
+}
+setInterval(()=>{
+  if(!window._ttsOK||spBusy||spQ.length)return;
+  if(Date.now()-lastSpeech<20000+Math.random()*8000)return;
+  say(IDLE[idleI++%IDLE.length]);
+},4000);
+if(/debug/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#000c;color:#7f7;font:12px monospace;padding:4px 6px;pointer-events:none';document.body.appendChild(d);
+  setInterval(()=>{let v=0;try{v=speechSynthesis.getVoices().length}catch(e){}d.textContent='speech:'+('speechSynthesis' in window)+' voices:'+v+' unlocked:'+!!window._ttsOK+' busy:'+spBusy+' q:'+spQ.length+' err:'+(window.__ttsErr||'-')+' music:'+(MUS.paused?'paused':'playing')},700)}
 
 /* ---------- cards on the paper: laid out flat, projected onto the slanted paper with one homography ---------- */
 const MAXC=8,PX=1/10.86;
@@ -363,7 +383,7 @@ function enqueue(o){queue.push(o);if(queue.length>12)queue.shift()}
 function connect(){
   const es=new EventSource('/events');
   es.onopen=()=>$('dot').classList.remove('on');
-  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='gift')enqueue(m)};
+  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='gift')enqueue(m);else if(m.type==='chat'){try{say(chatReply(String(m.nick||'').slice(0,16),m.text))}catch(_){}}};
   es.onerror=()=>$('dot').classList.add('on');
 }
 connect();

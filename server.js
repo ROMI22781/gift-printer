@@ -59,6 +59,23 @@ function onEngage(kind, d) {
     send(o);
   } catch (e) { console.log('[engage error]', e?.message || e); }
 }
+const chatSeen = new Map(); let lastChat = 0;
+function onChat(d) {
+  try {
+    lastEvt = Date.now();
+    const u = findUser(d);
+    const uid = u.uniqueId || u.displayId || d.uniqueId || d.nickname || '';
+    if (!uid) return;
+    const now = Date.now();
+    if (chatSeen.has(uid) && now - chatSeen.get(uid) < 12000) return;
+    if (now - lastChat < 2500) return;
+    chatSeen.set(uid, now); lastChat = now;
+    if (chatSeen.size > 3000) for (const [k, t] of chatSeen) if (now - t > 900000) chatSeen.delete(k);
+    const nick = u.nickname || d.nickname || uid;
+    const text = String(d.comment ?? d.text ?? '').replace(/\s+/g, ' ').slice(0, 140);
+    send({ type: 'chat', user: uid, nick, text });
+  } catch (e) { console.log('[chat error]', e?.message || e); }
+}
 let lastEng = 0;
 const seen = new Map();
 function dup(key) {
@@ -113,7 +130,8 @@ async function start() {
     conn = new Conn(USER, process.env.EULER_API_KEY ? { apiKey: process.env.EULER_API_KEY } : {});
     conn.on(GIFT, onGift);
     for (const k of ['member']) conn.on(TTL.WebcastEvent?.[k.toUpperCase()] ?? k, d => onEngage(k, d));
-    for (const ev of ['chat', 'member', 'like', 'roomUser']) conn.on(TTL.WebcastEvent?.[ev.toUpperCase()] ?? TTL.WebcastEvent?.[ev === 'roomUser' ? 'ROOM_USER' : ev.toUpperCase()] ?? ev, () => { lastEvt = Date.now(); });
+    conn.on(TTL.WebcastEvent?.CHAT ?? 'chat', onChat);
+    for (const ev of ['member', 'like', 'roomUser']) conn.on(TTL.WebcastEvent?.[ev.toUpperCase()] ?? TTL.WebcastEvent?.[ev === 'roomUser' ? 'ROOM_USER' : ev.toUpperCase()] ?? ev, () => { lastEvt = Date.now(); });
     conn.on('disconnected', () => { status('disconnected', 'disconnected, retrying'); retryLater(); });
     conn.on('error', e => console.log('[conn error]', e?.message || e));
     await conn.connect();
@@ -151,6 +169,7 @@ function onYtChat(c) {
     if (now - ytLastTag < 3500) return;
     ytSeen.set(uid, now); ytLastTag = now;
     if (ytSeen.size > 3000) for (const [k, t] of ytSeen) if (now - t > 1800000) ytSeen.delete(k);
+    send({ type: 'chat', user: uid, nick, text: '' });
     console.log('[youtube] chat', nick);
     send({ type: 'gift', user: uid, nick, pic, per: 1, count: 1, coins: 1, gift: 'member' });
   } catch (e) { console.log('[youtube error]', e?.message || e); }
