@@ -53,19 +53,35 @@ body{display:flex;justify-content:center}
 .hd{position:absolute;left:45.12cqw;top:10.13cqw;width:11.23cqw;height:8.66cqw;pointer-events:none;will-change:transform}
 .rod img,.hd img{width:100%;height:100%;display:block}
 #aiTag{position:absolute;left:50%;transform:translateX(-50%);bottom:35.4%;z-index:6;white-space:nowrap;background:rgba(14,9,5,.6);color:#f6e7cc;border:1px solid rgba(255,214,150,.28);border-radius:3cqw;padding:.9cqw 2.6cqw;font:600 2.7cqw Arial,Helvetica,sans-serif;pointer-events:none}
-#livep{position:absolute;left:5%;right:5%;bottom:17.5%;z-index:6;background:rgba(14,9,5,.62);border:1px solid rgba(255,214,150,.28);border-radius:2.4cqw;padding:1.4cqw 3cqw;color:#f6e7cc;font-family:Arial,Helvetica,sans-serif;pointer-events:none}
-#livep .lh{position:static;width:auto;height:auto;left:auto;top:auto;display:flex;justify-content:space-between;align-items:center;font-size:2.8cqw;font-weight:700;letter-spacing:.2cqw;margin-bottom:.8cqw}
+#livep{position:absolute;left:2.5%;right:39%;bottom:17.5%;z-index:6;background:rgba(14,9,5,.62);border:1px solid rgba(255,214,150,.28);border-radius:2.4cqw;padding:1.2cqw 2.2cqw;color:#f6e7cc;font-family:Arial,Helvetica,sans-serif;pointer-events:none}
+#livep .lh{position:static;width:auto;height:auto;left:auto;top:auto;display:flex;justify-content:space-between;align-items:center;font-size:2.45cqw;font-weight:700;letter-spacing:.1cqw;margin-bottom:.6cqw}
 #livep .dot{display:inline-block;width:2.2cqw;height:2.2cqw;border-radius:50%;background:#e0202a;margin-right:1.2cqw;animation:bl 1.2s infinite}
 @keyframes bl{50%{opacity:.25}}
 #livep .lh span.v{color:#ffd48a}
-#livep ul{list-style:none;margin:0;padding:0;font-size:2.8cqw;line-height:1.5;min-height:12.6cqw}
+#livep ul{list-style:none;margin:0;padding:0;font-size:2.6cqw;line-height:1.5;min-height:11.7cqw}
 #livep li{display:flex;justify-content:space-between;gap:2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #livep li i{font-style:normal;opacity:.55}
 #livep li.none{opacity:.5}
-#legend{position:absolute;left:5%;right:5%;bottom:2%;z-index:6;background:rgba(14,9,5,.62);border:1px solid rgba(255,214,150,.28);border-radius:2.4cqw;padding:1.4cqw 3cqw;color:#f6e7cc;font-family:Arial,Helvetica,sans-serif;pointer-events:none;backdrop-filter:blur(2px)}
-#legend b{display:block;text-align:center;font-size:2.6cqw;letter-spacing:.35cqw;text-transform:uppercase;color:#ffd48a;margin-bottom:.6cqw}
-#legend div{display:flex;justify-content:space-between;gap:2cqw;font-size:2.8cqw;line-height:1.45}
+#legend{position:absolute;left:2.5%;right:39%;bottom:2%;z-index:6;background:rgba(14,9,5,.62);border:1px solid rgba(255,214,150,.28);border-radius:2.4cqw;padding:1.2cqw 2.2cqw;color:#f6e7cc;font-family:Arial,Helvetica,sans-serif;pointer-events:none;backdrop-filter:blur(2px)}
+#legend b{display:block;text-align:center;font-size:2.4cqw;letter-spacing:.25cqw;text-transform:uppercase;color:#ffd48a;margin-bottom:.6cqw}
+#legend div{display:flex;justify-content:space-between;gap:1.5cqw;font-size:2.5cqw;line-height:1.45}
 #legend span{color:#ffd48a;white-space:nowrap}
+
+/* ---- AI host window (Jolan) ---- */
+#hostw{position:absolute;left:63cqw;width:35cqw;height:33cqw;bottom:8%;z-index:6;border-radius:3cqw;overflow:hidden;border:.45cqw solid #d9b25a;box-shadow:0 .8cqw 3cqw #000a;background:#1a0b33;pointer-events:none}
+#hostw .in{position:absolute;left:-20.5cqw;top:-20.4cqw;width:76.1cqw;height:135.1cqw;transform-origin:50% 25%;animation:hwb 6s ease-in-out infinite}
+#hostw img{position:absolute;inset:0;width:100%;height:100%;display:block}
+@keyframes hwb{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+#hostw .lid{position:absolute;width:6.1cqw;height:2.85cqw;transform:translateX(-50%) scaleY(0);transform-origin:top center;border-radius:48% 48% 55% 55%;background:linear-gradient(#a8664c,#c98a68 60%,#b87858);animation:hwbl 4.4s infinite}
+@keyframes hwbl{0%,93%,100%{transform:translateX(-50%) scaleY(0)}96%{transform:translateX(-50%) scaleY(1)}}
+#hostw .mo{position:absolute;left:50%;top:29.7%;width:3.5cqw;height:1.8cqw;transform:translate(-50%,-50%) scaleY(0);background:radial-gradient(#2a0610,#5a0f1c);border-radius:50%}
+#hostw.talk .mo{animation:hwt .34s infinite}
+@keyframes hwt{0%,100%{transform:translate(-50%,-50%) scaleY(.15)}30%{transform:translate(-50%,-50%) scaleY(1)}60%{transform:translate(-50%,-50%) scaleY(.45)}80%{transform:translate(-50%,-50%) scaleY(.85)}}
+#hostw.talk .in{animation:hwtalk 1.8s ease-in-out infinite}
+@keyframes hwtalk{0%,100%{transform:scale(1.005) rotate(0)}35%{transform:scale(1.015) rotate(.4deg)}70%{transform:scale(1.01) rotate(-.4deg)}}
+#hostw .nm{position:absolute;left:0;right:0;bottom:0;padding:1.2cqw 1.6cqw;background:linear-gradient(transparent,#000d 55%);font:700 2.3cqw/1.25 Arial,Helvetica,sans-serif;color:#f6e7cc;text-align:center}
+#hostw .nm small{display:block;font-weight:500;color:#ffd48a;font-size:2cqw}
+#hostw .cap{display:block;max-height:5.9cqw;overflow:hidden;white-space:normal;font-size:2.2cqw}
 #hint{position:absolute;left:24%;right:24%;top:25%;text-align:center;font-size:3.1cqw;font-weight:700;color:#5a4a30;line-height:1.35;transition:opacity .6s}
 #hint small{display:block;font-weight:500;font-size:2.2cqw;color:#7a6a4e;margin-top:1cqw}
 #st.shake #img{animation:sh .12s 3}
@@ -86,8 +102,9 @@ body{display:flex;justify-content:center}
   <div class="vig"></div>
  </div>
  <div id="aiTag">✨ AI-generated virtual animation · not a real printer</div>
+<div id="hostw"><div class="in"><img src="/jos.jpg" alt=""><div class="lid" style="left:47.2%;top:23.8%"></div><div class="lid" style="left:58.1%;top:23.8%"></div><div class="mo"></div></div><div class="nm"><span class="cap" id="hcap">Hi, I'm Jolán!</span><small>Jolán · AI host (virtual)</small></div></div>
 <div id="livep"><div class="lh"><span><i class="dot"></i>LIVE <span id="clk">--:--:--</span></span><span class="v">👀 <span id="vw">–</span> watching</span></div><ul id="act"><li class="none">waiting for the first viewer…</li></ul></div>
-<div id="legend"><b>What gets printed</b><div><em style="font-style:normal">👋 Join · 💬 Chat · 🌹 Rose</em><span>small card</span></div><div><em style="font-style:normal">⭐ Super Chat · 🍩 Donut</em><span>big supporter card</span></div><div><em style="font-style:normal">💎 Big Super Chat · 100+ coins</em><span>full-page SUPER VIP</span></div></div>
+<div id="legend"><b>What gets printed</b><div><em style="font-style:normal">👋 Join · 💬 Chat · 🌹 Rose</em><span>small card</span></div><div><em style="font-style:normal">⭐ Super Chat · 🍩 Donut</em><span>big card</span></div><div><em style="font-style:normal">💎 100+ coins</em><span>full-page SUPER VIP</span></div></div>
 <div id="dot">connecting…</div>
 </div>
 <script>
@@ -150,6 +167,7 @@ let VOICE_ON=true,spQ=[],spBusy=false,spVoice=null,spDuck=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();spVoice=v.find(x=>/en[-_](US|GB)/i.test(x.lang)&&/female|samantha|google|zira|aria|jenny/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
 window.ttsTest=function(){const o={api:'speechSynthesis' in window,voices:0,err:''};try{o.voices=speechSynthesis.getVoices().length}catch(e){}window.__ttsErr='';say('Hello! This is the voice test. Can you hear me?');return o};
+function hostTalk(t,on){const h=document.getElementById('hostw');if(!h)return;h.classList.toggle('talk',!!on);if(on){const c=document.getElementById('hcap');if(c)c.textContent=t}}
 function say(t){
   if(!VOICE_ON||!('speechSynthesis' in window))return;
   if(spQ.length>=2)spQ.shift();
@@ -159,8 +177,8 @@ function nextSay(){
   if(spBusy||!spQ.length)return;lastSpeech=Date.now();
   const t=spQ.shift(),u=new SpeechSynthesisUtterance(t);
   u.lang='en-US';u.rate=1.0;u.pitch=1.05;u.volume=1;
-  spBusy=true;try{MUS.volume=.22}catch(e){}
-  let fin=false;const done=()=>{if(fin)return;fin=true;spBusy=false;lastSpeech=Date.now();try{MUS.volume=.55}catch(e){}setTimeout(nextSay,500)};
+  spBusy=true;try{MUS.volume=.22}catch(e){}hostTalk(t,true);
+  let fin=false;const done=()=>{if(fin)return;fin=true;hostTalk('',false);spBusy=false;lastSpeech=Date.now();try{MUS.volume=.55}catch(e){}setTimeout(nextSay,500)};
   u.onend=done;u.onerror=e=>{window.__ttsErr=(e&&e.error)||'error';if(window.__ttsErr==='not-allowed'){window._ttsOK=0;window._ttsTry=0}done()};u.onstart=()=>{window._ttsOK=1};setTimeout(done,14000);
   try{speechSynthesis.speak(u)}catch(e){done()}
 }
@@ -198,7 +216,7 @@ const ACT=[];
 function hhmm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function drawAct(){const u=document.getElementById('act');if(!u)return;
   u.innerHTML=ACT.length?ACT.map(a=>'<li><span>'+a.t+'</span><i>'+a.h+'</i></li>').join(''):'<li class="none">waiting for the first viewer…</li>'}
-function addAct(t){ACT.unshift({t:t,h:hhmm(new Date())});if(ACT.length>4)ACT.pop();drawAct()}
+function addAct(t){ACT.unshift({t:t,h:hhmm(new Date())});if(ACT.length>3)ACT.pop();drawAct()}
 function actFor(o){const n=esc(String(o.nick||'viewer').slice(0,14)),g=o.gift||'';
   if(g==='member')return '👋 '+n+' joined';
   if(g==='Super Chat')return '⭐ '+n+' sent a Super Chat';
