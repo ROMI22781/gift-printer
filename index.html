@@ -95,7 +95,7 @@ body{display:flex;justify-content:center}
  <div id="aiTag">✨ MI által készített virtuális animáció · nem valódi nyomtató</div>
 <div id="hostw"><video id="hv" src="/jolan_loop.mp4" poster="/jolan_poster.jpg" autoplay loop muted playsinline webkit-playsinline preload="auto"></video><div class="nm"><span class="cap" id="hcap">Szia, Jolán vagyok!</span><small>Jolán · MI műsorvezető (virtuális)</small></div></div>
 <div id="livep"><div class="lh"><span><i class="dot"></i>ÉLŐ <span id="clk">--:--:--</span></span><span class="v">👀 <span id="vw">–</span> néző</span></div><ul id="act"><li class="none">várom az első nézőt…</li></ul></div>
-<div id="legend"><b>Mi készül</b><div><em style="font-style:normal">👋 Belépés · 💬 Chat · 🌹 Rózsa</em><span>kis kártya</span></div><div><em style="font-style:normal">⭐ Super Chat · 🍩 Fánk</em><span>nagy kártya</span></div><div><em style="font-style:normal">💎 100+ érme</em><span>egész oldalas SUPER VIP</span></div></div>
+<div id="legend"><b>Mi készül</b><div><em style="font-style:normal">👋 Belépés</em><span>kártya a neveddel</span></div><div><em style="font-style:normal">💬 Chat üzenet</em><span>kártya a neveddel</span></div><div><em style="font-style:normal">🗳️ Szavazás: A / B a chatben</em><span></span></div></div>
 <div id="dot">kapcsolódás…</div>
 </div>
 <script>
@@ -219,6 +219,8 @@ const JOKES=["Tudjátok, miért nem fél a jósnő a sötétben? Mert a jövőbe
 const QUESTIONS=["Kérdezek valamit: honnan nézitek az adást? Írjátok meg a chatbe!","Mi a kedvenc színetek? Az enyém a lila, ezen nem is lepődtök meg, ugye? Írjátok le!","Kedves nézők, mit csináltatok ma? Mesélj, kíváncsi vagyok!","Mi a kedvenc évszakotok? Szerintem a tél, mert ilyenkor jó a tűz mellett ülni.","Ki szeret késő este nézni élő adást? Írjatok egy kézfeltartást a chatbe!","Mit szeretnétek, ha kinyomtatnék a kártyátokra? Írjátok meg, hogy mi legyen!","Hány éves korotok óta hisztek a szerencsében? Írjatok egy számot!","Van valakinek ma szerencsenapja? Írjátok meg, mi jó történt veletek!","Ha egy kívánságotok teljesülhetne, mi lenne az? Én hallgatom, írjátok be!"];
 const POLLS=[{q:"Szavazás! Tea vagy kávé? Írjatok A betűt a teára, B betűt a kávéra!",a:"tea",b:"kávé"},{q:"Szavazás! Nyár vagy tél? Írjatok A betűt a nyárra, B betűt a télre!",a:"nyár",b:"tél"},{q:"Szavazás! Kutya vagy macska? Írjatok A betűt a kutyára, B betűt a macskára!",a:"kutya",b:"macska"},{q:"Szavazás! Reggeli madár vagy esti bagoly? Írjatok A betűt a reggelire, B betűt az estire!",a:"reggeli madár",b:"esti bagoly"},{q:"Szavazás! Tenger vagy hegy? Írjatok A betűt a tengerre, B betűt a hegyre!",a:"tenger",b:"hegy"}];
 let poll=null,pollI=0,lastPoll=Date.now(),beat=0;
+const cardSeen={};
+function chatCard(m){const k=String(m.user||m.nick||'');if(!k)return;const n=Date.now();if(cardSeen[k]&&n-cardSeen[k]<900000)return;cardSeen[k]=n;enqueue({type:'gift',user:m.user,nick:m.nick,pic:m.pic||'',gift:'chat',count:1,coins:0})}
 function voteChat(m){
   if(!poll)return false;
   const t=String(m.text||'').trim().toLowerCase();let k=null;
@@ -463,7 +465,9 @@ function enqueue(o){queue.push(o);if(queue.length>12)queue.shift()}
 function connect(){
   const es=new EventSource('/events');
   es.onopen=()=>$('dot').classList.remove('on');
-  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='gift'){enqueue(m);try{addAct(actFor(m))}catch(_){}}else if(m.type==='chat'){try{if(!voteChat(m))say(chatReply(String(m.nick||'').slice(0,16),m.text));addAct('💬 '+esc(String(m.nick||'néző').slice(0,14))+' ír a chatben')}catch(_){}}else if(m.type==='viewers'){const v=document.getElementById('vw');if(v)v.textContent=m.n}};
+  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='gift'){try{addAct(actFor(m))}catch(_){}
+    if(m.gift==='member'){enqueue(Object.assign({},m,{coins:0,count:1}))}
+    else{try{sayFront(giftLines(m,tierOf(m),String(m.nick||'néző').slice(0,16)))}catch(_){}}}else if(m.type==='chat'){try{chatCard(m);if(!voteChat(m))say(chatReply(String(m.nick||'').slice(0,16),m.text));addAct('💬 '+esc(String(m.nick||'néző').slice(0,14))+' ír a chatben')}catch(_){}}else if(m.type==='viewers'){const v=document.getElementById('vw');if(v)v.textContent=m.n}};
   es.onerror=()=>$('dot').classList.add('on');
 }
 connect();
