@@ -128,8 +128,37 @@ function goFull(){try{const d=document.documentElement;if(document.fullscreenEle
   const a=audio();a&&a.state!=='running'&&a.resume();
   if(MUS.paused)MUS.play().catch(()=>{});
   goFull();
+  try{if(!window._ttsOK){window._ttsOK=1;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
 },{passive:true}));
 try{audio();AC&&AC.state!=='running'&&AC.resume&&AC.resume()}catch(e){}
+
+
+/* ---------- AI voice host (browser text-to-speech, English) ---------- */
+let VOICE_ON=true,spQ=[],spBusy=false,spVoice=null,spDuck=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();spVoice=v.find(x=>/en[-_](US|GB)/i.test(x.lang)&&/female|samantha|google|zira|aria|jenny/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+function say(t){
+  if(!VOICE_ON||!('speechSynthesis' in window))return;
+  if(spQ.length>=2)spQ.shift();
+  spQ.push(t);nextSay();
+}
+function nextSay(){
+  if(spBusy||!spQ.length)return;
+  const t=spQ.shift(),u=new SpeechSynthesisUtterance(t);
+  if(spVoice)u.voice=spVoice;u.lang=spVoice?spVoice.lang:'en-US';u.rate=1.0;u.pitch=1.05;u.volume=1;
+  spBusy=true;try{MUS.volume=.22}catch(e){}
+  const done=()=>{spBusy=false;try{MUS.volume=.55}catch(e){}setTimeout(nextSay,500)};
+  u.onend=done;u.onerror=done;
+  try{speechSynthesis.speak(u)}catch(e){done()}
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function lineFor(o,tier,nick){
+  const g=o.gift||'';
+  if(tier==='vip')return pick([`Wow, ${nick}! A huge thank you. You get the full golden page tonight!`,`${nick}, that is incredibly kind. Thank you so much, this one is all yours!`]);
+  if(tier==='mid')return pick([`Thank you so much, ${nick}! Here comes your supporter card.`,`${nick}, that is really kind of you. Thank you!`]);
+  if(g&&!['member','chat','follow','share'].includes(g))return pick([`Thank you ${nick}, so sweet!`,`${nick}, thanks for the ${g}!`,`Aww, thank you ${nick}!`]);
+  return pick([`Hey ${nick}, welcome in! Your card is printing.`,`Welcome ${nick}! Take a look at the paper.`,`Nice to see you, ${nick}. Printing your card now.`,`Hi ${nick}! Glad you're here.`]);
+}
 
 /* ---------- cards on the paper: laid out flat, projected onto the slanted paper with one homography ---------- */
 const MAXC=8,PX=1/10.86;
@@ -250,6 +279,7 @@ function addCard(o,speed){
   $('roll').appendChild(el);place(c);
   cards.push(c);
   if(tier==='vip')pageFull=true;
+  try{say(lineFor(o,tier,nick))}catch(e){console.error("SAYERR",e.message)}
   const N=Math.max(11,Math.round(h/26));
   c.N=N;
   whirr(Math.max(2.5,(N*(tier==='vip'?330:430)+1250)/1000/(speed||1)));
