@@ -128,7 +128,9 @@ function goFull(){try{const d=document.documentElement;if(document.fullscreenEle
   const a=audio();a&&a.state!=='running'&&a.resume();
   if(MUS.paused)MUS.play().catch(()=>{});
   goFull();
-  try{if(!window._ttsOK){window._ttsOK=1;say('Voice host ready.')}}catch(e){}
+},{passive:true}));
+['click','touchend','pointerup','keydown'].forEach(ev=>addEventListener(ev,()=>{
+  try{if(!window._ttsOK&&!window._ttsTry){window._ttsTry=1;const u=new SpeechSynthesisUtterance('Voice host ready.');u.lang='en-US';u.onstart=()=>{window._ttsOK=1};u.onerror=e=>{window.__ttsErr=(e&&e.error)||'error';window._ttsTry=0};u.onend=()=>{window._ttsTry=0};speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){window._ttsTry=0}
 },{passive:true}));
 try{audio();AC&&AC.state!=='running'&&AC.resume&&AC.resume()}catch(e){}
 
@@ -149,7 +151,7 @@ function nextSay(){
   u.lang='en-US';u.rate=1.0;u.pitch=1.05;u.volume=1;
   spBusy=true;try{MUS.volume=.22}catch(e){}
   let fin=false;const done=()=>{if(fin)return;fin=true;spBusy=false;lastSpeech=Date.now();try{MUS.volume=.55}catch(e){}setTimeout(nextSay,500)};
-  u.onend=done;u.onerror=e=>{window.__ttsErr=(e&&e.error)||'error';done()};setTimeout(done,14000);
+  u.onend=done;u.onerror=e=>{window.__ttsErr=(e&&e.error)||'error';if(window.__ttsErr==='not-allowed'){window._ttsOK=0;window._ttsTry=0}done()};u.onstart=()=>{window._ttsOK=1};setTimeout(done,14000);
   try{speechSynthesis.speak(u)}catch(e){done()}
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
