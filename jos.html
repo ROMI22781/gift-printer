@@ -6,86 +6,85 @@
 <title>Jolán, a jós</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#000;overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:#fff}
+html,body{height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #st{position:relative;aspect-ratio:9/16;height:100vh;max-width:100vw;max-height:calc(100vw*16/9);container-type:inline-size;overflow:hidden;background:#1a0b33}
-@supports not (height:100dvh){}
-#scene{position:absolute;inset:0;transform-origin:50% 100%;animation:breathe 6s ease-in-out infinite}
-#art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ab{position:absolute}
+/* background fill + cabinet picture */
+#fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.3);filter:blur(16px) brightness(.5) saturate(1.1)}
+#cab{position:absolute;left:10cqw;top:37.8cqw;width:80cqw;height:142.2cqw;transform-origin:50% 100%;animation:breathe 6s ease-in-out infinite}
+#art{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 8%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 8%);mask-composite:intersect}
 .lt{position:absolute;transform:translate(-50%,-50%);mix-blend-mode:screen;pointer-events:none}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes flick2{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}60%{opacity:.7;transform:translate(-50%,-50%) scale(.92)}}
 .lt.fl{animation:flick2 .9s infinite}.lt.f2{animation-duration:1.2s}.lt.f3{animation-duration:.7s}
-.lid{position:absolute;width:8cqw;height:3.7cqw;transform:translateX(-50%) scaleY(0);transform-origin:top center;border-radius:48% 48% 55% 55%;background:linear-gradient(#a8664c,#c98a68 60%,#b87858);animation:blink2 4.4s infinite;pointer-events:none}
+.think #ballg{animation-duration:.7s!important}
+.lid{position:absolute;width:6.4cqw;height:3cqw;transform:translateX(-50%) scaleY(0);transform-origin:top center;border-radius:48% 48% 55% 55%;background:linear-gradient(#a8664c,#c98a68 60%,#b87858);animation:blink2 4.4s infinite;pointer-events:none}
 @keyframes blink2{0%,93%,100%{transform:translateX(-50%) scaleY(0)}96%{transform:translateX(-50%) scaleY(1)}}
-#mouthO{position:absolute;left:50%;top:29.7%;width:4.6cqw;height:2.4cqw;transform:translate(-50%,-50%) scaleY(0);background:radial-gradient(#2a0610,#5a0f1c);border-radius:50%;box-shadow:0 0 .5cqw #8f1228}
+#mouthO{position:absolute;left:50%;top:29.7%;width:3.7cqw;height:1.9cqw;transform:translate(-50%,-50%) scaleY(0);background:radial-gradient(#2a0610,#5a0f1c);border-radius:50%;box-shadow:0 0 .4cqw #8f1228}
 .talk #mouthO{animation:talk2 .34s infinite}
 @keyframes talk2{0%,100%{transform:translate(-50%,-50%) scaleY(.15)}30%{transform:translate(-50%,-50%) scaleY(1)}60%{transform:translate(-50%,-50%) scaleY(.45)}80%{transform:translate(-50%,-50%) scaleY(.85)}}
-#burst{position:absolute;left:50.5%;top:55.6%;width:30%;height:17%;transform:translate(-50%,-50%) scale(.6);border:1.2cqw solid #ffe9a3;border-radius:50%;opacity:0;pointer-events:none}
+.talk #cab{animation:talkmove 1.8s ease-in-out infinite}
+@keyframes talkmove{0%,100%{transform:scale(1.004) rotate(0)}30%{transform:scale(1.012) rotate(.25deg)}70%{transform:scale(1.008) rotate(-.25deg)}}
+#burst{position:absolute;left:50.5%;top:55.6%;width:30%;height:17%;transform:translate(-50%,-50%) scale(.6);border:1cqw solid #ffe9a3;border-radius:50%;opacity:0;pointer-events:none}
 .go #burst{animation:burst2 1.4s ease-out}
 @keyframes burst2{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}}
-.talk #scene{animation-duration:2.4s}
-.ab{position:absolute}
-/* AI label */
-#ai{left:3cqw;top:2.2cqw;font:600 2.6cqw/1.2 system-ui,sans-serif;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:1.2cqw 2.6cqw;color:#e9d8ff;z-index:9}
-#vw{right:3cqw;top:2.2cqw;font:600 2.8cqw/1.2 system-ui,sans-serif;background:rgba(0,0,0,.55);border-radius:99px;padding:1.2cqw 2.6cqw;z-index:9}
-/* banner */
-#banner{left:0;right:0;top:9cqw;text-align:center;font:700 6.2cqw/1.15 Georgia,serif;color:#f4d27a;text-shadow:0 .6cqw 1.6cqw #000,0 0 3cqw #8a4bff;opacity:0;transition:opacity .35s;padding:0 4cqw;z-index:8}
-#banner.on{opacity:1}
-/* bubble */
-#bub{left:4cqw;right:4cqw;top:133cqw;min-height:21cqw;background:linear-gradient(#2a1650ee,#1c0e38ee);border:.45cqw solid #c9a24a;border-radius:3cqw;padding:3cqw 4cqw;text-align:center;font:700 5.1cqw/1.28 system-ui,sans-serif;color:#fff;box-shadow:0 1cqw 4cqw #000a;display:flex;align-items:center;justify-content:center;z-index:8;transition:opacity .3s}
-#bub.hide{opacity:0}
-/* leaderboard */
-#lb{left:2cqw;top:20cqw;width:29cqw;background:rgba(20,8,40,.82);border:.35cqw solid #c9a24a99;border-radius:2.4cqw;padding:2cqw 2.4cqw;z-index:7;font:600 3.1cqw/1.25 system-ui,sans-serif}
-#lb h4{font:700 3.3cqw/1.1 Georgia,serif;color:#f4d27a;margin-bottom:1cqw}
-#lb p{font:500 2.7cqw/1.2 system-ui,sans-serif;opacity:.8;margin-bottom:1.2cqw}
-#lb .r{font-size:2.8cqw;display:flex;justify-content:space-between;gap:1cqw;white-space:nowrap}
-#lb .r span:first-child{overflow:hidden;text-overflow:ellipsis;max-width:19cqw}
-#lb .r b{color:#f4d27a}
-/* charge */
-#ch{left:3cqw;right:3cqw;top:158cqw;background:rgba(20,8,40,.82);border:.35cqw solid #c9a24a99;border-radius:2.4cqw;padding:1.4cqw 2.4cqw;z-index:7;font:600 3cqw/1.2 system-ui,sans-serif;display:flex;align-items:center;gap:2.4cqw}
-#ch .t{color:#f4d27a;font:700 3.2cqw/1.1 Georgia,serif;white-space:nowrap}
-#bar{flex:1;height:2.6cqw;background:#ffffff22;border-radius:9cqw;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7ac8,#ffd36a);transition:width .5s}
-#ch .n{opacity:.85;font-size:2.7cqw;white-space:nowrap}
-/* big fortune timer */
-#bg{right:2cqw;top:20cqw;width:25cqw;text-align:center;z-index:7}
-#bg .tm{font:800 7cqw/1 Georgia,serif;color:#fff2c4;background:linear-gradient(#7a4a12,#3d230a);border:.45cqw solid #f4d27a;border-radius:2cqw;padding:1.4cqw 1cqw}
-#bg .lb{margin-top:1.2cqw;background:rgba(20,8,40,.85);border:.3cqw solid #c9a24a99;border-radius:1.8cqw;padding:1.2cqw;font:600 2.9cqw/1.2 system-ui,sans-serif}
-/* legend */
-#leg{left:3cqw;right:3cqw;bottom:2.4cqw;background:rgba(10,4,24,.78);border:.3cqw solid #c9a24a66;border-radius:2.2cqw;padding:1.8cqw 3cqw;text-align:center;font:600 2.7cqw/1.35 system-ui,sans-serif;color:#e9ddff;z-index:7}
+.mote{position:absolute;width:.7cqw;height:.7cqw;border-radius:50%;background:#ffe9a3;box-shadow:0 0 1.2cqw #ffd36a;opacity:0;animation:rise 7s linear infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-30cqw) translateX(4cqw)}}
+/* top info */
+#ai{left:50%;transform:translateX(-50%);top:21cqw;white-space:nowrap;font:600 2.7cqw/1.2 system-ui,sans-serif;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:1cqw 2.6cqw;color:#e9d8ff;z-index:9}
+#leg{left:1cqw;right:1cqw;top:25.8cqw;text-align:center;white-space:nowrap;font:600 2.35cqw/1.3 system-ui,sans-serif;color:#e9ddff;text-shadow:0 .3cqw .8cqw #000;z-index:9}
 #leg b{color:#f4d27a}
+/* header + answer */
+#top{left:4cqw;right:4cqw;top:31.5cqw;z-index:8;display:flex;flex-direction:column;gap:1.6cqw}
+#hd{min-height:12cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .3s}
+#hd .n1{font:800 6.2cqw/1.1 Georgia,serif;color:#f4d27a;text-shadow:0 .5cqw 1.4cqw #000,0 0 2.6cqw #7a3fd0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hd .n2{font:800 5.2cqw/1.15 Georgia,serif;color:#f4d27a;text-shadow:0 .5cqw 1.4cqw #000,0 0 2.6cqw #7a3fd0}
+#hd .qb{width:100%;background:linear-gradient(#1b0c36f0,#120726f0);border:.35cqw solid #c9a24aa0;border-radius:2.4cqw;padding:2cqw 3cqw;box-shadow:0 1cqw 3cqw #000a}
+#hd .qb .a{font:700 3.6cqw/1.1 Georgia,serif;color:#f4d27a;margin-bottom:.8cqw}
+#hd .qb .b{font:800 4.4cqw/1.2 system-ui,sans-serif;text-transform:uppercase;color:#fff;overflow-wrap:anywhere}
+#hd .pill{font:800 4.3cqw/1.1 Georgia,serif;color:#3a1c00;background:linear-gradient(#ffe9a3,#d9a53a);border:.4cqw solid #fff2c4;border-radius:99px;padding:1.4cqw 4.5cqw;box-shadow:0 .8cqw 2cqw #000a}
+#ans{min-height:13cqw;background:linear-gradient(#4a2a86ee,#35196cee);border:.35cqw solid #8a6bd0aa;border-radius:2.6cqw;padding:2.4cqw 3.6cqw;text-align:center;font:700 4.3cqw/1.3 system-ui,sans-serif;color:#efe6ff;display:flex;align-items:center;justify-content:center;box-shadow:0 1cqw 3cqw #000a;transition:opacity .3s}
+#top.hide #hd,#top.hide #ans{opacity:0}
+/* left column */
+#lcol{left:2.5cqw;top:61cqw;width:30cqw;z-index:7;display:flex;flex-direction:column;gap:2cqw}
+.card{background:linear-gradient(#1b0c36ee,#120726ee);border:.3cqw solid #c9a24a99;border-radius:2.2cqw;padding:1.6cqw 2.2cqw;box-shadow:0 .8cqw 2.4cqw #000a}
+.card h4{font:800 3.4cqw/1.1 Georgia,serif;color:#f4d27a}
+.card p{font:500 2.45cqw/1.25 system-ui,sans-serif;opacity:.85;margin:.6cqw 0 1.2cqw}
+#lbl .r{display:flex;gap:1.2cqw;font:700 2.9cqw/1.35 system-ui,sans-serif;white-space:nowrap}
+#lbl .r i{font-style:normal;opacity:.8;width:2.6cqw}
+#lbl .r span{flex:1;overflow:hidden;text-overflow:ellipsis}
+#lbl .r b{color:#f4d27a}
+#dr .w{font:700 2.9cqw/1.2 Georgia,serif;color:#f4d27a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dr .big{font:800 8.4cqw/1.05 Georgia,serif;margin:.6cqw 0}
+#dr .big small{font:600 3.4cqw system-ui,sans-serif;opacity:.8}
+#dr .cm{font:500 2.5cqw/1.25 system-ui,sans-serif;opacity:.92;min-height:7.5cqw}
+#chg .t{font:800 3.1cqw/1.1 Georgia,serif;color:#f4d27a}
+#chg .lv{font:600 2.5cqw/1.2 system-ui,sans-serif;color:#ffcf6a;margin:.5cqw 0 1cqw}
+#bar{height:2.4cqw;background:#ffffff22;border-radius:9cqw;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7ac8,#ffd36a);transition:width .5s}
+#chg .n{margin-top:.8cqw;text-align:right;font:600 2.5cqw system-ui,sans-serif;opacity:.85}
+/* right */
+#rt{right:2.5cqw;top:86cqw;width:25cqw;z-index:7;text-align:center}
+#clk{font:800 7.2cqw/1 Georgia,serif;color:#fff2c4;background:linear-gradient(#7a4a12,#3d230a);border:.4cqw solid #f4d27a;border-radius:2cqw;padding:1.3cqw 1cqw;box-shadow:0 .8cqw 2cqw #000a}
+#bgt{margin-top:1.2cqw;background:rgba(20,8,40,.88);border:.3cqw solid #c9a24a99;border-radius:1.8cqw;padding:1cqw;font:600 2.6cqw/1.25 system-ui,sans-serif}
+#bgt b{color:#f4d27a}
+/* stamp */
+#stamp{left:50%;top:103cqw;transform:translateX(-50%) scale(.85);z-index:10;white-space:nowrap;font:800 7cqw/1 Georgia,serif;color:#f4d27a;background:linear-gradient(#24103dee,#150a2aee);border:.5cqw solid #c9a24a;border-radius:2.6cqw;padding:2.4cqw 5cqw;text-shadow:0 .4cqw 1cqw #000;box-shadow:0 1cqw 4cqw #000c;opacity:0;transition:opacity .25s,transform .25s;max-width:94cqw}
+#stamp.on{opacity:1;transform:translateX(-50%) scale(1)}
 #tap{left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;border:.5cqw solid #f4d27a;border-radius:3cqw;padding:5cqw 6cqw;text-align:center;font:700 5cqw/1.3 system-ui,sans-serif;z-index:20}
 #tap small{display:block;font:500 3cqw/1.3 system-ui,sans-serif;opacity:.8;margin-top:2cqw}
 #tap.gone{display:none}
-html.live #tap{opacity:.0;pointer-events:auto}
-#dbg{left:3cqw;top:9cqw;font:600 2.6cqw system-ui,sans-serif;color:#7CFC8A;z-index:30;display:none}
-/* animations */
-@keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
-.lid{transform-box:fill-box;transform-origin:top;animation:blink 4.2s infinite}
-@keyframes talk{0%,100%{transform:scaleY(.35)}30%{transform:scaleY(1)}60%{transform:scaleY(.55)}80%{transform:scaleY(.9)}}
-#mouthIn{transform-box:fill-box;transform-origin:center;transform:scaleY(.25)}
-.talk #mouthIn{animation:talk .32s infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
-#char{animation:bob 4s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
-#glow{animation:pulse 3s ease-in-out infinite}
-@keyframes flick{0%,100%{transform:scale(1,1)}25%{transform:scale(.9,1.1)}60%{transform:scale(1.08,.92)}}
-.fl{transform-box:fill-box;transform-origin:bottom;animation:flick .7s infinite}
-.fl2{animation-duration:.9s}
-@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
-.star{animation:tw 3s infinite}
-@keyframes burst{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
-#burst{transform-box:fill-box;transform-origin:center;opacity:0}
-.go #burst{animation:burst 1.4s ease-out}
-.talk #char{animation-duration:1.6s}
+#dbg{left:3cqw;top:14cqw;font:600 2.6cqw system-ui,sans-serif;color:#7CFC8A;z-index:30;display:none}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="st">
-<div id="scene">
+<img id="fill" src="/jos.jpg" alt="">
+<div id="cab">
  <img id="art" src="/jos.jpg" alt="">
- <div class="lt" style="left:50.5%;top:55.6%;width:34%;height:19%;background:radial-gradient(closest-side,rgba(215,150,255,.75),rgba(215,150,255,0));animation:pulse 3s ease-in-out infinite"></div>
+ <div id="ballg" class="lt" style="left:50.5%;top:55.6%;width:34%;height:19%;background:radial-gradient(closest-side,rgba(215,150,255,.8),rgba(215,150,255,0));animation:pulse 3s ease-in-out infinite"></div>
  <div class="lt fl" style="left:11.7%;top:49%;width:9%;height:8%;background:radial-gradient(closest-side,rgba(255,190,90,.7),rgba(255,190,90,0))"></div>
  <div class="lt fl f2" style="left:3.8%;top:54.6%;width:8%;height:7%;background:radial-gradient(closest-side,rgba(255,190,90,.7),rgba(255,190,90,0))"></div>
  <div class="lt fl f3" style="left:26%;top:60%;width:8%;height:7%;background:radial-gradient(closest-side,rgba(255,190,90,.7),rgba(255,190,90,0))"></div>
@@ -94,16 +93,22 @@ html.live #tap{opacity:.0;pointer-events:auto}
  <div class="lid" style="left:47.2%;top:23.8%"></div><div class="lid" style="left:58.1%;top:23.8%"></div>
  <div id="mouthO"></div>
  <div id="burst"></div>
+ <div id="motes"></div>
 </div>
 
 <div id="ai" class="ab">✨ MI által generált animáció · szórakoztatás, nem valódi jóslás</div>
-<div id="vw" class="ab">👀 0</div>
-<div id="banner" class="ab"></div>
-<div id="bub" class="ab hide"><span id="btxt"></span></div>
-<div id="lb" class="ab"><h4>🔮 Szerencse-rangsor</h4><p>Írj bármit a chatbe, és gyűjtöd a pontokat</p><div id="lbl"></div></div>
-<div id="ch" class="ab"><div class="t">🔮 Gömb · <span id="lv">1</span>. szint</div><div id="bar"><i></i></div><div class="n" id="cn">0 / 150</div></div>
-<div id="bg" class="ab"><div class="tm" id="tm">5:00</div><div class="lb">Nagy jóslás</div></div>
-<div id="leg" class="ab"><b>Belépés</b> +1 pont · <b>Chat</b> +1 pont · <b>Ajándék</b> sok pont és gyorsabb gömbtöltés</div>
+<div id="leg" class="ab">💬 <b>Írj</b>: szerencseszám · ❓ <b>Kérdezz</b>: a gömb válaszol · ♥ <b>Lájk</b>: tölti a gömböt</div>
+
+<div id="top" class="ab hide"><div id="hd"></div><div id="ans"><span id="atxt"></span></div></div>
+
+<div id="lcol" class="ab">
+ <div class="card" id="lb"><h4>Szerencsegömb</h4><p>Írj bármit, és húzol egy számot</p><div id="lbl"></div></div>
+ <div class="card" id="dr"><div class="w" id="drw">Várom a következőt…</div><div class="big"><span id="drn">–</span><small> /100</small></div><div class="cm" id="drc">Az első szám mindjárt kihúzódik.</div></div>
+ <div class="card" id="chg"><div class="t">Gömb töltése ♥</div><div class="lv">szint <span id="lv">1</span></div><div id="bar"><i></i></div><div class="n" id="cn">0 / 150</div></div>
+</div>
+
+<div id="rt" class="ab"><div id="clk">--:--</div><div id="bgt">Nagy jóslás<br><b id="tm">5:00</b> múlva</div></div>
+<div id="stamp" class="ab"></div>
 <div id="tap" class="ab">🔮 Koppints egyszer a hanghoz<small>(zene és hang bekapcsolása)</small></div>
 <div id="dbg" class="ab"></div>
 </div></div>
@@ -111,182 +116,216 @@ html.live #tap{opacity:.0;pointer-events:auto}
 (function(){
 'use strict';
 var Q=new URLSearchParams(location.search), DEMO=Q.has('demo'), DBG=Q.has('debug');
-var st=document.getElementById('st'), svg=document.getElementById('scene');
+var st=document.getElementById('st');
 var $=function(i){return document.getElementById(i)};
 if(DBG)$('dbg').style.display='block';
 function dbg(s){if(DBG)$('dbg').textContent=s}
+/* motes */
+(function(){var h='';for(var i=0;i<22;i++){h+='<div class="mote" style="left:'+(15+Math.random()*70).toFixed(0)+'%;top:'+(35+Math.random()*40).toFixed(0)+'%;animation-delay:'+(Math.random()*7).toFixed(1)+'s;animation-duration:'+(5+Math.random()*5).toFixed(1)+'s"></div>'}$('motes').innerHTML=h})();
 /* helpers */
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 var lastPick={};
 function pickNR(key,a){var i,t=0;do{i=Math.floor(Math.random()*a.length);t++}while(i===lastPick[key]&&a.length>1&&t<6);lastPick[key]=i;return a[i]}
-function nm(n){n=String(n||'Vendég').replace(/[_]+/g,' ').trim();return n.length>16?n.slice(0,16):n}
+function nm(n){n=String(n||'Vendég').replace(/[_]+/g,' ').trim();return n.length>18?n.slice(0,18):n}
 function fill(t,n){return t.replace(/\{n\}/g,n)}
-/* lines */
+function rnd(a,b){return Math.floor(a+Math.random()*(b-a+1))}
+/* texts */
 var JOIN=[
  '{n}, lépj beljebb! A gömb már mondta, hogy jössz.',
  'Á, {n}! Épp rólad álmodott a kristálygömb. Jó, nem, de most már igen.',
  'Üdv a kabinetben, {n}! A kávéfőzőt ne nézd, az csak dísz.',
  '{n} megérkezett! A gömb szerint ma jó napod lesz. Meg talán holnap is.',
- 'Jó estét, {n}! Kérlek, a cipőt a küszöbön hagyd, a szerencsét viszont hozd be.',
+ 'Jó estét, {n}! A cipőt hagyd a küszöbön, a szerencsét viszont hozd be.',
  'Nahát, {n}! A tenyeredből már most látom, hogy kíváncsi vagy.',
  '{n}, foglalj helyet! A sorsod éppen töltődik.',
- 'Isten hozott, {n}! Ma csupa jó hírt szeretnék látni a gömbben.',
  'Szia {n}! A gömb elpirult, amikor beléptél. Ez nálunk jó jel.',
  '{n} belépett, és a gyertyák egyből jobban égnek. Véletlen? Nem hiszem.'
 ];
-var GIFT_S=[
- 'Köszönöm, {n}! A gömb ragyog az örömtől, te pedig kedves ember vagy.',
- '{n}, ez nagyon figyelmes volt! A gömb azt súgja, hogy szerencse követ.',
- 'Hűha, {n}! Kedves gesztus, a gyertyák is meghajoltak előtted.',
- 'Köszönöm szépen, {n}! A tenyeredből azt olvasom, hogy jó szíved van.'
-];
-var GIFT_M=[
- 'Ó, {n}! Ez aztán a szép ajándék! A gömb teljesen izzik, köszönöm!',
- '{n}, te vagy a mai este csillaga! A gömb ezt most hangosan ki is mondja: köszönöm!',
- 'Csodás, {n}! Úgy látom, a sors tényleg mosolyog rád. Hálásan köszönöm!'
-];
-var GIFT_B=[
- '{n}! Ez hatalmas! A gömb szinte felrobban az örömtől. Köszönöm a nagylelkűséged, ma te vagy az est vendége!',
- 'Hölgyeim és uraim, {n} különleges ajándékot küldött! A kabinet minden gyertyája érte ég. Őszinte köszönet!',
- '{n}, a gömb mélyen meghajol előtted! Ilyen jó szívet ritkán látok. Nagyon szépen köszönöm!'
-];
-var LEVEL=[
- 'A gömb szintet lépett! Érzem, ahogy fényesebben ragyog a jövőtök.',
- 'Szint fel! A gömb most már többet lát, mint tegnap.',
- 'Újabb szint! A gömb megtelt energiával, köszönet mindenkinek, aki itt van.'
-];
+var JOIN_NUM=['{n}, ezek a számok mik? A bankkártyád PIN-kódja? Ne mondd el, mert megjegyzem!','{n}, ennyi számmal a nevedben a gömb is számolni kezdett. Üdv!'];
+var GIFT_S=['Köszönöm, {n}! A gömb ragyog az örömtől, te pedig kedves ember vagy.','{n}, ez nagyon figyelmes volt! A gömb azt súgja, hogy szerencse követ.','Hűha, {n}! Kedves gesztus, a gyertyák is meghajoltak előtted.','Köszönöm szépen, {n}! A tenyeredből azt olvasom, hogy jó szíved van.'];
+var GIFT_M=['Ó, {n}! Ez aztán a szép ajándék! A gömb teljesen izzik, köszönöm!','{n}, te vagy a mai este csillaga! Köszönöm szépen!','Csodás, {n}! Úgy látom, a sors tényleg mosolyog rád. Hálásan köszönöm!'];
+var GIFT_B=['{n}! Ez hatalmas! A gömb szinte felrobban az örömtől. Köszönöm a nagylelkűséged!','Hölgyeim és uraim, {n} különleges ajándékot küldött! Őszinte köszönet!','{n}, a gömb mélyen meghajol előtted! Nagyon szépen köszönöm!'];
+var LEVEL=['A gömb szintet lépett! Érzem, ahogy fényesebben ragyog a jövőtök.','Szint fel! A gömb most már többet lát, mint tegnap.','Újabb szint! Köszönet mindenkinek a sok szívért.'];
 var IDLE=[
- 'Írjatok bármit a chatbe, és megnézem, mit mutat a gömb a szerencsétekről.',
- 'Csendes az este. A gömb szerint valaki mindjárt belép. Jó, ez nem nehéz tipp.',
- 'Ha írtok a chatbe, felkerültök a szerencse-rangsorra. Én mindenkit olvasok.',
+ 'Írjatok bármit a chatbe, és kihúzzátok a mai szerencseszámotokat.',
+ 'Kérdezzetek bátran! A gömb válaszol, igaz, nem mindig pontosan, de mindig szórakoztatóan.',
  'A gyertyák lobognak, a gömb dolgozik. Ma este minden rendben lesz.',
  'Tudjátok, mi a legjobb jóslat? Hogy ma nem lesz esős a hangulatotok.',
- 'Kérdezzetek bátran! A válaszok nem mindig pontosak, de mindig szórakoztatók.',
- 'Emlékeztető: a jóslásaim szórakoztató célúak, a tervezéshez inkább a naptáradat használd.'
+ 'Minden szívvel egyre fényesebb a gömb. Nézzétek, hogy töltődik!',
+ 'Emlékeztető: a jóslásaim szórakoztató célúak, a döntésekhez inkább a józan eszedet használd.'
 ];
 var FORTUNE=[
  'a gömb azt mutatja, hogy hamarosan egy váratlan üzenet vidámságot hoz a napodba.',
  'jó hír érkezik, valószínűleg olyasmi, amire már rég vártál.',
  'a következő napokban találsz valamit, amit már elveszettnek hittél.',
  'egy régi barátod hamarosan eszedbe jut, érdemes felhívni.',
- 'a gömbben nagy mosolyt látok, és ez a tiéd.',
  'kisebb kihívás vár rád, de ügyesen megoldod, mint mindig.',
  'valaki titokban büszke rád, csak még nem mondta el.',
- 'jön egy nap, amikor minden a helyére kerül. A gömb szerint nem sokára.',
  'a héten egy apró szerencse talál rád. Figyelj a részletekre!',
- 'a gömb szerint a kedvenc ételed vár rád, és ez önmagában is jóslat.',
- 'új ötleted támad, amelyet érdemes lesz leírni, mielőtt elszáll.',
+ 'új ötleted támad, amelyet érdemes leírni, mielőtt elszáll.',
  'egy rövid séta hoz majd megoldást egy gondolatodra.'
 ];
-var REPLY={
- hi:{re:/\b(szia|sziasztok|szevasz|hell[oó]|szió|üdv|jó est|jó napot)/i,t:['Szia {n}! Örülök, hogy írtál. A gömb is integet.','Üdvözöllek, {n}! Jó, hogy itt vagy.']},
- how:{re:/(hogy vagy|mizu|mi újság|hogy vagytok)/i,t:['Köszönöm, {n}, a gömb szerint remekül vagyok. Te hogy vagy?','Jól, {n}! A kristály fényes, a gyertya ég, mi kell még.']},
- love:{re:/(szerel|szeret|pasi|csaj|randi|szív)/i,t:['{n}, a szerelemről azt látom a gömbben, hogy türelem kell hozzá, és egy jó mosoly.','A gömb szerint a szívügyekben ma a bátor nyer, {n}.']},
- money:{re:/(pénz|lott|nyer|gazdag|millió|fizet)/i,t:['{n}, a gömb szerint a szerencsédre számíthatsz, de a lottószelvényt azért ne tőlem várd.','A pénzről csak annyit: a gömb szórakoztat, nem tanácsol. Ezt komolyan mondom, {n}.']},
- who:{re:/(ki vagy|neved|jolán|jolan|mi vagy|hogy hívnak)/i,t:['Jolán vagyok, a kabinet jósnője. Egy MI által generált animáció, de a jókedvem valódi, {n}.']},
- ai:{re:/(\bai\b|\bmi\b|robot|igazi|valódi|ember|gép|program|ál)/i,t:['Őszintén, {n}: egy MI által generált animáció vagyok. A jóslataim szórakoztatásra szolgálnak.','Jó kérdés, {n}! Nem vagyok ember, egy MI-vel működő rajzfilmfigura vagyok, és ezt nem is titkolom.']},
- thx:{re:/(köszi|köszönöm|kösz|király|szuper|nagyszerű|szép)/i,t:['Én köszönöm, {n}! Ez jól esik a gömbnek is.','Nagyon szívesen, {n}!']},
- bye:{re:/(szia mindenki|puszi|jó éjt|viszlát|megyek|pá)/i,t:['Jó éjszakát, {n}! A gömb vigyáz az álmaidra.','Viszlát, {n}! Gyere vissza, ha kíváncsi leszel a jövődre.']}
-};
-var GENERIC=[
- 'A gömb olvasta, amit írtál, {n}. Szerinte jó úton vagy.',
- '{n} ír a chatbe, és a gömb egyből felvillant. Érdekes jel!',
- 'Köszönöm, hogy írtál, {n}! A rangsorban előrébb léptél.',
- 'Hm, {n}, ezt a gömb is megjegyezte. Bölcs gondolat!'
+var DRAWC=[
+ [20,['A gömb megrázta a fejét. Próbáld újra, a szerencse nem sértődős.','Gyenge nap, de a gömb szerint holnap jobb lesz.','Ez most nem a te órád. Ne add fel!']],
+ [40,['Kicsit felhős a gömb, de azért mosolyog.','Nem rossz, nem jó. A gömb szerint még van benne tartalék.','Szerény szerencse, de a kitartás sokat dob rajta.']],
+ [60,['Szép közepes szerencse, megbízható és kiszámítható.','A gömb bólint: ez egy rendes, tisztességes szám.','Nyugodt napra számíthatsz, apró örömökkel.']],
+ [80,['A pénz is mosolyog rád. Mosolyogj vissza.','Szép szám! A gömb szerint ma bátran léphetsz.','Jó széria, a gyertyák is erősebben égnek.']],
+ [95,['Jó széria! Ezt ne pazarold el a buszmegállóra.','Ez már nagyon szép! A gömb büszke rád.','Ragyogó nap! A gömb tapsol, de csendesen.']],
+ [100,['Tökéletes! A gömb most felállt és tapsol, ez ritka.','Szinte a maximum! Ezt érdemes megjegyezni.']]
 ];
+function drawComment(n){for(var i=0;i<DRAWC.length;i++)if(n<=DRAWC[i][0])return pick(DRAWC[i][1]);return 'Szép szám!'}
+var REPLY_HI=['Szia {n}! Örülök, hogy írtál. A gömb is integet.','Üdvözöllek, {n}! Jó, hogy itt vagy.'];
+/* fallback oracle (used when no AI key is set) */
+var ORA_L={
+ yes:{stamps:['EGYÉRTELMŰEN IGEN','A GÖMB IGENT MOND','IGEN, MENNI FOG'],ans:['{n}, a gömb bólintott, és ez ritkán téved.','Igen! A csillagok ma jó helyen állnak, {n}.','Szerintem igen, {n}. A gyertya is így lobog.']},
+ no:{stamps:['EGYÉRTELMŰEN NEM','NE SZÁMÍTS RÁ','MOST NEM'],ans:['{n}, a gömb elhúzta a száját. Én nem erre számítanék.','Nem, {n}, de ne csüggedj, a gömb tud tévedni is.','A gömb szerint ezt most hagyd. Majd jön jobb ötlet.']},
+ maybe:{stamps:['MÉG HOMÁLYOS A GÖMB','KÉRDEZD MEG HOLNAP','TALÁN'],ans:['{n}, a gömb most ködös. Kérdezd meg újra egy óra múlva.','Is-is, {n}. A gömb szerint rajtad is múlik.','A gömb gondolkodik. Szerintem te már tudod a választ.']}
+};
+function localOracle(n){var k=pick(['yes','no','maybe']);var o=ORA_L[k];return {verdict:k,stamp:pick(o.stamps),answer:fill(pick(o.ans),n)}}
+var QW=/^(mi|mit|miért|ki|kit|kinek|hol|hova|honnan|mikor|mennyi|mennyit|hány|hogyan|hogy|melyik|vajon|lesz|fog|van|nem|jön|megy|szeret|tud|érdemes|ugye|igaz)(\s|$)/i;
+function isQuestion(t){t=(t||'').trim();return t.length>=8&&(t.indexOf('?')>-1||QW.test(t))}
 /* state */
 var unlocked=false, SS=window.speechSynthesis||null, voice=null;
-var MUS=new Audio('/music.mp3'); MUS.loop=true; MUS.volume=.22; MUS.preload='auto';
-var board={}, charge=0, level=1, recent=[], lastChat={}, lastGlobalChat=0, viewers=0;
-function need(){return 150+(level-1)*60}
-function pickVoice(){ if(!SS)return; var vs=SS.getVoices()||[]; var hu=vs.filter(function(v){return /^hu/i.test(v.lang)}); voice=hu.find(function(v){return /female|nő|noemi|mari|eszter/i.test(v.name)})||hu[0]||null }
-if(SS){pickVoice(); if(SS.addEventListener)SS.addEventListener('voiceschanged',pickVoice)}
-/* ui */
-var lbTimer=0;
+var MUS=new Audio('/music.mp3'); MUS.loop=true; MUS.volume=.2; MUS.preload='auto';
+var board={}, charge=0, level=1, lastChat={}, lastGlobalChat=0, likeLocal=0, lastMile=0, lastQ=0, qPending=0;
+function need(){return 100+level*50}
+function pickVoice(){if(!SS)return;var vs=SS.getVoices()||[];var hu=vs.filter(function(v){return /^hu/i.test(v.lang)});voice=hu.find(function(v){return /female|nő|noemi|mari|eszter/i.test(v.name)})||hu[0]||null}
+if(SS){pickVoice();if(SS.addEventListener)SS.addEventListener('voiceschanged',pickVoice)}
+/* clock */
+function tick(){var d=new Date();$('clk').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+tick();setInterval(tick,5000);
+/* leaderboard: best draw per viewer */
 function renderLB(){
   var arr=Object.keys(board).map(function(k){return board[k]}).sort(function(a,b){return b.p-a.p}).slice(0,5);
-  var h='';arr.forEach(function(r,i){h+='<div class="r"><span>'+(i+1)+'. </span><span></span><b>'+r.p+'</b></div>'});
-  var box=$('lbl'); box.innerHTML=h; var rows=box.children; arr.forEach(function(r,i){rows[i].children[1].textContent=r.n; rows[i].children[0].style.display='none'; rows[i].children[1].textContent=(i+1)+'. '+r.n});
+  var box=$('lbl');box.textContent='';
+  arr.forEach(function(r,i){var d=document.createElement('div');d.className='r';var a=document.createElement('i');a.textContent=(i+1)+'.';var b=document.createElement('span');b.textContent=r.n;var c=document.createElement('b');c.textContent=r.p;d.appendChild(a);d.appendChild(b);d.appendChild(c);box.appendChild(d)});
 }
-function addPts(u,n,p){ if(!u)u=n; var b=board[u]||(board[u]={n:n,p:0}); b.n=n; b.p+=p; renderLB() }
-function renderCharge(){ $('lv').textContent=level; $('cn').textContent=Math.floor(charge)+' / '+need(); $('bar').firstElementChild.style.width=Math.min(100,charge/need()*100)+'%' }
-function addCharge(x){ charge+=x; var up=false; while(charge>=need()){charge-=need();level++;up=true} renderCharge(); if(up){flash(); enqueue({pri:6,text:pickNR('lvl',LEVEL),banner:'✨ A gömb szintet lépett: '+level+'. szint ✨'})} }
-function flash(){ st.classList.remove('go'); void st.offsetWidth; st.classList.add('go') }
-/* speech queue */
-var q=[], busy=false, bannerT=0, bubT=0;
+function doDraw(user,n,boost){
+  var v=boost?rnd(88,100):rnd(1,100);
+  var b=board[user]||(board[user]={n:n,p:0});b.n=n;if(v>b.p)b.p=v;renderLB();
+  $('drw').textContent=n+' húz:';$('drn').textContent=v;$('drc').textContent=drawComment(v);
+  return v;
+}
+function renderCharge(){$('lv').textContent=level;$('cn').textContent=Math.floor(charge)+' / '+need();$('bar').firstElementChild.style.width=Math.min(100,charge/need()*100)+'%'}
+function flash(){st.classList.remove('go');void st.offsetWidth;st.classList.add('go')}
+function addCharge(x){charge+=x;var up=false;while(charge>=need()){charge-=need();level++;up=true}renderCharge();if(up){flash();enqueue({pri:6,head:{t:'title',a:'✨ A gömb szintet lépett ✨',b:level+'. szint'},text:pickNR('lvl',LEVEL)})}}
+/* queue */
+var q=[],busy=false,bubT=0;
 function enqueue(it){
-  if(q.length>=4){var mi=0;for(var i=1;i<q.length;i++)if(q[i].pri<q[mi].pri)mi=i; if(q[mi].pri<=it.pri)q.splice(mi,1); else return}
-  q.push(it); q.sort(function(a,b){return b.pri-a.pri}); pump();
+  if(q.length>=4){var mi=0;for(var i=1;i<q.length;i++)if(q[i].pri<q[mi].pri)mi=i;if(q[mi].pri<=it.pri)q.splice(mi,1);else return}
+  q.push(it);q.sort(function(a,b){return b.pri-a.pri});pump();
 }
-function showBanner(t){ var b=$('banner'); if(!t){b.classList.remove('on');return} b.textContent=t; b.classList.add('on'); clearTimeout(bannerT); bannerT=setTimeout(function(){b.classList.remove('on')},5200) }
+function setHead(h){
+  var box=$('hd');box.textContent='';
+  function el(c,t){var e=document.createElement('div');e.className=c;e.textContent=t;return e}
+  if(h.t==='ask'){var w=el('qb','');w.appendChild(el('a',h.name+' kérdezi:'));w.appendChild(el('b','„'+h.q+'”'));box.appendChild(w)}
+  else if(h.t==='gift'){box.appendChild(el('n1',h.name));box.appendChild(el('n2','küldi: '+h.gift))}
+  else if(h.t==='pill'){box.appendChild(el('pill','Jóslás '+h.name+' számára'))}
+  else if(h.t==='title'){box.appendChild(el('n1',h.a));if(h.b)box.appendChild(el('n2',h.b))}
+  else {box.appendChild(el('n1',h.name+' belép'));box.appendChild(el('n2','a kabinetbe'))}
+}
+function showStamp(t){var s=$('stamp');if(!t){s.classList.remove('on');return}s.textContent=t;s.style.fontSize=Math.min(7,86/(t.length*0.66))+'cqw';s.classList.add('on')}
+function showAns(t){$('atxt').textContent=t}
 function pump(){
-  if(busy||!q.length)return; var it=q.shift(); busy=true;
-  showBanner(it.banner||''); $('btxt').textContent=it.text; $('bub').classList.remove('hide');
-  if(it.flash)flash();
-  speak(it.text,function(){ clearTimeout(bubT); bubT=setTimeout(function(){ if(!q.length)$('bub').classList.add('hide') },2500); setTimeout(function(){busy=false;pump()},600) });
+  if(busy||!q.length)return;var it=q.shift();busy=true;
+  showStamp('');setHead(it.head);$('top').classList.remove('hide');clearTimeout(bubT);
+  function go(res){
+    if(res&&res.skip){busy=false;st.classList.remove('think');$('top').classList.add('hide');pump();return}
+    var text=(res&&res.text)||it.text;st.classList.remove('think');showAns(text);
+    if(res&&res.stamp){showStamp(res.stamp);flash()}
+    if(it.flash)flash();
+    speak(text,function(){bubT=setTimeout(function(){if(!q.length){$('top').classList.add('hide');showStamp('')}},res&&res.stamp?4500:2600);setTimeout(function(){busy=false;pump()},700)});
+  }
+  if(it.prep){st.classList.add('think');showAns('A gömb gondolkodik…');it.prep().then(go,function(){go(null)})}else go(null);
 }
 function speak(text,cb){
-  var fin=false, dur=Math.max(2600,text.length*68+1200), wd;
-  function end(){ if(fin)return; fin=true; clearTimeout(wd); st.classList.remove('talk'); cb() }
+  var fin=false,dur=Math.max(2600,text.length*68+1200),wd;
+  function end(){if(fin)return;fin=true;clearTimeout(wd);st.classList.remove('talk');cb()}
   st.classList.add('talk');
-  if(!SS||!unlocked){ wd=setTimeout(end,dur); return }
+  if(!SS||!unlocked){wd=setTimeout(end,dur);return}
   try{
-    var u=new SpeechSynthesisUtterance(text); u.lang='hu-HU'; if(voice)u.voice=voice; u.rate=.98; u.pitch=1.12; u.volume=1;
+    var u=new SpeechSynthesisUtterance(text);u.lang='hu-HU';if(voice)u.voice=voice;u.rate=.98;u.pitch=1.12;u.volume=1;
     u.onstart=function(){dbg('speaking: '+(voice?voice.name:'default'))};
-    u.onend=end; u.onerror=function(e){dbg('err:'+(e&&e.error)); setTimeout(end,dur)};
-    SS.cancel(); SS.speak(u); wd=setTimeout(end,dur+5000);
-  }catch(e){ wd=setTimeout(end,dur) }
+    u.onend=end;u.onerror=function(e){dbg('err:'+(e&&e.error));setTimeout(end,dur)};
+    SS.cancel();SS.speak(u);wd=setTimeout(end,dur+5000);
+  }catch(e){wd=setTimeout(end,dur)}
 }
 /* events */
-function onJoin(user,nick){ var n=nm(nick||user); addPts(user,n,1); addCharge(5); recent.push(n); if(recent.length>20)recent.shift();
-  if(busy&&q.length>=2)return; enqueue({pri:2,text:fill(pickNR('join',JOIN),n),banner:n+' belép a kabinetbe'}) }
-function onGift(user,nick,coins,name){ var n=nm(nick||user); coins=Number(coins)||1; addPts(user,n,Math.max(5,Math.round(coins/2))); addCharge(coins*3); flash();
-  var tier=coins>=100?GIFT_B:coins>=20?GIFT_M:GIFT_S; enqueue({pri:coins>=100?8:coins>=20?7:5,text:fill(pickNR('g'+tier.length,tier),n),banner:'🎁 '+n+' · '+(name||'ajándék'),flash:coins>=20}) }
-function onChat(user,nick,text){ var n=nm(nick||user), now=Date.now(); if(lastChat[user||n]&&now-lastChat[user||n]<12000)return; lastChat[user||n]=now;
-  addPts(user,n,1); addCharge(2);
-  if(now-lastGlobalChat<6000)return; var line=null;
-  if(text){ for(var k in REPLY){ if(REPLY[k].re.test(text)){ line=fill(pick(REPLY[k].t),n); break } } }
-  if(!line){ if(Math.random()<.4)line=fill(pickNR('gen',GENERIC),n); else return }
-  lastGlobalChat=now; enqueue({pri:4,text:line,banner:'💬 '+n}) }
-/* big fortune */
-var BIG_MS=5*60*1000, nextBig=Date.now()+90*1000;
+var lastAct=Date.now();
+function onJoin(user,nick){var n=nm(nick||user);addCharge(1);if(busy&&q.length>=2)return;
+  var digits=(n.match(/\d/g)||[]).length;var line=digits>=4?fill(pick(JOIN_NUM),n):fill(pickNR('join',JOIN),n);
+  enqueue({pri:2,head:{t:'join',name:n},text:line})}
+var GN={Rose:'Rózsa',Doughnut:'Fánk',Donut:'Fánk',Heart:'Szív'};
+function onGift(user,nick,coins,name){var n=nm(nick||user);coins=Number(coins)||1;addCharge(coins*3);flash();
+  var g=GN[name]||name||'ajándék';var tier=coins>=100?GIFT_B:coins>=20?GIFT_M:GIFT_S;
+  enqueue({pri:coins>=100?8:coins>=20?7:5,head:{t:'gift',name:n,gift:g},text:fill(pickNR('g'+tier.length,tier),n),flash:coins>=20});
+  if(coins>=20){doDraw(user||n,n,true);enqueue({pri:coins>=100?8:7,head:{t:'pill',name:n},text:n+', '+pick(FORTUNE),flash:true})}}
+function askOracle(n,text){
+  var p=fetch('/api/oracle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,q:text})}).then(function(r){return r.json()});
+  var to=new Promise(function(res){setTimeout(function(){res({none:true})},9500)});
+  return Promise.race([p,to]).then(function(o){
+    if(o&&o.skip)return {skip:true};
+    if(o&&o.answer)return {text:o.answer,stamp:o.stamp||''};
+    var l=localOracle(n);return {text:l.answer,stamp:l.stamp};
+  },function(){var l=localOracle(n);return {text:l.answer,stamp:l.stamp}});
+}
+function onChat(user,nick,text){
+  var n=nm(nick||user),now=Date.now(),key=user||n;
+  if(lastChat[key]&&now-lastChat[key]<12000)return;lastChat[key]=now;addCharge(1);
+  if(text&&isQuestion(text)&&now-lastQ>9000&&qPending<2){
+    lastQ=now;qPending++;var qt=text.replace(/\s+/g,' ').slice(0,110);
+    enqueue({pri:5,head:{t:'ask',name:n,q:qt},text:'',prep:function(){return askOracle(n,qt).then(function(r){qPending=Math.max(0,qPending-1);return r},function(e){qPending=Math.max(0,qPending-1);throw e})}});
+    return;
+  }
+  var v=doDraw(key,n,false);
+  if(now-lastGlobalChat<7000)return;lastGlobalChat=now;
+  if(/^(szia|sziasztok|hello|hell[oó]|szió|üdv)/i.test(text||''))enqueue({pri:3,head:{t:'title',a:n,b:'húzott: '+v},text:fill(pick(REPLY_HI),n)});
+}
+function onLikes(count,total){
+  var c=Number(count)||1;likeLocal+=c;addCharge(c);
+  var tot=Number(total)||likeLocal;var m=Math.floor(tot/100);
+  if(m>lastMile){if(lastMile>0)enqueue({pri:4,head:{t:'title',a:tot+' kedvelés!',b:''},text:'A szívek úgy hullanak, mint a hó decemberben. Köszönöm, kedves nézők!'});lastMile=m}
+}
+/* big prophecy */
+var BIG_MS=5*60*1000,nextBig=Date.now()+120*1000;
 function bigFortune(){
   var arr=Object.keys(board).map(function(k){return board[k]}).sort(function(a,b){return b.p-a.p});
-  var who=arr.length?arr[0].n:null; var f=pick(FORTUNE);
-  var text=who?('Figyelem, figyelem! Itt a nagy jóslás! '+who+', a gömb téged választott: '+f):('Figyelem, figyelem! Itt a nagy jóslás mindenkinek: '+f);
-  enqueue({pri:9,text:text,banner:'🔮 NAGY JÓSLÁS 🔮',flash:true}); nextBig=Date.now()+BIG_MS }
-setInterval(function(){ var s=Math.max(0,Math.round((nextBig-Date.now())/1000)); $('tm').textContent=Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); if(s<=0&&!busy)bigFortune() },1000);
+  var who=arr.length?arr[0].n:null;var f=pick(FORTUNE);
+  enqueue({pri:9,head:{t:'pill',name:who||'mindenki'},text:who?(who+', a gömb téged választott: '+f):('Mindenkinek: '+f),flash:true});nextBig=Date.now()+BIG_MS}
+setInterval(function(){var s=Math.max(0,Math.round((nextBig-Date.now())/1000));$('tm').textContent=Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);if(s<=0&&!busy)bigFortune()},1000);
 /* idle */
-var lastAct=Date.now(); setInterval(function(){ if(!busy&&!q.length&&Date.now()-lastAct>24000){ lastAct=Date.now(); enqueue({pri:1,text:pickNR('idle',IDLE)}) } },3000);
-var _enq=enqueue; enqueue=function(it){ if(it.pri>1)lastAct=Date.now(); _enq(it) };
+setInterval(function(){if(!busy&&!q.length&&Date.now()-lastAct>24000){lastAct=Date.now();enqueue({pri:1,head:{t:'title',a:'🔮 Jolán kabinetje',b:''},text:pickNR('idle',IDLE)})}},3000);
+var _enq=enqueue;enqueue=function(it){if(it.pri>1)lastAct=Date.now();_enq(it)};
 /* connect */
 function connect(){
   if(DEMO)return;
   var es=new EventSource('/events');
-  es.onmessage=function(e){ var m; try{m=JSON.parse(e.data)}catch(_){return}
-    if(m.type==='gift'){ if(m.gift==='member')onJoin(m.user,m.nick); else onGift(m.user,m.nick,m.coins,m.gift) }
+  es.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.type==='gift'){if(m.gift==='member')onJoin(m.user,m.nick);else onGift(m.user,m.nick,m.coins,m.gift)}
     else if(m.type==='chat')onChat(m.user,m.nick,m.text||'');
-    else if(m.type==='viewers'){viewers=m.n;$('vw').textContent='👀 '+m.n} };
-  es.onerror=function(){ es.close(); setTimeout(connect,3000) };
+    else if(m.type==='like')onLikes(m.n,m.total)};
+  es.onerror=function(){es.close();setTimeout(connect,3000)};
 }
 connect();
 /* demo */
 if(DEMO){
-  var N=['Kinga','Zoli','Mari','Béla','Dóri','Petra','Gábor','Ági'], T=['szia','hogy vagy?','szeretnék pénzt nyerni','te most ember vagy?','köszi szép volt','sziasztok mindenki','valami jó kell','jó éjt'];
+  var N=['Kinga','Zoli','Mari','Béla','Dóri','Petra','Gábor','Ági','roberto1234567890'];
+  var T=['szia','Lesz jó jegyem a vizsgán?','Megszeret még valaha?','szuper vagy','Jó lesz holnap az idő?','Kapok fizetésemelést?','sziasztok mindenki','mizu'];
   setTimeout(function(){onJoin('a','Kinga')},1500);
-  setInterval(function(){ var r=Math.random(),n=pick(N); if(r<.35)onJoin(n,n); else if(r<.85)onChat(n,n,pick(T)); else onGift(n,n,pick([1,5,30,120]),pick(['Rózsa','Fánk','Oroszlán'])); viewers=Math.max(0,viewers+Math.floor(Math.random()*5-2)+1); $('vw').textContent='👀 '+viewers },3500);
-  nextBig=Date.now()+25000;
+  setInterval(function(){var r=Math.random(),n=pick(N);if(r<.25)onJoin(n,n);else if(r<.8)onChat(n,n,pick(T));else if(r<.9)onGift(n,n,pick([1,5,30,120]),pick(['Rose','Doughnut']));else onLikes(rnd(5,30),0)},3200);
+  setInterval(function(){onLikes(rnd(2,12),0)},900);
+  nextBig=Date.now()+30000;
 }
 /* unlock */
-function unlock(){ if(unlocked)return; unlocked=true; $('tap').classList.add('gone');
+function unlock(){if(unlocked)return;unlocked=true;$('tap').classList.add('gone');
   try{MUS.play().catch(function(){})}catch(_){}
-  try{ if(SS){ pickVoice(); var u=new SpeechSynthesisUtterance(' '); u.volume=0; SS.speak(u) } }catch(_){}
-  try{ var r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); if(r&&r.catch)r.catch(function(){}) }catch(_){}
-  dbg('unlocked, voices:'+(SS?SS.getVoices().length:'no SS')+' hu:'+(voice?voice.name:'none'));
+  try{if(SS){pickVoice();var u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u)}}catch(_){}
+  try{var r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(function(){})}catch(_){}
+  dbg('unlocked, hu voice:'+(voice?voice.name:'none'));
 }
-['click','touchend','pointerup','keydown'].forEach(function(ev){window.addEventListener(ev,unlock,{once:false,passive:true})});
-renderLB(); renderCharge();
-setTimeout(function(){ enqueue({pri:3,text:'Üdv a kabinetben! Jolán vagyok, a jós. Egy MI által generált animáció, a jóslásaim szórakoztatásra valók. Írjatok a chatbe, és megnézem, mit mutat a gömb.',banner:'🔮 Jolán kabinetje'}) },1200);
+['click','touchend','pointerup','keydown'].forEach(function(ev){window.addEventListener(ev,unlock,{passive:true})});
+renderLB();renderCharge();
+setTimeout(function(){enqueue({pri:3,head:{t:'title',a:'🔮 Jolán kabinetje',b:''},text:'Üdv a kabinetben! Jolán vagyok, a jós. Egy MI által generált animáció, a jóslásaim szórakoztatásra valók. Írjatok a chatbe, kérdezzetek, és a gömb válaszol.'})},1200);
 })();
 </script>
 </body>
