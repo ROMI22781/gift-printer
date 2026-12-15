@@ -334,6 +334,21 @@ http.createServer(async (req, res) => {
     });
     return;
   }
+  if (url.pathname === '/jolan_loop.mp4' || url.pathname === '/jolan_poster.jpg') {
+    try {
+      const isV = url.pathname.endsWith('.mp4');
+      const buf = fs.readFileSync(path.join(dir, url.pathname.slice(1)));
+      const type = isV ? 'video/mp4' : 'image/jpeg';
+      const rg = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+      if (rg && isV) {
+        const st = rg[1] ? +rg[1] : 0, en = rg[2] ? Math.min(+rg[2], buf.length - 1) : buf.length - 1;
+        res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${st}-${en}/${buf.length}`, 'Content-Length': en - st + 1 });
+        return res.end(buf.subarray(st, en + 1));
+      }
+      res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=3600' });
+      return res.end(buf);
+    } catch (_) { res.writeHead(404); return res.end('no file'); }
+  }
   if (url.pathname === '/jos.jpg') {
     try { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' }); return res.end(fs.readFileSync(path.join(dir, 'jos.jpg'))); }
     catch (_) { res.writeHead(404); return res.end('no image'); }
