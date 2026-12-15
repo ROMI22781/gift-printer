@@ -128,7 +128,7 @@ function goFull(){try{const d=document.documentElement;if(document.fullscreenEle
   const a=audio();a&&a.state!=='running'&&a.resume();
   if(MUS.paused)MUS.play().catch(()=>{});
   goFull();
-  try{if(!window._ttsOK){window._ttsOK=1;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+  try{if(!window._ttsOK){window._ttsOK=1;say('Voice host ready.')}}catch(e){}
 },{passive:true}));
 try{audio();AC&&AC.state!=='running'&&AC.resume&&AC.resume()}catch(e){}
 
@@ -137,6 +137,7 @@ try{audio();AC&&AC.state!=='running'&&AC.resume&&AC.resume()}catch(e){}
 let VOICE_ON=true,spQ=[],spBusy=false,spVoice=null,spDuck=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();spVoice=v.find(x=>/en[-_](US|GB)/i.test(x.lang)&&/female|samantha|google|zira|aria|jenny/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+window.ttsTest=function(){const o={api:'speechSynthesis' in window,voices:0,err:''};try{o.voices=speechSynthesis.getVoices().length}catch(e){}window.__ttsErr='';say('Hello! This is the voice test. Can you hear me?');return o};
 function say(t){
   if(!VOICE_ON||!('speechSynthesis' in window))return;
   if(spQ.length>=2)spQ.shift();
@@ -145,10 +146,10 @@ function say(t){
 function nextSay(){
   if(spBusy||!spQ.length)return;
   const t=spQ.shift(),u=new SpeechSynthesisUtterance(t);
-  if(spVoice)u.voice=spVoice;u.lang=spVoice?spVoice.lang:'en-US';u.rate=1.0;u.pitch=1.05;u.volume=1;
+  u.lang='en-US';u.rate=1.0;u.pitch=1.05;u.volume=1;
   spBusy=true;try{MUS.volume=.22}catch(e){}
-  const done=()=>{spBusy=false;try{MUS.volume=.55}catch(e){}setTimeout(nextSay,500)};
-  u.onend=done;u.onerror=done;
+  let fin=false;const done=()=>{if(fin)return;fin=true;spBusy=false;try{MUS.volume=.55}catch(e){}setTimeout(nextSay,500)};
+  u.onend=done;u.onerror=e=>{window.__ttsErr=(e&&e.error)||'error';done()};setTimeout(done,14000);
   try{speechSynthesis.speak(u)}catch(e){done()}
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
