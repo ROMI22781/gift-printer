@@ -304,6 +304,10 @@ http.createServer(async (req, res) => {
     send({ type: 'chat', user: name, nick: name, text: url.searchParams.get('text') || '' });
     res.writeHead(200); return res.end('sent');
   }
+  if (url.pathname === '/api/ttsdiag') {
+    try { const b = await synthTTS('Szia, ez egy teszt.'); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, bytes: b.length })); }
+    catch (e) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: false, error: String(e && e.message), stack: String(e && e.stack).split('\n').slice(0, 4) })); }
+  }
   if (url.pathname === '/api/tts') {
     const t = String(url.searchParams.get('t') || '').trim().slice(0, 300);
     if (!t) { res.writeHead(400); return res.end('no text'); }
