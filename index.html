@@ -156,8 +156,8 @@ function goFull(){try{const d=document.documentElement;if(document.fullscreenEle
 },{passive:true}));
 const VA=new Audio();VA.preload='auto';
 ['click','touchend','pointerup','keydown'].forEach(ev=>addEventListener(ev,()=>{
-  if(window._ttsOK)return;
-  try{VA.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';VA.play().then(()=>{window._ttsOK=1;VA.pause();const h=document.getElementById('hint2');if(h)h.remove()}).catch(()=>{})}catch(e){}
+  if(window._greeted)return;window._greeted=1;window._ttsOK=1;
+  try{say('Szia, Jolán vagyok! Üdv az adásban.')}catch(e){window._greeted=0}
 },{passive:true}));
 try{audio();AC&&AC.state!=='running'&&AC.resume&&AC.resume()}catch(e){}
 
@@ -209,7 +209,7 @@ function nextSay(){
   };
   VA.onended=done;VA.onerror=()=>{window.__ttsErr='audio';fallback()};
   VA.src='/api/tts?t='+encodeURIComponent(t);
-  VA.play().catch(e=>{window.__ttsErr=(e&&e.name)||'play';if(window.__ttsErr==='NotAllowedError'){window._ttsOK=0;if(!document.getElementById('hint2')){const d=document.createElement('div');d.id='hint2';d.textContent='🔊 Koppints ide a hang bekapcsolásához';d.style.cssText='position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:30;background:#000c;color:#ffd48a;font:700 3.2cqw Arial;padding:1.5cqw 3cqw;border-radius:3cqw;border:1px solid #ffd48a';(document.getElementById('st')||document.body).appendChild(d)}}fallback()});
+  VA.play().catch(e=>{window.__ttsErr=(e&&e.name)||'play';if(window.__ttsErr==='NotAllowedError'){window._ttsOK=0;window._greeted=0;if(!document.getElementById('hint2')){const d=document.createElement('div');d.id='hint2';d.textContent='🔊 Koppints ide a hang bekapcsolásához';d.style.cssText='position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:30;background:#000c;color:#ffd48a;font:700 3.2cqw Arial;padding:1.5cqw 3cqw;border-radius:3cqw;border:1px solid #ffd48a';(document.getElementById('st')||document.body).appendChild(d)}}fallback()});
   setTimeout(done,20000);
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -233,7 +233,7 @@ function chatReply(nick,text){
   return pick([`Köszönöm az üzenetet, ${n}!`,`Jó, hogy írsz, ${n}.`,`${n} itt van a chatben, üdv!`,`Szép volt, ${n}!`]);
 }
 setInterval(()=>{
-  if(!window._ttsOK||spBusy||spQ.length)return;
+  if(spBusy||spQ.length)return;
   if(Date.now()-lastSpeech<20000+Math.random()*8000)return;
   say(IDLE[idleI++%IDLE.length]);
 },4000);
