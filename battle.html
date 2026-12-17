@@ -2,7 +2,7 @@
 <html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fiúk a lányok ellen</title>
-<meta name="claude:search" content="A portrait livestream tower-building battle game in Hungarian: boys versus girls. Viewers pick a side in chat, and comments, likes and follows add floors to the blue or pink tower; the first to reach the goal wins the round. Two illustrated portraits, a bearded young man and a dark-haired young woman in front of Christmas trees, blink, smile or sulk with the score. Includes a practice mode with buttons.">
+<meta name="claude:search" content="A portrait livestream tower-building battle game in Hungarian: boys versus girls. Viewers pick a side in chat, and comments, likes, follows and gifts shown in icon columns on both sides add floors to the blue or pink tower; the first to reach the goal wins the round. Two illustrated portraits, a bearded young man and a dark-haired young woman in front of Christmas trees, blink, smile or sulk with the score. Includes a practice mode with buttons.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -51,11 +51,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mid{position:absolute;z-index:4;left:0;right:0;top:30.3cqh;text-align:center;pointer-events:none}
 #mid p{display:inline-block;background:#0a1c38d9;border-radius:9cqw;padding:1.1cqw 3.6cqw;font-size:4cqw}
 #say{position:absolute;z-index:5;left:0;right:0;top:57cqh;text-align:center;pointer-events:none}
-#say p{display:inline-block;background:#fff;color:#14294a;border-radius:4cqw;padding:1.5cqw 4cqw;font-size:4.5cqw;box-shadow:0 1cqw 0 #0003}
-#how{display:flex;justify-content:center;gap:1.6cqw;margin-top:1.6cqw}
-#how span{background:#0a1c38d9;border-radius:3cqw;padding:1cqw 2.6cqw;font-size:3.6cqw}
-#how em{font-style:normal;color:#ffe04d}
-.pop{position:absolute;z-index:5;display:flex;align-items:center;gap:1.6cqw;max-width:46cqw;background:#0a1c38e0;border-radius:9cqw;padding:.9cqw 3cqw .9cqw .9cqw;font-size:4cqw;animation:up 2.2s ease-out forwards;pointer-events:none}
+#say p{max-width:72cqw;display:inline-block;background:#fff;color:#14294a;border-radius:4cqw;padding:1.5cqw 4cqw;font-size:4.1cqw;box-shadow:0 1cqw 0 #0003}
+.col{position:absolute;z-index:5;top:33cqh;width:12.5cqw;display:grid;gap:1cqh;justify-items:center}
+#k0{left:.3cqw}#k1{right:.3cqw}
+.col button{background:none;padding:0;width:12.5cqw;display:block;pointer-events:none}
+html:not(.live) .col button{pointer-events:auto}
+.col svg{display:block;margin:auto;height:4.25cqh;width:12cqw;overflow:visible;filter:drop-shadow(0 .5cqw .5cqw #0008)}
+.col b{display:block;margin-top:-.2cqh;font-size:4.5cqw;line-height:1;color:#3dff3a;-webkit-text-stroke:1.1cqw #062a06;paint-order:stroke fill;letter-spacing:-.02em}
+.col .x{font-size:3.6cqw}
+.col .hit{animation:hit .5s}
+@keyframes hit{40%{transform:scale(1.45)}}
+.pop{position:absolute;z-index:5;display:flex;align-items:center;gap:1.6cqw;max-width:34cqw;background:#0a1c38e0;border-radius:9cqw;padding:.9cqw 3cqw .9cqw .9cqw;font-size:4cqw;animation:up 2.2s ease-out forwards;pointer-events:none}
 .pop img,.pop u{flex:none;width:7.4cqw;height:7.4cqw;border-radius:50%;object-fit:cover;display:grid;place-items:center;text-decoration:none;background:#fff;color:#14294a}
 .pop s{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pop em{font-style:normal;color:#ffe04d;flex:none}
@@ -69,7 +75,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <canvas id="cv" aria-hidden="true"></canvas>
 <div id="mid"><p id="goal"></p></div>
-<div id="say"><p data-t="say">Írd a chatbe: FIÚ vagy LÁNY</p><div id="how"></div></div>
+<div id="say"><p data-t="say">Írd a chatbe: FIÚ vagy LÁNY</p></div>
+<div class="col" id="k0"></div><div class="col" id="k1"></div>
 <div id="win" role="status"><h1></h1><p></p></div>
 <div id="net" hidden></div>
 <style>
@@ -80,23 +87,41 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #pn [aria-pressed=true]{background:#ffe04d;color:#14294a}
 .live #pn{display:none}
 </style>
-<div id="pn"><small>Próba kitalált nézőkkel. Élőben ez a sáv nem látszik.</small>
-<button class="b" data-a="v0" id="pv0">Fiú szavazat</button><button class="g" data-a="v1" id="pv1">Lány szavazat</button><button data-a="like" id="plike">10 lájk</button><button data-a="follow" id="pfol">Követés</button>
-<button data-a="rose" id="prose">Rózsa</button><button data-a="gift" id="pgift" aria-pressed="false">Ajándék épít</button><button data-a="auto" id="pauto" aria-pressed="true">Automata nézők</button><button data-a="reset" id="preset">Nullázás</button></div>
+<div id="pn"><small>Próba kitalált nézőkkel. Koppints a két oldalon bármelyik ikonra! Élőben ez a sáv nem látszik.</small>
+<button class="b" data-a="v0" id="pv0">Fiú szavazat</button><button class="g" data-a="v1" id="pv1">Lány szavazat</button><button data-a="auto" id="pauto" aria-pressed="true">Automata nézők</button><button data-a="reset" id="preset">Nullázás</button></div>
 </div>
 <script>
 {
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),LIVE=!!window.BATTLE_LIVE,ST=$('st');
-// ---- settings (change them in the address: /battle?goal=300&gift=1&lang=en&music=0) ----
-const GOAL=Math.max(20,+Q.get('goal')||200);          // floors needed to win a round
-const PTS={vote:1,like10:2,follow:5,perCoin:5};       // floors per action
-let giftBuilds=Q.get('gift')==='1';                   // off: a gift is only thanked; on: it also adds floors
+// ---- settings (change them in the address: /battle?goal=200&gift=0&lang=en&music=0) ----
+const GOAL=Math.max(20,+Q.get('goal')||500);          // floors needed to win a round
+const PTS={vote:1,like10:2,follow:2,perCoin:5};       // floors per action
+const giftBuilds=Q.get('gift')!=='0';                 // gift=0: gifts are only thanked and their icons are hidden
 const EN=Q.get('lang')==='en';
-const T=EN?{boys:'BOYS',girls:'GIRLS',say:'Type BOY or GIRL in chat',wins:'Wins',goal:n=>n+' floors = 1 win',how:[['Comment','+1'],['10 likes','+2'],['Follow','+5']],won:['BOYS WIN!','GIRLS WIN!'],mvp:(n,p)=>'Best builder: '+n+' ('+p+')',ty:'thank you!'}
-:{boys:'FIÚK',girls:'LÁNYOK',say:'Írd a chatbe: FIÚ vagy LÁNY',wins:'Győzelem',goal:n=>n+' emelet = 1 győzelem',how:[['Komment','+1'],['10 lájk','+2'],['Követés','+5']],won:['A FIÚK NYERTEK!','A LÁNYOK NYERTEK!'],mvp:(n,p)=>'Legjobb építő: '+n+' ('+p+')',ty:'köszönjük!'};
+const T=EN?{boys:'BOYS',girls:'GIRLS',say:'Type BOY or GIRL in chat',wins:'Wins',goal:n=>n+' floors = 1 win',won:['BOYS WIN!','GIRLS WIN!'],mvp:(n,p)=>'Best builder: '+n+' ('+p+')',ty:'thank you!'}
+:{boys:'FIÚK',girls:'LÁNYOK',say:'Írd a chatbe: FIÚ vagy LÁNY',wins:'Győzelem',goal:n=>n+' emelet = 1 győzelem',won:['A FIÚK NYERTEK!','A LÁNYOK NYERTEK!'],mvp:(n,p)=>'Legjobb építő: '+n+' ('+p+')',ty:'köszönjük!'};
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
 $('goal').textContent=T.goal(GOAL);
-$('how').innerHTML=T.how.map(([a,b])=>`<span>${a} <em>${b}</em></span>`).join('');
+// ---- side columns: [key, gift-name pattern, coins, icon]; a gift builds coins x 5 floors on its own side ----
+const O='stroke="#2a1020" stroke-width="2" stroke-linejoin="round"';
+const COL=[[
+ ['follow',null,0,`<g ${O} fill="#25c43b"><circle cx="21" cy="14" r="10"/><path d="M3 44q0-18 18-18t18 18z"/><path d="M36 20h6v6h6v6h-6v6h-6v-6h-6v-6h6z" fill="#8dff7a"/></g>`],
+ ['rose',/^(rose|rozsa)$/,1,`<g ${O}><path d="M24 24q3 12-2 22" fill="none" stroke="#1f8a3a" stroke-width="4"/><path d="M23 38q10-9 16-3-6 8-16 3z" fill="#2fb452"/><path d="M10 12q4-9 14-8 12-2 14 9 1 14-14 15-14-2-14-16z" fill="#ff3560"/><path d="M15 14q9 8 18-1M20 7q-2 8 5 8t6-7" fill="none" stroke="#a80f35"/></g>`],
+ ['rosa',/^rosa$/,10,`<g ${O}><path d="M4 30q8-9 16-2-4 10-16 2zM44 30q-8-9-16-2 4 10 16 2z" fill="#2c9c48"/><circle cx="24" cy="21" r="16" fill="#e0213f"/><path d="M24 21q-5-5 1-8 9 0 8 9-3 10-13 7-8-6-3-16" fill="none" stroke="#7d0a20" stroke-width="2.500"/></g>`],
+ ['donut',/dou?g?h?nut|fank/,30,`<g ${O}><circle cx="24" cy="25" r="19" fill="#d9954d"/><path d="M24 6a18 18 0 0 1 18 18q-3 6-7 2-3 8-9 3-5 8-10 1-6 4-10-5A18 18 0 0 1 24 6z" fill="#ff8fc6"/><circle cx="24" cy="24" r="6" fill="#5a2c14"/></g><path d="M14 15l4 2M27 11l3-2M35 19l1 4M12 23l3-2" stroke="#fff36b" stroke-width="2.500" stroke-linecap="round"/><path d="M20 11l3 1M33 13l2 2" stroke="#4fe0ff" stroke-width="2.500" stroke-linecap="round"/>`],
+ ['hands',/hand ?hearts?|heart ?hands?/,100,`<g ${O}><path d="M24 30C8 20 12 5 24 13 36 5 40 20 24 30z" fill="#6fc3ff"/><path d="M4 28q6-4 9 4l11 5 11-5q3-8 9-4-2 16-20 17Q6 44 4 28z" fill="#ffc9a3"/></g><path d="M17 15q2-3 4-2" stroke="#fff" stroke-width="2.500" stroke-linecap="round" fill="none"/>`],
+ ['galaxy',/galaxy|galaxis/,1000,`<g ${O}><circle cx="24" cy="24" r="14" fill="#7a45ff"/><path d="M12 18q12 6 25 0M11 28q13 6 26 0" stroke="#c9a6ff" fill="none"/><ellipse cx="24" cy="25" rx="23" ry="7" fill="none" stroke="#2a1020" stroke-width="6" transform="rotate(-18 24 25)"/><ellipse cx="24" cy="25" rx="23" ry="7" fill="none" stroke="#ffd84a" stroke-width="3" transform="rotate(-18 24 25)"/></g>`]
+],[
+ ['like',null,0,`<path ${O} d="M24 45C-4 27 3 3 18 5q5 1 6 6 1-5 6-6c15-2 22 22-6 40z" fill="#ff2244"/><text x="24" y="27" font-size="14" text-anchor="middle" fill="#fff">x10</text>`],
+ ['note',/^tiktok$/,1,`<g ${O}><circle cx="18" cy="34" r="10" fill="#8ff3ff"/><path d="M22 34V4h8q2 10 12 11v8q-7 0-12-4v15z" fill="#f2a6ff"/></g>`],
+ ['bears',/friendship|bear|maci/,10,`<g ${O}><g fill="#a5673a"><circle cx="7" cy="16" r="5"/><circle cx="23" cy="13" r="5"/><circle cx="15" cy="24" r="12"/></g><g fill="#fff"><circle cx="27" cy="18" r="5"/><circle cx="42" cy="20" r="5"/><circle cx="34" cy="30" r="12"/></g></g><g fill="#2a1020"><circle cx="11" cy="22" r="1.800"/><circle cx="19" cy="22" r="1.800"/><circle cx="15" cy="27" r="2.200"/><circle cx="30" cy="28" r="1.800"/><circle cx="38" cy="28" r="1.800"/><circle cx="34" cy="33" r="2.200"/></g>`],
+ ['cake',/cake|bun|roll|bread|pastry|suti|torta/,30,`<g ${O}><path d="M5 26h38l-4 18H9z" fill="#e7a35c"/><path d="M4 27q-2-9 8-9 2-10 12-10t12 10q10 0 8 9-6 5-10 0-5 5-10 0-5 5-10 0-5 5-10 0z" fill="#fff0c2"/><circle cx="24" cy="7" r="4" fill="#ff3a55"/></g><path d="M15 21l3-2M29 14l3 2M34 22l2-2" stroke="#ff6fb0" stroke-width="2.500" stroke-linecap="round"/>`],
+ ['pad',/controller|gamepad|kontroller/,100,`<g ${O}><path d="M11 13h26q10 2 10 20 0 10-7 8l-7-8H15l-7 8q-7 2-7-8 0-18 10-20z" fill="#d9e6ff"/><path d="M11 19h4v4h4v4h-4v4h-4v-4H7v-4h4z" fill="#7b61ff"/><circle cx="35" cy="20" r="3" fill="#ff5a7a"/><circle cx="40" cy="25" r="3" fill="#35d07f"/></g>`],
+ ['berry',/strawberr|berry|eper/,1000,`<g ${O}><path d="M6 16q18-10 36 0 2 18-18 30Q4 34 6 16z" fill="#ff2f4d"/><path d="M24 13Q12 18 8 8q9 0 14 2-1-7 2-9 3 2 2 9 5-2 14-2-4 10-16 5z" fill="#35b84c"/></g><g fill="#ffe27a"><circle cx="15" cy="23" r="1.600"/><circle cx="24" cy="26" r="1.600"/><circle cx="33" cy="23" r="1.600"/><circle cx="19" cy="33" r="1.600"/><circle cx="29" cy="33" r="1.600"/></g>`]
+]];
+const ptsOf=c=>c[2]?c[2]*PTS.perCoin:c[0]==='like'?PTS.like10:PTS.follow;
+COL.forEach((L,i)=>$('k'+i).innerHTML=L.filter(c=>giftBuilds||!c[2]).map(c=>`<button data-k="${c[0]}" id="ic-${c[0]}" aria-label="${c[0]} +${ptsOf(c)}"${LIVE?' tabindex="-1"':''}><svg viewBox="0 0 48 48" aria-hidden="true">${c[3]}</svg><b${ptsOf(c)>999?' class="x"':''}>+${ptsOf(c)}</b></button>`).join(''));
+const hit=k=>{const e=$('ic-'+k);if(!e)return;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')};
 if(LIVE)document.documentElement.classList.add('live');
 
 // ---- state ----
@@ -112,19 +137,21 @@ function pop(team,nick,pic,txt){const e=document.createElement('div');e.classNam
  let a;if(/^https:/.test(pic||'')){a=new Image();a.referrerPolicy='no-referrer';a.onerror=()=>a.replaceWith(ini());a.src=pic}else a=ini();
  function ini(){const u=document.createElement('u');u.textContent=[...(nick||'?')][0].toUpperCase();return u}
  const s=document.createElement('s'),m=document.createElement('em');s.textContent=nick;m.textContent=txt;e.append(a,s,m);
- e.style.left=(team?52:3)+Math.random()*3+'%';e.style.top=46+Math.random()*5+'%';
+ e.style.left=(team?52:14)+Math.random()*2+'%';e.style.top=46+Math.random()*5+'%';
  if(document.querySelectorAll('.pop').length>7)document.querySelector('.pop').remove();
  ST.append(e);e.onanimationend=()=>e.remove();setTimeout(()=>e.remove(),2600)}
-function add(team,p,uid,nick,pic){q[team]+=p;const b=S.by[uid]||(S.by[uid]={n:nick,p:[0,0]});b.n=nick;b.p[team]+=p;pop(team,nick,pic,'+'+p)}
+const bonus=[0,0];
+function add(team,p,uid,nick,pic){bonus[team]+=Math.floor(p/GOAL);q[team]+=p%GOAL;const b=S.by[uid]||(S.by[uid]={n:nick,p:[0,0]});b.n=nick;b.p[team]+=p;pop(team,nick,pic,'+'+p)}
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 function teamOf(t){t=norm(t);const b=/(^|[^a-z])(f|b|fiu|fiuk|boy|boys|kek|blue)(?![a-z])/.test(t),g=/(^|[^a-z])(l|g|lany|lanyok|girl|girls|pink|rozsaszin)(?![a-z])/.test(t);return b===g?-1:g?1:0}
 const lastV={},likes={};
 const weak=()=>S.n[0]+q[0]<=S.n[1]+q[1]?0:1;
 function onVote(m){const t=teamOf(m.text);if(t<0)return;const now=Date.now();S.team[m.user]=t;if(now-(lastV[m.user]||0)<3000)return;lastV[m.user]=now;add(t,PTS.vote,m.user,m.nick||m.user,m.pic)}
-function onLike(m){const t=S.team[m.user];if(t===undefined)return;const k=(likes[m.user]||0)+(+m.n||0),x=Math.floor(k/10);likes[m.user]=k%10;if(x)add(t,x*PTS.like10,m.user,m.nick||m.user,m.pic)}
+function onLike(m){const k=(likes[m.user]||0)+(+m.n||0),x=Math.floor(k/10);likes[m.user]=k%10;if(x){hit('like');add(1,x*PTS.like10,m.user,m.nick||m.user,m.pic)}}
 const fol={};
-function onFollow(m){if(fol[m.user])return;fol[m.user]=1;add(S.team[m.user]??weak(),PTS.follow,m.user,m.nick||m.user,m.pic)}
-function onGift(m){const t=S.team[m.user]??weak();if(giftBuilds)add(t,Math.max(1,m.coins|0)*PTS.perCoin,m.user,m.nick||m.user,m.pic);else pop(t,m.nick||m.user,m.pic,T.ty);snd(880,.12);setTimeout(()=>snd(1320,.2),110)}
+function onFollow(m){if(fol[m.user])return;fol[m.user]=1;hit('follow');add(0,PTS.follow,m.user,m.nick||m.user,m.pic)}
+function sideOf(name){const n=norm(name);for(const i of[0,1])for(const c of COL[i])if(c[1]&&c[1].test(n))return[i,c[0]];return null}
+function onGift(m){const f=sideOf(m.gift),t=f?f[0]:S.team[m.user]??weak();if(giftBuilds){if(f)hit(f[1]);add(t,Math.max(1,m.coins|0)*PTS.perCoin,m.user,m.nick||m.user,m.pic)}else pop(t,m.nick||m.user,m.pic,T.ty);snd(880,.12);setTimeout(()=>snd(1320,.2),110)}
 
 // ---- sound (starts after one tap) ----
 let ac,mus;
@@ -151,23 +178,24 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-pt)/1000
   const vis=top<=maxL?n:Math.max(3,maxL-Math.min(maxL-3,top-n));
   cam[i]+=((n-Math.min(n,vis))-cam[i])*Math.min(1,dt*8);
   const base=H-h*.2-pad;
+  if(!pause&&bonus[i]>0&&!drop[i].length){const b=bonus[i];bonus[i]=0;win(i,b);}
   if(!pause&&q[i]>0&&t>next[i]&&drop[i].length<6){const k=Math.min(q[i],Math.max(1,Math.ceil(q[i]/25)));q[i]-=k;drop[i].push({y:-H*.28,k,v:0});next[i]=t+110}
   const yOf=l=>base-(l+1-cam[i])*h;
   for(let l=Math.max(0,Math.floor(cam[i])-1);l<n;l++){const y=yOf(l);if(y>H+h*2)continue;const last=l===n-1;slab(x,y,r,h,c,(l+1)%10===0,last?1+squash[i]*.12:1);
    if((l+1)%50===0){g.fillStyle='#6b4300';g.font=`800 ${h*1.05}px 'Baloo 2',sans-serif`;g.textAlign='center';g.fillText(l+1,x,y+r*.27+h*.86)}}
   squash[i]*=.86;
   const dr=drop[i];for(let j=0;j<dr.length;j++){const d=dr[j];d.v+=H*3.2*dt;d.y+=d.v*dt;const lim=-j*h*1.3;if(d.y>=lim&&j>0)d.y=lim;
-   if(j===0&&d.y>=0){dr.shift();j--;if(pause)continue;S.n[i]+=d.k;squash[i]=1;snd((i?392:330)*(1+(S.n[i]%10)*.06));
+   if(j===0&&d.y>=0){dr.shift();j--;if(pause){q[i]+=d.k;continue}S.n[i]+=d.k;if(S.n[i]>GOAL){q[i]+=S.n[i]-GOAL;S.n[i]=GOAL}squash[i]=1;snd((i?392:330)*(1+(S.n[i]%10)*.06));
     const e=$('n'+i);e.animate?.([{transform:'scale(1.18)'},{transform:'none'}],140);hud();if(S.n[i]>=GOAL)win(i);continue}
    slab(x,yOf(S.n[i])+d.y,r,h,c,(S.n[i]+1+j)%10===0)}}
  for(let j=conf.length-1;j>=0;j--){const p=conf[j];p.vy+=H*.5*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.s*dt;if(p.y>H+20){conf.splice(j,1);continue}g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.w,-p.w/2,p.w*2,p.w);g.restore()}}
-function win(i){pause=1;S.n[i]=GOAL;S.w[i]++;hud();
+function win(i,b=0){pause=1;S.w[i]+=b||1;if(!b)S.n[i]=GOAL;hud();
  const best=Object.values(S.by).sort((a,b)=>b.p[i]-a.p[i])[0];
- $('win').children[0].textContent=T.won[i];$('win').children[1].textContent=best&&best.p[i]?T.mvp(best.n,best.p[i]):'';$('win').children[1].hidden=!best||!best.p[i];$('win').className='on';
+ $('win').children[0].textContent=b?'+'+b+' '+T.wins.toUpperCase()+'!':T.won[i];$('win').children[1].textContent=best&&best.p[i]?T.mvp(best.n,best.p[i]):'';$('win').children[1].hidden=!best||!best.p[i];$('win').className='on';
  const cs=i?['#ff8dbf','#fff','#ffe04d','#e0408c']:['#7cc6ff','#fff','#ffe04d','#1f6fd0'];
  for(let k=0;k<150;k++)conf.push({x:W*(i?.75:.25)+(Math.random()-.5)*W*.3,y:H*.4,vx:(Math.random()-.5)*W*1.5,vy:-H*(.15+Math.random()*.55),a:Math.random()*6,s:(Math.random()-.5)*14,w:W*(.008+Math.random()*.01),c:cs[k%4]});
  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>snd(f,.35,.09),k*140));
- setTimeout(()=>{S.n=[0,0];S.by={};drop[0].length=drop[1].length=0;cam[0]=cam[1]=0;pause=0;$('win').className='';hud();save()},6000)}
+ setTimeout(()=>{if(!b){S.n=[0,0];S.by={};cam[0]=cam[1]=0}pause=0;$('win').className='';hud();save()},b?3500:6000)}
 hud();requestAnimationFrame(frame);
 
 // ---- live connection ----
@@ -181,12 +209,12 @@ if(LIVE){const net=x=>{$('net').hidden=!x;$('net').textContent='TikTok: '+x};net
 else{// ---- practice mode ----
  const N=['Kinga','Peti','Zsófi','Bence','Anna','Máté','Dóri','Levi','Réka','Áron','Nóri','Gergő'],pick=()=>{const n=N[Math.random()*N.length|0];return{user:n,nick:n}};
  let auto=1,boost=.5;setInterval(()=>{boost=.3+Math.random()*.4},7000);
+ const go=k=>{const m={user:'d'+Math.random(),nick:pick().nick};if(k==='follow')onFollow(m);else if(k==='like')onLike({...m,n:10});else{const c=[...COL[0],...COL[1]].find(c=>c[0]===k);onGift({...m,gift:{rose:'Rose',rosa:'Rosa',donut:'Doughnut',hands:'Hand Hearts',galaxy:'Galaxy',note:'TikTok',bears:'Friendship Necklace',cake:'Cake',pad:'Game Controller',berry:'Strawberry'}[k],coins:c[2]})}};
+ document.querySelectorAll('.col').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)}));
  const A={v0:()=>onVote({user:'p'+Math.random(),nick:pick().nick,text:'fiú'}),v1:()=>onVote({user:'p'+Math.random(),nick:pick().nick,text:'lány'}),
-  like:()=>{const m=pick();S.team[m.user]??=weak();onLike({...m,n:10})},follow:()=>{const m=pick();onFollow({user:'f'+Math.random(),nick:m.nick})},rose:()=>onGift({...pick(),coins:1}),
-  gift:b=>{giftBuilds=!giftBuilds;b.setAttribute('aria-pressed',giftBuilds)},auto:b=>{auto=!auto;b.setAttribute('aria-pressed',!!auto)},
-  reset:()=>{S.n=[0,0];S.w=[0,0];S.by={};q[0]=q[1]=0;cam[0]=cam[1]=0;hud();save()}};
- $('pgift').setAttribute('aria-pressed',giftBuilds);
+  auto:b=>{auto=!auto;b.setAttribute('aria-pressed',!!auto)},
+  reset:()=>{S.n=[0,0];S.w=[0,0];S.by={};q[0]=q[1]=bonus[0]=bonus[1]=0;drop[0].length=drop[1].length=0;cam[0]=cam[1]=0;hud();save()}};
  $('pn').addEventListener('click',e=>{const b=e.target.closest('button');if(b)A[b.dataset.a](b)});
- setInterval(()=>{if(!auto||pause||document.hidden)return;const x=Math.random();if(x<.62)A[Math.random()<boost?'v0':'v1']();else if(x<.9)A.like();else A.follow()},650)}
+ setInterval(()=>{if(!auto||pause||document.hidden)return;const x=Math.random(),s=Math.random()<boost?0:1;if(x<.55)A['v'+s]();else if(x<.8)go(s?'like':'follow');else if(x<.95||!giftBuilds)go(s?'note':'rose');else go(s?'bears':'rosa')},650)}
 }
 </script></body></html>
