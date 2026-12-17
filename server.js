@@ -59,6 +59,19 @@ function onEngage(kind, d) {
     send(o);
   } catch (e) { console.log('[engage error]', e?.message || e); }
 }
+// ---- Boys vs girls tower game (/battle): its own events, ignored by the other pages ----
+function bt(k, d, extra) {
+  try {
+    const u = findUser(d), uid = u.uniqueId || u.displayId || d.uniqueId || d.nickname || '';
+    if (!uid) return;
+    send({ type: 'bt', k, user: uid, nick: u.nickname || d.nickname || uid, pic: findPic(u) || d.profilePictureUrl || '', ...extra });
+  } catch (e) { console.log('[battle error]', e?.message || e); }
+}
+const TEAM_WORD = /(^|[^a-z])(f|b|fiu|fiuk|boys?|kek|blue|l|g|lany|lanyok|girls?|pink|rozsaszin)(?![a-z])/;
+function btVote(d) {
+  const text = String(d.comment ?? d.text ?? '').slice(0, 140);
+  if (TEAM_WORD.test(text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) bt('vote', d, { text });
+}
 const chatSeen = new Map(); let lastChat = 0;
 function onChat(d) {
   try {
@@ -107,7 +120,6 @@ function dup(key) {
   return false;
 }
 function onGift(d) {
-  if (process.env.GIFT_CARDS === '0') return; // set GIFT_CARDS=0 to stop printing gift cards
   const mid = d.common?.msgId || d.msgId || d.common?.logId || d.logId;
   const sig = mid ? 'id:' + mid : 'sig:' + (d.user?.userId || d.user?.uniqueId || d.common?.describe) + '|' + (d.giftId || d.giftDetails?.id || '') + '|' + (d.repeatCount || 1) + '|' + (d.groupId || d.common?.createTime || '');
   if (dup(sig)) { console.log('[gift] duplicate ignored', sig); return; }
@@ -123,7 +135,7 @@ function onGift(d) {
   const count = Number(d.repeatCount) || 1;
   const gift = d.giftDetails?.giftName || d.giftName || d.extendedGiftInfo?.name || /gifted the host \d+ (.+)$/i.exec(desc)?.[1] || 'Rose';
   const out = { type: 'gift', user: uid, nick, pic, per, count, coins: per * count, gift };
-  const emit = o => { console.log('[gift]', o.user, o.nick, o.gift, 'x' + o.count, o.coins, o.pic ? 'pic' : 'nopic'); send(o); };
+  const emit = o => { console.log('[gift]', o.user, o.nick, o.gift, 'x' + o.count, o.coins, o.pic ? 'pic' : 'nopic'); send({ ...o, type: 'bt', k: 'gift' }); if (process.env.GIFT_CARDS !== '0') send(o); }; // GIFT_CARDS=0 stops printing gift cards
   // A non-streak gift is sent at once. A streak (rose etc.) is collected: one card when the streak ends, or 4 s after the last message.
   if (type !== undefined && type !== null && type !== 1) return emit(out);
   const key = uid + '|' + gift;
@@ -152,6 +164,9 @@ async function start() {
     conn.on(GIFT, onGift);
     for (const k of ['member']) conn.on(TTL.WebcastEvent?.[k.toUpperCase()] ?? k, d => onEngage(k, d));
     conn.on(TTL.WebcastEvent?.CHAT ?? 'chat', onChat);
+    conn.on(TTL.WebcastEvent?.CHAT ?? 'chat', btVote);
+    conn.on(TTL.WebcastEvent?.LIKE ?? 'like', d => bt('like', d, { n: Number(d?.likeCount ?? d?.count ?? 1) || 1 }));
+    conn.on(TTL.WebcastEvent?.FOLLOW ?? 'follow', d => bt('follow', d));
     conn.on(TTL.WebcastEvent?.ROOM_USER ?? 'roomUser', onRoomUser);
     conn.on(TTL.WebcastEvent?.LIKE ?? 'like', onLike);
     for (const ev of ['member', 'like', 'roomUser']) conn.on(TTL.WebcastEvent?.[ev.toUpperCase()] ?? TTL.WebcastEvent?.[ev === 'roomUser' ? 'ROOM_USER' : ev.toUpperCase()] ?? ev, () => { lastEvt = Date.now(); });
@@ -358,6 +373,10 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/jos2.jpg') {
     try { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' }); return res.end(fs.readFileSync(path.join(dir, 'jos2.jpg'))); }
     catch (_) { res.writeHead(404); return res.end('no image'); }
+  }
+  if (url.pathname === '/battle') {
+    try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'battle.html'), 'utf8').replace('</head>', '<script>window.BATTLE_LIVE=true</script></head>')); }
+    catch (_) { res.writeHead(404); return res.end('no page'); }
   }
   if (url.pathname === '/jos') {
     try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'jos.html'))); }

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiúk a lányok ellen</title>
+<meta name="claude:search" content="A portrait livestream tower-building battle game in Hungarian: boys versus girls. Viewers pick a side in chat, and comments, likes and follows add floors to the blue or pink tower; the first to reach the goal wins the round. Two animated winter characters cheer or sulk. Includes a practice mode with buttons.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#14345f}
+body{font:800 16px/1.1 'Baloo 2',system-ui,sans-serif;color:#fff;display:flex;justify-content:center;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#st{position:relative;width:min(100vw,51dvh);height:100dvh;overflow:hidden;container-type:size}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="st">
+<style>
+.side{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
+#s0{left:0;background:radial-gradient(circle at 50% 38%,#7cc6ff 0,#2f8fe6 45%,#1559ab 100%)}
+#s1{right:0;background:radial-gradient(circle at 50% 38%,#ffb0d6 0,#f0559f 45%,#ab1f69 100%)}
+.hill{position:absolute;left:-20%;width:140%;height:34%;bottom:-6%;border-radius:50% 50% 0 0;background:#fff;opacity:.22}
+.sc{position:absolute;top:14cqh;width:100%;text-align:center;text-shadow:0 .6cqw 0 #0005,0 0 3cqw #0004;z-index:2}
+.sc b{display:block;font-size:8.6cqw;line-height:.95}
+.sc i{display:block;font-style:normal;font-size:17cqw;line-height:.92;font-variant-numeric:tabular-nums}
+.sc span{display:inline-block;margin-top:.8cqw;background:#0a1c38b8;border-radius:9cqw;padding:1.1cqw 3.4cqw;font-size:4.3cqw;text-shadow:none}
+.ch{position:absolute;left:50%;top:34cqh;width:46cqw;transform:translateX(-50%);transition:top .5s}
+.ch svg{display:block;width:100%;overflow:visible;animation:sw 2.6s ease-in-out infinite alternate;transform-origin:50% 100%}
+#s1 svg{animation-delay:-1.3s}
+@keyframes sw{from{transform:rotate(-2deg) translateY(0)}to{transform:rotate(2deg) translateY(-2%)}}
+.lead svg{animation:hop .55s ease-in-out infinite alternate}
+@keyframes hop{from{transform:translateY(1%) scaleY(.985)}to{transform:translateY(-5%) scaleY(1.015)}}
+.arm{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.aL{transform-origin:104px 345px}.aR{transform-origin:296px 345px}
+.lead .aL{transform:rotate(118deg)}.lead .aR{transform:rotate(-118deg)}
+.eye{animation:bl 4.2s infinite;transform-origin:50% 196px}
+@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.m1,.m2,.lead .m0,.lose .m0,.lead .b0{display:none}.lead .m1,.lose .m2{display:inline}
+.lose .br{transform:translateY(6px)}
+</style>
+<div class="side" id="s0"><div class="hill"></div><div class="ch" id="c0"></div><div class="sc"><b data-t="boys">FIÚK</b><i id="n0">0</i><span id="w0"></span></div></div>
+<div class="side" id="s1"><div class="hill"></div><div class="ch" id="c1"></div><div class="sc"><b data-t="girls">LÁNYOK</b><i id="n1">0</i><span id="w1"></span></div></div>
+<style>
+#cv{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#mid{position:absolute;z-index:4;left:0;right:0;top:30.3cqh;text-align:center;pointer-events:none}
+#mid p{display:inline-block;background:#0a1c38d9;border-radius:9cqw;padding:1.1cqw 3.6cqw;font-size:4cqw}
+#say{position:absolute;z-index:5;left:0;right:0;top:57cqh;text-align:center;pointer-events:none}
+#say p{display:inline-block;background:#fff;color:#14294a;border-radius:4cqw;padding:1.5cqw 4cqw;font-size:4.5cqw;box-shadow:0 1cqw 0 #0003}
+#how{display:flex;justify-content:center;gap:1.6cqw;margin-top:1.6cqw}
+#how span{background:#0a1c38d9;border-radius:3cqw;padding:1cqw 2.6cqw;font-size:3.6cqw}
+#how em{font-style:normal;color:#ffe04d}
+.pop{position:absolute;z-index:5;display:flex;align-items:center;gap:1.6cqw;max-width:46cqw;background:#0a1c38e0;border-radius:9cqw;padding:.9cqw 3cqw .9cqw .9cqw;font-size:4cqw;animation:up 2.2s ease-out forwards;pointer-events:none}
+.pop img,.pop u{flex:none;width:7.4cqw;height:7.4cqw;border-radius:50%;object-fit:cover;display:grid;place-items:center;text-decoration:none;background:#fff;color:#14294a}
+.pop s{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop em{font-style:normal;color:#ffe04d;flex:none}
+@keyframes up{0%{opacity:0;transform:translateY(5cqw)}12%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4cqw)}}
+#win{position:absolute;z-index:6;left:0;right:0;top:38cqh;text-align:center;display:none;pointer-events:none}
+#win.on{display:block;animation:zz .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes zz{from{transform:scale(.3)}}
+#win h1{font-size:13cqw;line-height:.95;text-shadow:0 1cqw 0 #0a1c38,0 0 5cqw #0a1c38}
+#win p{display:inline-block;margin-top:2cqw;background:#ffe04d;color:#14294a;border-radius:9cqw;padding:1.3cqw 4.5cqw;font-size:5cqw}
+#net{position:absolute;z-index:7;top:12cqh;left:50%;transform:translateX(-50%);font-size:3cqw;background:#0a1c38d9;border-radius:9cqw;padding:.7cqw 2.6cqw;white-space:nowrap}
+</style>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div id="mid"><p id="goal"></p></div>
+<div id="say"><p data-t="say">Írd a chatbe: FIÚ vagy LÁNY</p><div id="how"></div></div>
+<div id="win" role="status"><h1></h1><p></p></div>
+<div id="net" hidden></div>
+<style>
+#pn{position:absolute;z-index:8;left:0;right:0;bottom:0;background:#0a1c38f2;padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#pn small{grid-column:1/-1;font:600 13px/1.25 'Baloo 2',sans-serif}
+#pn button{min-height:46px;border-radius:12px;font-size:15px;line-height:1.05;background:#3b5a88;padding:4px}
+#pn .b{background:#1f7fd8}#pn .g{background:#d93a86}
+#pn [aria-pressed=true]{background:#ffe04d;color:#14294a}
+.live #pn{display:none}
+</style>
+<div id="pn"><small>Próba kitalált nézőkkel. Élőben ez a sáv nem látszik.</small>
+<button class="b" data-a="v0" id="pv0">Fiú szavazat</button><button class="g" data-a="v1" id="pv1">Lány szavazat</button><button data-a="like" id="plike">10 lájk</button><button data-a="follow" id="pfol">Követés</button>
+<button data-a="rose" id="prose">Rózsa</button><button data-a="gift" id="pgift" aria-pressed="false">Ajándék épít</button><button data-a="auto" id="pauto" aria-pressed="true">Automata nézők</button><button data-a="reset" id="preset">Nullázás</button></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),LIVE=!!window.BATTLE_LIVE,ST=$('st');
+// ---- settings (change them in the address: /battle?goal=300&gift=1&lang=en&music=0) ----
+const GOAL=Math.max(20,+Q.get('goal')||200);          // floors needed to win a round
+const PTS={vote:1,like10:2,follow:5,perCoin:5};       // floors per action
+let giftBuilds=Q.get('gift')==='1';                   // off: a gift is only thanked; on: it also adds floors
+const EN=Q.get('lang')==='en';
+const T=EN?{boys:'BOYS',girls:'GIRLS',say:'Type BOY or GIRL in chat',wins:'Wins',goal:n=>n+' floors = 1 win',how:[['Comment','+1'],['10 likes','+2'],['Follow','+5']],won:['BOYS WIN!','GIRLS WIN!'],mvp:(n,p)=>'Best builder: '+n+' ('+p+')',ty:'thank you!'}
+:{boys:'FIÚK',girls:'LÁNYOK',say:'Írd a chatbe: FIÚ vagy LÁNY',wins:'Győzelem',goal:n=>n+' emelet = 1 győzelem',how:[['Komment','+1'],['10 lájk','+2'],['Követés','+5']],won:['A FIÚK NYERTEK!','A LÁNYOK NYERTEK!'],mvp:(n,p)=>'Legjobb építő: '+n+' ('+p+')',ty:'köszönjük!'};
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
+$('goal').textContent=T.goal(GOAL);
+$('how').innerHTML=T.how.map(([a,b])=>`<span>${a} <em>${b}</em></span>`).join('');
+if(LIVE)document.documentElement.classList.add('live');
+
+// ---- characters ----
+function person(o){const id=o.id;return `<svg viewBox="0 0 400 520" aria-hidden="true"><defs>
+<radialGradient id="f${id}" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="${o.skin[0]}"/><stop offset=".7" stop-color="${o.skin[1]}"/><stop offset="1" stop-color="${o.skin[2]}"/></radialGradient>
+<linearGradient id="c${id}" gradientUnits="userSpaceOnUse" x1="92" y1="308" x2="308" y2="700"><stop offset="0" stop-color="${o.top[0]}"/><stop offset="1" stop-color="${o.top[1]}"/></linearGradient>
+<linearGradient id="h${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${o.hair[0]}"/><stop offset="1" stop-color="${o.hair[1]}"/></linearGradient></defs>
+${o.back(id)}
+<path d="M172 270h56v60h-56z" fill="${o.skin[2]}"/>
+<path d="M92 1500V372q0-58 62-64l46 14 46-14q62 6 62 64v1128z" fill="url(#c${id})"/>
+${['aL','aR'].map((c,i)=>`<g class="arm ${c}"><path d="M${i?296:104} 345Q${i?345:55} 400 ${i?322:78} 462" fill="none" stroke="${o.top[i]}" stroke-width="50" stroke-linecap="round"/><circle cx="${i?320:80}" cy="486" r="27" fill="url(#f${id})"/></g>`).join('')}
+${o.neck}
+<circle cx="104" cy="206" r="19" fill="${o.skin[1]}"/><circle cx="296" cy="206" r="19" fill="${o.skin[1]}"/>
+<path d="M200 78c68 0 98 46 96 112-2 62-44 106-96 106s-94-44-96-106c-2-66 28-112 96-112z" fill="url(#f${id})"/>
+<ellipse cx="136" cy="236" rx="21" ry="14" fill="#ff6f7d" opacity=".42"/><ellipse cx="264" cy="236" rx="21" ry="14" fill="#ff6f7d" opacity=".42"/>
+<g class="eye">${[158,242].map(x=>`<ellipse cx="${x}" cy="196" rx="23" ry="27" fill="#fff"/><circle cx="${x+(x<200?3:-3)}" cy="199" r="16" fill="${o.iris}"/><circle cx="${x+(x<200?3:-3)}" cy="199" r="8.500" fill="#15151f"/><circle cx="${x-3}" cy="191" r="5.500" fill="#fff"/>${o.lash?`<path d="M${x-24} 190q24-32 48 0" fill="none" stroke="#2a1520" stroke-width="7" stroke-linecap="round"/><path d="M${x<200?x-23:x+23} 188l${x<200?-11:11}-9" stroke="#2a1520" stroke-width="6" stroke-linecap="round"/>`:`<path d="M${x-23} 188q23-27 46 0" fill="none" stroke="#3b2418" stroke-width="5" stroke-linecap="round"/>`}`).join('')}</g>
+<g class="br" fill="none" stroke="${o.hair[1]}" stroke-width="${o.lash?7:11}" stroke-linecap="round"><path d="M134 158q22-15 44-3"/><path d="M222 155q22-12 44 3"/></g>
+<path d="M191 222q9 11 19 0" fill="none" stroke="${o.skin[2]}" stroke-width="8" stroke-linecap="round"/>
+<path class="m0" d="M170 251q30 23 60 0" fill="none" stroke="#8c2f35" stroke-width="8" stroke-linecap="round"/>
+<g class="m1"><path d="M160 244h80q-4 41-40 41t-40-41z" fill="#7c1f2b"/><path d="M167 244h66v10h-66z" fill="#fff"/><ellipse cx="200" cy="275" rx="19" ry="9" fill="#ff7b86"/></g>
+<path class="m2" d="M174 268q26-22 52 0" fill="none" stroke="#8c2f35" stroke-width="8" stroke-linecap="round"/>
+${o.front(id)}</svg>`}
+$('c0').innerHTML=person({id:'a',skin:['#ffdcbd','#f3b68c','#d98f63'],top:['#2c6fd6','#163f8c'],hair:['#7a4a2a','#4c2a15'],iris:'#3d8a5a',back:()=>'',
+ neck:'<path d="M128 304q72 44 144 0l9 34q-81 45-162 0z" fill="#ffcf3f"/><path d="M232 338l38-9 12 92-42 5z" fill="#f2b71f"/><path d="M240 426l5 18m9-20l4 18m9-20l5 17" stroke="#f2b71f" stroke-width="6"/>',
+ front:i=>`<path d="M104 176q-4-40 12-52h168q16 12 12 52-14-14-20-34-30 18-60 4-30 16-74-4-24 10-38 34z" fill="url(#h${i})"/><path d="M96 132q4-100 104-100t104 100z" fill="#1c4fa8"/><path d="M130 130q4-62 32-88M200 130V36m70 94q-4-62-32-88" stroke="#163f8c" stroke-width="7" fill="none"/><rect x="84" y="112" width="232" height="40" rx="20" fill="#eaf4ff"/><circle cx="200" cy="24" r="29" fill="#eaf4ff"/><circle cx="191" cy="16" r="10" fill="#fff"/>`});
+$('c1').innerHTML=person({id:'b',lash:1,skin:['#ffe3cf','#f7c0a0','#dc9273'],top:['#ff8dbf','#c23379'],hair:['#e2783a','#a8431a'],iris:'#3f7fc4',
+ back:i=>`<path d="M200 44c-96 0-122 70-120 150 2 62-30 92-18 142 10 40 64 44 92 20h92c28 24 82 20 92-20 12-50-20-80-18-142 2-80-24-150-120-150z" fill="url(#h${i})"/>`,
+ neck:'<path d="M140 306q60 36 120 0l7 28q-67 40-134 0z" fill="#fff4fa"/>',
+ front:i=>`<path d="M100 190c-8-84 34-132 100-132s108 48 100 132c-18-16-30-36-34-62-40 24-92 22-122-4-6 30-22 52-44 66z" fill="url(#h${i})"/><path d="M134 96q30-22 64-22" stroke="#ffb27d" stroke-width="9" stroke-linecap="round" fill="none" opacity=".7"/><path d="M90 178Q86 34 200 34t110 144" fill="none" stroke="#fff4fa" stroke-width="13"/><circle cx="92" cy="200" r="35" fill="#fff4fa"/><circle cx="308" cy="200" r="35" fill="#fff4fa"/><circle cx="92" cy="200" r="20" fill="#ffc4de"/><circle cx="308" cy="200" r="20" fill="#ffc4de"/>`});
+
+// ---- state ----
+const KEY='boygirl1'+(LIVE?'L':'D'),day=new Date().toLocaleDateString('sv');
+const S={n:[0,0],w:[0,0],by:{},team:{},day};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.day===day&&Q.get('reset')!=='1')Object.assign(S,o)}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+setInterval(save,3000);
+const q=[0,0],drop=[[],[]],next=[0,0];let pause=0,squash=[0,0];
+function hud(){for(const i of[0,1]){$('n'+i).textContent=S.n[i];$('w'+i).textContent=T.wins+': '+S.w[i]}
+ const d=S.n[0]-S.n[1];for(const i of[0,1]){const me=i?-d:d;$('c'+i).className='ch'+(me>0?' lead':me<-4?' lose':'')}}
+function pop(team,nick,pic,txt){const e=document.createElement('div');e.className='pop';
+ let a;if(/^https:/.test(pic||'')){a=new Image();a.referrerPolicy='no-referrer';a.onerror=()=>a.replaceWith(ini());a.src=pic}else a=ini();
+ function ini(){const u=document.createElement('u');u.textContent=[...(nick||'?')][0].toUpperCase();return u}
+ const s=document.createElement('s'),m=document.createElement('em');s.textContent=nick;m.textContent=txt;e.append(a,s,m);
+ e.style.left=(team?52:3)+Math.random()*3+'%';e.style.top=46+Math.random()*5+'%';
+ if(document.querySelectorAll('.pop').length>7)document.querySelector('.pop').remove();
+ ST.append(e);e.onanimationend=()=>e.remove();setTimeout(()=>e.remove(),2600)}
+function add(team,p,uid,nick,pic){q[team]+=p;const b=S.by[uid]||(S.by[uid]={n:nick,p:[0,0]});b.n=nick;b.p[team]+=p;pop(team,nick,pic,'+'+p)}
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function teamOf(t){t=norm(t);const b=/(^|[^a-z])(f|b|fiu|fiuk|boy|boys|kek|blue)(?![a-z])/.test(t),g=/(^|[^a-z])(l|g|lany|lanyok|girl|girls|pink|rozsaszin)(?![a-z])/.test(t);return b===g?-1:g?1:0}
+const lastV={},likes={};
+const weak=()=>S.n[0]+q[0]<=S.n[1]+q[1]?0:1;
+function onVote(m){const t=teamOf(m.text);if(t<0)return;const now=Date.now();S.team[m.user]=t;if(now-(lastV[m.user]||0)<3000)return;lastV[m.user]=now;add(t,PTS.vote,m.user,m.nick||m.user,m.pic)}
+function onLike(m){const t=S.team[m.user];if(t===undefined)return;const k=(likes[m.user]||0)+(+m.n||0),x=Math.floor(k/10);likes[m.user]=k%10;if(x)add(t,x*PTS.like10,m.user,m.nick||m.user,m.pic)}
+const fol={};
+function onFollow(m){if(fol[m.user])return;fol[m.user]=1;add(S.team[m.user]??weak(),PTS.follow,m.user,m.nick||m.user,m.pic)}
+function onGift(m){const t=S.team[m.user]??weak();if(giftBuilds)add(t,Math.max(1,m.coins|0)*PTS.perCoin,m.user,m.nick||m.user,m.pic);else pop(t,m.nick||m.user,m.pic,T.ty);snd(880,.12);setTimeout(()=>snd(1320,.2),110)}
+
+// ---- sound (starts after one tap) ----
+let ac,mus;
+function snd(f,d=.07,v=.06,ty='triangle'){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+addEventListener('click',()=>{if(!ac)try{ac=new(window.AudioContext||webkitAudioContext)()}catch(_){}
+ if(LIVE){if(!mus&&Q.get('music')!=='0'){mus=new Audio('/music.mp3');mus.loop=true;mus.volume=.35;mus.play().catch(()=>{mus=null})}
+ document.documentElement.requestFullscreen?.().catch(()=>{});navigator.wakeLock?.request('screen').catch(()=>{})}});
+
+// ---- drawing ----
+const cv=$('cv'),g=cv.getContext('2d');let W=1,H=1;
+const rs=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);W=ST.clientWidth;H=ST.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)});rs.observe(ST);
+const C=[{a:'#d8efff',b:'#8fcbfb',c:'#4a9fe8',t:'#f4fbff',k:'#1d63b8'},{a:'#ffe6f2',b:'#ffb3d5',c:'#ef6fae',t:'#fff6fb',k:'#b52a72'}];
+function slab(x,y,r,h,c,hot,s=1){const ry=r*.27,rx=r*s;const f=g.createLinearGradient(x-rx,0,x+rx,0);
+ if(hot){f.addColorStop(0,'#ffe98a');f.addColorStop(.4,'#ffd23c');f.addColorStop(1,'#d99300')}else{f.addColorStop(0,c.a);f.addColorStop(.45,c.b);f.addColorStop(1,c.c)}
+ g.fillStyle=f;g.strokeStyle=hot?'#9a6200':c.k;g.lineWidth=Math.max(1.2,W*.0045);
+ g.beginPath();g.moveTo(x-rx,y);g.lineTo(x-rx,y+h);g.ellipse(x,y+h,rx,ry,0,Math.PI,0,true);g.lineTo(x+rx,y);g.ellipse(x,y,rx,ry,0,0,Math.PI);g.fill();g.stroke();
+ g.fillStyle=hot?'#fff3b8':c.t;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.stroke()}
+const snow=Array.from({length:42},()=>({x:Math.random(),y:Math.random(),r:.003+Math.random()*.006,v:.03+Math.random()*.05})),conf=[];
+const cam=[0,0];let pt=0;
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-pt)/1000);pt=t;g.clearRect(0,0,W,H);
+ g.fillStyle='#ffffffb0';for(const s of snow){s.y+=s.v*dt;if(s.y>1)s.y=-.02;g.beginPath();g.arc((s.x+Math.sin(t/1800+s.r*900)*.012)*W,s.y*H,s.r*W,0,7);g.fill()}
+ const h=W*.034,r=W*.145,pad=LIVE?0:$("pn").offsetHeight,maxL=Math.floor((H*.36-pad)/h),top=Math.max(S.n[0],S.n[1]);
+ for(const i of[0,1]){const x=W*(i?.75:.25),c=C[i],n=S.n[i];
+  const vis=top<=maxL?n:Math.max(3,maxL-Math.min(maxL-3,top-n));
+  cam[i]+=((n-Math.min(n,vis))-cam[i])*Math.min(1,dt*8);
+  const base=H-h*.2-pad;
+  if(!pause&&q[i]>0&&t>next[i]&&drop[i].length<6){const k=Math.min(q[i],Math.max(1,Math.ceil(q[i]/25)));q[i]-=k;drop[i].push({y:-H*.28,k,v:0});next[i]=t+110}
+  const yOf=l=>base-(l+1-cam[i])*h;
+  for(let l=Math.max(0,Math.floor(cam[i])-1);l<n;l++){const y=yOf(l);if(y>H+h*2)continue;const last=l===n-1;slab(x,y,r,h,c,(l+1)%10===0,last?1+squash[i]*.12:1);
+   if((l+1)%50===0){g.fillStyle='#6b4300';g.font=`800 ${h*1.05}px 'Baloo 2',sans-serif`;g.textAlign='center';g.fillText(l+1,x,y+r*.27+h*.86)}}
+  squash[i]*=.86;
+  const dr=drop[i];for(let j=0;j<dr.length;j++){const d=dr[j];d.v+=H*3.2*dt;d.y+=d.v*dt;const lim=-j*h*1.3;if(d.y>=lim&&j>0)d.y=lim;
+   if(j===0&&d.y>=0){dr.shift();j--;if(pause)continue;S.n[i]+=d.k;squash[i]=1;snd((i?392:330)*(1+(S.n[i]%10)*.06));
+    const e=$('n'+i);e.animate?.([{transform:'scale(1.18)'},{transform:'none'}],140);hud();if(S.n[i]>=GOAL)win(i);continue}
+   slab(x,yOf(S.n[i])+d.y,r,h,c,(S.n[i]+1+j)%10===0)}}
+ for(let j=conf.length-1;j>=0;j--){const p=conf[j];p.vy+=H*.5*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.s*dt;if(p.y>H+20){conf.splice(j,1);continue}g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.w,-p.w/2,p.w*2,p.w);g.restore()}}
+function win(i){pause=1;S.n[i]=GOAL;S.w[i]++;hud();
+ const best=Object.values(S.by).sort((a,b)=>b.p[i]-a.p[i])[0];
+ $('win').children[0].textContent=T.won[i];$('win').children[1].textContent=best&&best.p[i]?T.mvp(best.n,best.p[i]):'';$('win').children[1].hidden=!best||!best.p[i];$('win').className='on';
+ const cs=i?['#ff8dbf','#fff','#ffe04d','#e0408c']:['#7cc6ff','#fff','#ffe04d','#1f6fd0'];
+ for(let k=0;k<150;k++)conf.push({x:W*(i?.75:.25)+(Math.random()-.5)*W*.3,y:H*.4,vx:(Math.random()-.5)*W*1.5,vy:-H*(.15+Math.random()*.55),a:Math.random()*6,s:(Math.random()-.5)*14,w:W*(.008+Math.random()*.01),c:cs[k%4]});
+ [523,659,784,1047].forEach((f,k)=>setTimeout(()=>snd(f,.35,.09),k*140));
+ setTimeout(()=>{S.n=[0,0];S.by={};drop[0].length=drop[1].length=0;cam[0]=cam[1]=0;pause=0;$('win').className='';hud();save()},6000)}
+hud();requestAnimationFrame(frame);
+
+// ---- live connection ----
+if(LIVE){const net=x=>{$('net').hidden=!x;$('net').textContent='TikTok: '+x};net('…');
+ const es=new EventSource('/events');
+ es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+  if(m.type==='status')net(m.state==='connected'?'':m.state);
+  else if(m.type==='bt'){if(m.k==='vote')onVote(m);else if(m.k==='like')onLike(m);else if(m.k==='follow')onFollow(m);else if(m.k==='gift')onGift(m)}};
+ es.onerror=()=>net('…');
+ setInterval(()=>fetch('/ping').catch(()=>{}),240000)}
+else{// ---- practice mode ----
+ const N=['Kinga','Peti','Zsófi','Bence','Anna','Máté','Dóri','Levi','Réka','Áron','Nóri','Gergő'],pick=()=>{const n=N[Math.random()*N.length|0];return{user:n,nick:n}};
+ let auto=1,boost=.5;setInterval(()=>{boost=.3+Math.random()*.4},7000);
+ const A={v0:()=>onVote({user:'p'+Math.random(),nick:pick().nick,text:'fiú'}),v1:()=>onVote({user:'p'+Math.random(),nick:pick().nick,text:'lány'}),
+  like:()=>{const m=pick();S.team[m.user]??=weak();onLike({...m,n:10})},follow:()=>{const m=pick();onFollow({user:'f'+Math.random(),nick:m.nick})},rose:()=>onGift({...pick(),coins:1}),
+  gift:b=>{giftBuilds=!giftBuilds;b.setAttribute('aria-pressed',giftBuilds)},auto:b=>{auto=!auto;b.setAttribute('aria-pressed',!!auto)},
+  reset:()=>{S.n=[0,0];S.w=[0,0];S.by={};q[0]=q[1]=0;cam[0]=cam[1]=0;hud();save()}};
+ $('pgift').setAttribute('aria-pressed',giftBuilds);
+ $('pn').addEventListener('click',e=>{const b=e.target.closest('button');if(b)A[b.dataset.a](b)});
+ setInterval(()=>{if(!auto||pause||document.hidden)return;const x=Math.random();if(x<.62)A[Math.random()<boost?'v0':'v1']();else if(x<.9)A.like();else A.follow()},650)}
+}
+</script></body></html>
