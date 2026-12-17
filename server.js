@@ -67,7 +67,7 @@ function bt(k, d, extra) {
     send({ type: 'bt', k, user: uid, nick: u.nickname || d.nickname || uid, pic: findPic(u) || d.profilePictureUrl || '', ...extra });
   } catch (e) { console.log('[battle error]', e?.message || e); }
 }
-const TEAM_WORD = /(^|[^a-z])(f|b|fiu|fiuk|boys?|kek|blue|l|g|lany|lanyok|girls?|pink|rozsaszin)(?![a-z])/;
+const TEAM_WORD = /(^|[^a-z])(f|b|m|male|female|fiu|fiuk|boys?|kek|blue|l|g|lany|lanyok|girls?|pink|rozsaszin)(?![a-z])/;
 function btVote(d) {
   const text = String(d.comment ?? d.text ?? '').slice(0, 140);
   if (TEAM_WORD.test(text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) bt('vote', d, { text });
@@ -373,6 +373,15 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/jos2.jpg') {
     try { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' }); return res.end(fs.readFileSync(path.join(dir, 'jos2.jpg'))); }
     catch (_) { res.writeHead(404); return res.end('no image'); }
+  }
+  if (/^\/battle[1-3]\.mp3$/.test(url.pathname)) {
+    try {
+      const buf = fs.readFileSync(path.join(dir, url.pathname.slice(1)));
+      const rg = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+      const st = rg && rg[1] ? Math.min(+rg[1], buf.length - 1) : 0, en = rg && rg[2] ? Math.min(+rg[2], buf.length - 1) : buf.length - 1;
+      res.writeHead(rg ? 206 : 200, { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': en - st + 1, 'Cache-Control': 'public, max-age=3600', ...(rg ? { 'Content-Range': `bytes ${st}-${en}/${buf.length}` } : {}) });
+      return res.end(buf.subarray(st, en + 1));
+    } catch (_) { res.writeHead(404); return res.end('no music'); }
   }
   if (url.pathname === '/battle') {
     try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'battle.html'), 'utf8').replace('</head>', '<script>window.BATTLE_LIVE=true</script></head>')); }
