@@ -15,7 +15,7 @@
 <button id="tap">Tap to start</button><i id="st" hidden></i>
 <div id="panel" hidden><div><input type="text" id="nm" maxlength="30" value="Kinga" aria-label="Néző neve"><label>Saját kép<input type="file" id="file" accept="image/*"></label><button id="hide" aria-label="Panel elrejtése">✕</button></div>
 <div id="gs"></div><div><button id="me">„Me” komment</button><button id="guess">Jó tipp a chatben</button></div></div>
-<audio id="mu" src="battle2.mp3" loop preload="none"></audio>
+<audio id="mu" src="music.mp3" loop preload="none"></audio>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),LIVE=!!window.SLICE_LIVE,W=1080,H=2400,FONT='AB,"Noto Sans","Roboto",sans-serif';
@@ -164,7 +164,7 @@ function tick(now){const dt=Math.min(.05,(now-lastT)/1000||0);lastT=now;if(!bg)r
  if(toast){const a=(now-toast.at)/1000,L=2.2;if(a>L)toast=null;else{g.globalAlpha=Math.min(1,a*6,(L-a)*4);const z=44;g.font=z+'px '+FONT;const w=Math.min(960,g.measureText(toast.t).width+90);pill(540,920,w,z*1.9,'#ffd257');text(toast.t,540,923,z,{c:'#4a2418',max:w-60});g.globalAlpha=1}}
 }
 function fit(){const w=innerWidth,h=innerHeight,s=w/h>.6?h/H*1.18:Math.max(w/W,h/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}addEventListener('resize',fit);fit();
-let started=false;async function start(){if(started)return;started=true;$('tap').hidden=true;sfx.on();const m=$('mu');m.volume=.22;m.play().catch(()=>{});if(!LIVE||/test=1/.test(location.search))$('panel').hidden=false;try{await navigator.wakeLock?.request('screen')}catch(_){}}
+let started=false;async function start(){if(started)return;started=true;$('tap').hidden=true;sfx.on();const m=$('mu');m.volume=.65;m.play().catch(()=>{});if(!LIVE||/test=1/.test(location.search))$('panel').hidden=false;try{await navigator.wakeLock?.request('screen')}catch(_){}}
 $('tap').onclick=start;cv.onclick=e=>{if(!started)return start();sfx.on();$('mu').play().catch(()=>{});const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;if(Math.abs(y-331)>60||x<700)return;const i=Math.round((x-747)/88);
  if(i===0)$('panel').hidden=!$('panel').hidden;if(i===1)setMute(!muted);if(i===2){paused=!paused;if(paused){icon('pause',923,331)}}if(i===3)document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
 cv.ondblclick=e=>{const b=cv.getBoundingClientRect();if((e.clientY-b.top)/b.height*H<700)return;if(cur&&cur.phase!=='gone'&&!busy){cur.phase='gone';nextOne()}}; // double tap skips a picture
