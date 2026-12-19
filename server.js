@@ -80,7 +80,7 @@ function slChat(d) {
     const text = String(d.comment ?? d.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
     const u = findUser(d), uid = u.uniqueId || u.displayId || d.uniqueId || d.nickname || '';
     if (!uid || !text) return;
-    send({ type: 'sl', k: 'chat', user: uid, nick: u.nickname || d.nickname || uid, text });
+    send({ type: 'sl', k: 'chat', user: uid, nick: u.nickname || d.nickname || uid, pic: bigPic(u) || findPic(u) || d.profilePictureUrl || '', text });
   } catch (e) { console.log('[slice error]', e?.message || e); }
 }
 const PIC_HOST = /(^|\.)(tiktokcdn|tiktokcdn-us|tiktokcdn-eu|ibyteimg|byteimg|muscdn)\.com$/;
@@ -441,8 +441,8 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400' }); return res.end(b);
     } catch (e) { console.log('[viki error]', e.message); res.writeHead(502); return res.end('tts failed: ' + e.message); }
   }
-  if (url.pathname === '/slice') {
-    try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'slice.html'), 'utf8').replace('</head>', () => '<script>window.SLICE_LIVE=true</script></head>')); }
+  if (url.pathname === '/slice' || url.pathname === '/slice2') { // slice2 = the same game plus one free turn for a "me" comment
+    try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, url.pathname.slice(1) + '.html'), 'utf8').replace('</head>', () => '<script>window.SLICE_LIVE=true;setInterval(()=>fetch("/ping",{cache:"no-store"}).catch(()=>{}),240000)</script></head>')); }
     catch (_) { res.writeHead(404); return res.end('no page'); }
   }
   if (['/slice_bg.jpg', '/slice_k1.webp', '/slice_k2.webp', '/slice_font.woff'].includes(url.pathname)) {
