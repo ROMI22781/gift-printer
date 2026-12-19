@@ -4,7 +4,7 @@ subprocess.run([E,'main.js','--bundle','--minify','--format=esm','--outfile=b.js
 b=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 an=glob.glob('anton.woff*')[0]; ge=glob.glob('gel.woff*')[0]
 js=open('b.js').read().replace('</script','<\\/script')
-h='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Romi Cola Factory</title><meta name="claude:search" content="A 3D animated cola can factory for a livestream overlay. Cans travel on conveyor belts while a laser engraves a typed name on each one. Type a name, pick a colour and watch the can being made."><style>
+h='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Romi Cola Factory</title><meta name="claude:search" content="A 3D animated cola can factory for a livestream overlay. Cans travel on conveyor belts while a laser engraves a typed name on each one. Type a name and watch the can being made."><style>
 @font-face{font-family:Anton;src:url(data:font/woff;base64,%s)}@font-face{font-family:Gelasio;font-style:italic;font-weight:700;src:url(data:font/woff;base64,%s)}
 *{box-sizing:border-box;margin:0}html,body{height:100%%;overflow:hidden;background:#0b0e12;color:#fff;font-family:system-ui,Roboto,sans-serif;-webkit-user-select:none;user-select:none}
 #c{position:fixed;inset:0;width:100%%;height:100%%;display:block}#v{position:fixed;inset:0;pointer-events:none;background:none}
@@ -18,10 +18,10 @@ h='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="view
 #tap{position:fixed;left:50%%;top:60vh;transform:translateX(-50%%);background:#fff;color:#111;border-radius:30px;padding:11px 20px;font-weight:700;font-size:15px;pointer-events:none;white-space:nowrap}#tap.off{display:none}#load{position:fixed;inset:0;display:grid;place-items:center;background:#0b0e12;font-size:15px}
 #panel{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:rgba(10,16,21,.92);border-radius:14px;padding:11px}#panel .r{display:flex;gap:8px}#panel input{flex:1;min-width:0;font-size:16px;padding:11px;border-radius:9px;border:0;background:#fff;color:#111}#go{font-size:15px;font-weight:700;border:0;border-radius:9px;padding:0 15px;background:#39e6d2;color:#06201d}#hide{border:0;border-radius:9px;width:42px;background:#26323a;color:#fff;font-size:17px}#cols{display:flex;gap:5px;margin-top:9px}#cols button{flex:1;height:34px;border-radius:8px;border:2px solid transparent}#cols .s{border-color:#fff}
 [hidden]{display:none!important}</style></head><body><canvas id="c"></canvas><div id="v"></div>
-<div id="tl"><span class="ai">AI-generated 3D animation</span><div class="cta" id="cta"><div id="msg"><b>Comment a colour</b>and the laser engraves your name on a can</div><div id="dots"></div></div><div id="next"></div></div>
+<div id="tl"><span class="ai">AI-generated 3D animation</span><div class="cta" id="cta"><div id="msg"><b>Romi Cola Factory</b>names engraved live by laser</div></div><div id="next"></div></div>
 <div id="host"><video src="cans_host.mp4" poster="cans_host.jpg" autoplay muted loop playsinline></video><em></em><div><span>Viki · AI</span><span id="cw">cans: <b id="cnt">0</b></span><u><i></i><i></i><i></i><i></i></u></div><i id="st"></i></div>
 <div id="toast"></div><div id="tap">Tap for sound</div>
-<div id="panel" hidden><div class="r"><input id="nm" maxlength="30" placeholder="Name" aria-label="Name" value="Kinga"><button id="go">Make can</button><button id="hide" aria-label="Hide panel">✕</button></div><div id="cols"></div></div>
+<div id="panel" hidden><div class="r"><input id="nm" maxlength="30" placeholder="Name" aria-label="Name" value="Kinga"><button id="go">Test gift</button><button id="hide" aria-label="Hide panel">✕</button></div></div>
 <audio id="mu" src="music.mp3" loop preload="none"></audio><div id="load">Starting the factory…</div>
 <script type="module">'''%(b(an),b(ge))+js+'</script></body></html>'
 open('index.html','w').write(h);print(len(h))

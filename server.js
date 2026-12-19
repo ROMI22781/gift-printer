@@ -289,11 +289,11 @@ async function synthTTS(text, voice = 'hu-HU-NoemiNeural', prosody = { rate: '-6
 }
 // ---- Viki, the host of /cans: only these sentences can be spoken, the viewer name is the only free part ----
 const VIKI = {
-  hi: ['Hi {n}! One {c} can, coming right up!', 'Hey {n}! Great choice. Your {c} can is on the way!', 'Welcome, {n}! Let me make you a {c} can.', '{n}, I love it! A {c} can, just for you.'],
+  hi: ['Hi {n}, welcome to the factory!', 'Hey {n}, good to see you!', 'Welcome, {n}! Make yourself at home.', 'Hello {n}! How is your day going?'],
   ready: ['{n}, your can is ready! Looks great, right?', 'Here it is, {n}! Your very own can.', 'Ta-da! This one is for {n}.', 'All done, {n}! I really like this one.'],
-  follow: ['Thank you for the follow, {n}! A gold can for you.'],
-  thanks: ['Thank you so much, {n}! That is really kind of you.', 'Oh wow, {n}, thank you!'],
-  idle: ['Hi everyone! Type a colour in the chat, and I will put your name on a can.', 'Which colour is your favourite? Tell me in the chat!', 'Red, gold, blue or pink? Pick one, and watch the laser write your name.', 'So, where are you all watching from today?', 'I could watch this laser all day. Who is next?']
+  follow: ['Thank you for the follow, {n}!', '{n}, thanks for following. Welcome to the team!'],
+  thanks: ['Thank you so much, {n}! Your can is on its way.', 'Oh wow, {n}, thank you! Let me engrave your name.', '{n}, that is really kind of you! One can, coming right up.'],
+  idle: ['Hi everyone, welcome to the Romi Cola factory!', 'So, where are you all watching from today?', 'I could watch this laser all day.', 'Tell me, how is your day going?', 'Cola with ice, or without? Tell me in the chat!']
 };
 const VIKI_COL = ['red', 'ice blue', 'silver', 'peach', 'pink', 'black', 'gold', 'purple', 'green', 'blue'];
 const vikiCache = new Map(); let vikiTimes = [];

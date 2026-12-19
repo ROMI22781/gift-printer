@@ -213,7 +213,7 @@ setInterval(()=>{if(!queue.length&&!speaking&&performance.now()-lastSay>50000)sa
 const queue=[],cool=new Map();let made=0;
 const IDLE=['Merry Xmas','Love','Hello','Good Vibes','Your Name','Happy 2027','Smile'];let idleI=0;
 function order(name,f,pri,uid){name=clean(name);if(!name)return false;uid=uid||name;const now=performance.now();if(pri<9&&cool.has(uid)&&now-cool.get(uid)<45000)return false;const q=queue.find(x=>x.uid===uid);
- if(q){if(f>=0)q.f=f;ui();return false}if(queue.length>=12){const i=queue.findLastIndex(x=>x.pri<pri);if(i<0)return false;queue.splice(i,1)}
+ if(q){if(f>=0)q.f=f;ui();return false}if(queue.length>=(pri===9?80:12)){const i=queue.findLastIndex(x=>x.pri<pri);if(i<0)return false;queue.splice(i,1)}
  cool.set(uid,now);if(cool.size>2000)cool.clear();let i=queue.findIndex(x=>x.pri<pri);if(i<0)i=queue.length;queue.splice(i,0,{name,f:f>=0?f:Math.random()*FL.length|0,pri,uid,ic:pick(['heart','star','flake'])});ui();return true}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function ui(){$('next').innerHTML=queue.slice(0,3).map(q=>`<span><i style="background:${FL[q.f].c}"></i>${esc([...q.name].slice(0,12).join(''))}</span>`).join('')+(queue.length>3?`<span>+${queue.length-3}</span>`:'')}
@@ -233,7 +233,7 @@ const first=(k,f)=>{if(!once[k]){once[k]=1;f()}};
 const cp=V(-.6,4.8,3.4),ct=V(0,2,-3),wp=V(),wt=V();
 function step(dt,now){
  if(S.p<0)begin();
- const sp=queue.length>6?1.5:queue.length>2?1.22:1;S.t+=dt*sp;let p=S.p,k=clamp(S.t/D[p]);const c=can.position;let laser=0;beltIn=beltOut=0;
+ const sp=queue.length>12?2.2:queue.length>6?1.6:queue.length>2?1.22:1;S.t+=dt*sp;let p=S.p,k=clamp(S.t/D[p]);const c=can.position;let laser=0;beltIn=beltOut=0;
  P2.open(1);let p2=V(0,3.6,.3);
  if(p===0){const a=ss(0,.22,k),b=ss(.24,.36,k),l=ss(.4,.54,k),m=ss(.5,.74,k),d=ss(.76,.95,k);const gx=k<.4?lerp(-2,job.sx,a):lerp(job.sx,-2,m);let top=3.9-b*.75+l*.75;const gz=lerp(-4.2,-3.05,m);if(k>.38){c.set(gx,2.6+l*.75,gz);c.y=lerp(c.y,1.6,d);top=c.y+.55}P1.g.position.set(gx,top,k<.4?-4.2:gz);P1.open(k<.37?1:0);if(k>.37)first('grab',()=>{hit([420,900],.1,.15);hiss(.08,.2)});if(k>.95)first('drop',()=>hit([300,710,1300],.12,.25));S1(job.idle?'Demo can':job.name,'order · '+FL[job.f].n,k);S2('Ready','awaiting can');S3('Ready','awaiting can');S4('Ready','awaiting can')}
  else if(p===1){P1.open(1);P1.g.position.y=lerp(P1.g.position.y,3.9,dt*3);const e=ss(0,1,k*.98+.01);c.set(-2,1.6,lerp(-3.05,.3,e));can.quaternion.copy(upQ(lerp(PI,PI*2,ss(.55,1,k))));beltIn=1;const on=clamp(1-Math.abs(c.z+1.2)/.55);sh1.material.opacity=on*.16;if(on>.5)first('scan',()=>hit([1500,2100],.05,.2));S1('Ready','awaiting order');S2(c.z>-1.2?'Surface OK':'Scanning','paint · '+FL[job.f].n,clamp((c.z+1.9)/1.4))}
@@ -320,15 +320,17 @@ requestAnimationFrame(frame);$('load').remove();
 /* ---------- start, sound, full screen ---------- */
 document.addEventListener('pointerdown',e=>{audio();$('tap').className='off';if(e.target.closest('#panel'))return;if(LIVE&&!document.fullscreenElement)document.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{});navigator.wakeLock?.request('screen').catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})});
-$('dots').innerHTML=FL.map(f=>`<i style="background:${f.c}"></i>`).join('');
 
 /* ---------- TikTok events ---------- */
-// Cans are made for comments, joins and follows. A gift gets a thank-you on screen and never starts a machine.
+// A gift makes a can with the sender's name. Joins, comments and follows get a spoken hello.
+// ?chat=1 makes cans for comments too
+const CHAT=Q.has('chat'),met=new Map();let gid=0,lastHi=-1e9;
+function hello(id,n){const t=performance.now();if(t-lastHi<20000||(met.has(id)&&t-met.get(id)<9e5))return;met.set(id,t);if(met.size>2000)met.clear();lastHi=t;say('hi',n)}
 if(LIVE){const es=new EventSource('/events');es.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch(_){return}const n=clean(d.nick)||d.user;
- if(d.type==='chat'){if(order(n,findFlavour(d.text),3,d.user))say('hi',n,queue.find(q=>q.uid===d.user)?.f??0)}
- else if(d.type==='gift'&&d.gift==='member'){if(queue.length<5)order(n,-1,1,d.user)}
- else if(d.type==='bt'&&d.k==='follow'){if(order(n,6,2,d.user))say('follow',n)}
- else if(d.type==='bt'&&d.k==='gift'){say('thanks',n,0,1);toast('Thank you, <b>'+esc(n)+'</b> ♥')}
+ if(d.type==='chat'){if(CHAT)order(n,-1,3,d.user);hello(d.user,n)}
+ else if(d.type==='gift'&&d.gift==='member')hello(d.user,n);
+ else if(d.type==='bt'&&d.k==='follow')say('follow',n);
+ else if(d.type==='bt'&&d.k==='gift'){order(n,-1,9,d.user+'|'+(++gid));say('thanks',n,0,1);toast('Thank you, <b>'+esc(n)+'</b> ♥')}
  else if(d.type==='status')$('st').className=d.state==='connected'?'ok':''}}
 else $('st').style.display='none';
-if(TEST){$('panel').hidden=false;let sel=0;const b=$('cols');FL.forEach((f,i)=>{const x=document.createElement('button');x.style.background=f.c;x.setAttribute('aria-label',f.k);x.onclick=()=>{sel=i;[...b.children].forEach((y,j)=>y.className=j===i?'s':'')};if(!i)x.className='s';b.append(x)});$('go').onclick=()=>{const n=$('nm').value.trim();if(!n)return;if(order(n,sel,9,n+Math.random()))say('hi',n,sel);$('nm').blur();toast('<b>'+esc(n)+'</b> is in the queue')};$('hide').onclick=()=>$('panel').hidden=true}
+if(TEST){$('panel').hidden=false;$('go').onclick=()=>{const n=$('nm').value.trim();if(!n)return;if(order(n,-1,9,n+Math.random()))say('thanks',n,0,1);$('nm').blur();toast('Thank you, <b>'+esc(n)+'</b> ♥')};$('hide').onclick=()=>$('panel').hidden=true}
