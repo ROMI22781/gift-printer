@@ -449,11 +449,11 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400' }); return res.end(b);
     } catch (e) { console.log('[viki error]', e.message); res.writeHead(502); return res.end('tts failed: ' + e.message); }
   }
-  if (url.pathname === '/slice' || url.pathname === '/slice2') { // slice2 = the same game plus one free turn for a "me" comment
+  if (['/slice', '/slice2', '/slice3'].includes(url.pathname)) { // slice2 = the same game plus one free turn for a "me" comment
     try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, url.pathname.slice(1) + '.html'), 'utf8').replace('</head>', () => '<script>window.SLICE_LIVE=true;setInterval(()=>fetch("/ping",{cache:"no-store"}).catch(()=>{}),240000)</script></head>')); }
     catch (_) { res.writeHead(404); return res.end('no page'); }
   }
-  if (['/slice_bg.jpg', '/slice_k1.webp', '/slice_k2.webp', '/slice_font.woff'].includes(url.pathname)) {
+  if (['/slice_bg.jpg', '/slice_k1.webp', '/slice_k2.webp', '/slice_font.woff', '/slice3_bg.jpg', '/slice3_things.jpg', '/slice3_k1.webp', '/slice3_k2.webp', '/slice3_font.woff', '/slice3_font_i.woff'].includes(url.pathname)) {
     try { const b = fs.readFileSync(path.join(dir, url.pathname.slice(1))); res.writeHead(200, { 'Content-Type': { jpg: 'image/jpeg', webp: 'image/webp', woff: 'font/woff' }[url.pathname.split('.').pop()], 'Cache-Control': 'public, max-age=3600' }); return res.end(b); }
     catch (_) { res.writeHead(404); return res.end('no file'); }
   }
@@ -480,8 +480,8 @@ http.createServer(async (req, res) => {
     try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'jos.html'))); }
     catch (_) { res.writeHead(404); return res.end('no page'); }
   }
-  if (url.pathname === '/music.mp3') {
-    try { res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=3600' }); return res.end(fs.readFileSync(path.join(dir, 'music.mp3'))); }
+  if (url.pathname === '/music.mp3' || url.pathname === '/slice3_music.mp3') {
+    try { res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=3600' }); return res.end(fs.readFileSync(path.join(dir, url.pathname.slice(1)))); }
     catch (_) { res.writeHead(404); return res.end('no music'); }
   }
   if (url.pathname === '/music.js') {
