@@ -29,7 +29,7 @@ const ME=/(^|[^\p{L}])(me+|én|en|eu+|yo|ich|moi|io|ja|я|меня|mich|mir)(?![
 const DAY='slice_free_'+new Date().toDateString();let had=new Set;try{if(LIVE)had=new Set(JSON.parse(localStorage.getItem(DAY)||'[]'))}catch(_){}
 function freeTurn(o){if(!o.user||had.has(o.user)||!ME.test(o.text)||o.text.trim().split(/\s+/).length>3||queue.filter(q=>q.free).length>=MAXFREE)return;had.add(o.user);
  if(LIVE)try{for(const k of Object.keys(localStorage))if(k.startsWith('slice_free_')&&k!==DAY)localStorage.removeItem(k);localStorage.setItem(DAY,JSON.stringify([...had].slice(-5000)))}catch(_){}
- queue.push({user:o.user,nick:o.nick,pic:o.pic,img:o.img,free:true,tier:0,count:1});say('@'+cut(o.nick)+' is in line!')}
+ queue.push({user:o.user,nick:o.nick,pic:o.pic,img:o.img,free:true,tier:0,count:1});say('@'+cut(o.nick)+' is in line!');skipThing()}
 const strip=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // ---------- camera: the same numbers the background was rendered with ----------
 const D=3.6,S6=Math.sin(Math.PI*70/180),C6=Math.cos(Math.PI*70/180),K=540*3.6/1.87,CY=1253;
@@ -72,7 +72,9 @@ function reveal(){cur.phase='show';cur.t=0;paint();sfx.win();const im=mk(120,120
 // ---------- who is next: every gift is one picture ----------
 const queue=[];let plates=[],bag=[],busy=false,toast=null,solved=null,paused=false;
 const tierOf=c=>{let i=0;TIERS.forEach((t,k)=>{if(c>=t[1])i=k});return i};
-function order(o){if(queue.length>=MAXQ)return;const i=queue.findIndex(q=>q.free);i<0?queue.push(o):queue.splice(i,0,o);if(cur&&cur.thing&&!busy&&(cur.phase==='cut'||cur.phase==='drop')){cur.phase='gone';nextOne()}} // gifts go before free turns
+function order(o){if(queue.length>=MAXQ)return;const i=queue.findIndex(q=>q.free);i<0?queue.push(o):queue.splice(i,0,o);skipThing()}
+// a waiting viewer never has to sit through a guess picture
+function skipThing(){if(cur&&cur.thing&&!busy&&(cur.phase==='cut'||cur.phase==='drop')){cur.phase='gone';nextOne()}} // gifts go before free turns
 async function nextOne(){if(busy)return;busy=true;try{solved=null;const q=queue.shift();
  if(q)begin({...q,src:await picture(q),N:TIERS[q.tier][0]});
  else{if(!bag.length)bag=THINGS.map((_,i)=>i).sort(()=>Math.random()-.5);const t=THINGS[bag.pop()],tier=1+(Math.random()*3|0);begin({user:'',nick:t[1],thing:t,tier,src:drawn(t[0],t[1]),N:TIERS[tier][0]})}}finally{busy=false}}

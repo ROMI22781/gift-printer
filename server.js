@@ -70,16 +70,21 @@ function bt(k, d, extra) {
   } catch (e) { console.log('[battle error]', e?.message || e); }
 }
 const TEAM_WORD = /(^|[^a-z])(f|b|m|male|female|fiu|fiuk|boys?|kek|blue|l|g|lany|lanyok|girls?|pink|rozsaszin)(?![a-z])/;
+// the library has used different names for the words of a comment
+const chatText = d => { for (const k of ['comment', 'content', 'text', 'message']) if (typeof d[k] === 'string' && d[k].trim()) return d[k]; return ''; };
+let chatLogged = 0;
 function btVote(d) {
-  const text = String(d.comment ?? d.text ?? '').slice(0, 140);
+  const text = chatText(d).slice(0, 140);
   if (TEAM_WORD.test(text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) bt('vote', d, { text });
 }
 // ---- Romi Slice (/slice): short chat lines with the sender's picture, ignored by the other pages ----
 const bigPic = u => [u.avatarLarger, u.avatarMedium, u.profilePictureLarge, u.profilePictureMedium].map(p => typeof p === 'string' ? p : firstUrl(p)).find(p => typeof p === 'string' && p.startsWith('http')) || '';
 function slChat(d) {
   try {
-    const text = String(d.comment ?? d.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const text = chatText(d).replace(/\s+/g, ' ').trim().slice(0, 60);
     const u = findUser(d), uid = u.uniqueId || u.displayId || d.uniqueId || d.nickname || '';
+    if (chatLogged++ < 3) console.log('[raw chat keys]', Object.keys(d).join(','));
+    console.log('[slice chat]', uid || 'no user', 'letters:', text.length, 'pages:', clients.size);
     if (!uid || !text) return;
     send({ type: 'sl', k: 'chat', user: uid, nick: u.nickname || d.nickname || uid, pic: bigPic(u) || findPic(u) || d.profilePictureUrl || '', text });
   } catch (e) { console.log('[slice error]', e?.message || e); }
@@ -98,7 +103,7 @@ function onChat(d) {
     chatSeen.set(uid, now); lastChat = now;
     if (chatSeen.size > 3000) for (const [k, t] of chatSeen) if (now - t > 900000) chatSeen.delete(k);
     const nick = u.nickname || d.nickname || uid;
-    const text = String(d.comment ?? d.text ?? '').replace(/\s+/g, ' ').slice(0, 140);
+    const text = chatText(d).replace(/\s+/g, ' ').slice(0, 140);
     send({ type: 'chat', user: uid, nick, text });
   } catch (e) { console.log('[chat error]', e?.message || e); }
 }
