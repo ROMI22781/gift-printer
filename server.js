@@ -293,6 +293,9 @@ const VIKI = {
   ready: ['{n}, your can is ready! Looks great, right?', 'Here it is, {n}! Your very own can.', 'Ta-da! This one is for {n}.', 'All done, {n}! I really like this one.'],
   follow: ['Thank you for the follow, {n}!', '{n}, thanks for following. Welcome to the team!'],
   thanks: ['Thank you so much, {n}! Your can is on its way.', 'Oh wow, {n}, thank you! Let me engrave your name.', '{n}, that is really kind of you! One can, coming right up.'],
+  gold: ['Wow, {n}! That calls for a golden can!', 'Thank you, {n}! I am bringing out the gold for you.'],
+  diamond: ['Oh my goodness, {n}! Thank you! Diamond can, coming right up!', '{n}, you are amazing! This one will sparkle.'],
+  legend: ['No way! {n}! You are an absolute legend! Everybody, watch this!', '{n}! I have no words. Thank you! This is the legend can!'],
   idle: ['Hi everyone, welcome to the Romi Cola factory!', 'So, where are you all watching from today?', 'I could watch this laser all day.', 'Tell me, how is your day going?', 'Cola with ice, or without? Tell me in the chat!']
 };
 const VIKI_COL = ['red', 'ice blue', 'silver', 'peach', 'pink', 'black', 'gold', 'purple', 'green', 'blue'];
