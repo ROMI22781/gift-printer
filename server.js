@@ -73,6 +73,17 @@ function btVote(d) {
   const text = String(d.comment ?? d.text ?? '').slice(0, 140);
   if (TEAM_WORD.test(text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) bt('vote', d, { text });
 }
+// ---- Romi Slice (/slice): short chat lines with the sender's picture, ignored by the other pages ----
+const bigPic = u => [u.avatarLarger, u.avatarMedium, u.profilePictureLarge, u.profilePictureMedium].map(p => typeof p === 'string' ? p : firstUrl(p)).find(p => typeof p === 'string' && p.startsWith('http')) || '';
+function slChat(d) {
+  try {
+    const text = String(d.comment ?? d.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const u = findUser(d), uid = u.uniqueId || u.displayId || d.uniqueId || d.nickname || '';
+    if (!uid || !text) return;
+    send({ type: 'sl', k: 'chat', user: uid, nick: u.nickname || d.nickname || uid, text });
+  } catch (e) { console.log('[slice error]', e?.message || e); }
+}
+const PIC_HOST = /(^|\.)(tiktokcdn|tiktokcdn-us|tiktokcdn-eu|ibyteimg|byteimg|muscdn)\.com$/;
 const chatSeen = new Map(); let lastChat = 0;
 function onChat(d) {
   try {
@@ -136,7 +147,7 @@ function onGift(d) {
   const count = Number(d.repeatCount) || 1;
   const gift = d.giftDetails?.giftName || d.giftName || d.extendedGiftInfo?.name || /gifted the host \d+ (.+)$/i.exec(desc)?.[1] || 'Rose';
   const out = { type: 'gift', user: uid, nick, pic, per, count, coins: per * count, gift };
-  const emit = o => { console.log('[gift]', o.user, o.nick, o.gift, 'x' + o.count, o.coins, o.pic ? 'pic' : 'nopic'); send({ ...o, type: 'bt', k: 'gift' }); if (process.env.GIFT_CARDS !== '0') send(o); }; // GIFT_CARDS=0 stops printing gift cards
+  const emit = o => { console.log('[gift]', o.user, o.nick, o.gift, 'x' + o.count, o.coins, o.pic ? 'pic' : 'nopic'); send({ ...o, type: 'bt', k: 'gift', pic: bigPic(u) || o.pic }); if (process.env.GIFT_CARDS !== '0') send(o); }; // GIFT_CARDS=0 stops printing gift cards
   // A non-streak gift is sent at once. A streak (rose etc.) is collected: one card when the streak ends, or 4 s after the last message.
   if (type !== undefined && type !== null && type !== 1) return emit(out);
   const key = uid + '|' + gift;
@@ -166,6 +177,7 @@ async function start() {
     for (const k of ['member']) conn.on(TTL.WebcastEvent?.[k.toUpperCase()] ?? k, d => onEngage(k, d));
     conn.on(TTL.WebcastEvent?.CHAT ?? 'chat', onChat);
     conn.on(TTL.WebcastEvent?.CHAT ?? 'chat', btVote);
+    conn.on(TTL.WebcastEvent?.CHAT ?? 'chat', slChat);
     conn.on(TTL.WebcastEvent?.LIKE ?? 'like', d => bt('like', d, { n: Number(d?.likeCount ?? d?.count ?? 1) || 1 }));
     conn.on(TTL.WebcastEvent?.FOLLOW ?? 'follow', d => bt('follow', d));
     conn.on(TTL.WebcastEvent?.ROOM_USER ?? 'roomUser', onRoomUser);
@@ -428,6 +440,25 @@ http.createServer(async (req, res) => {
       if (url.searchParams.get('info')) { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok ' + b.length + ' bytes: ' + t); }
       res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400' }); return res.end(b);
     } catch (e) { console.log('[viki error]', e.message); res.writeHead(502); return res.end('tts failed: ' + e.message); }
+  }
+  if (url.pathname === '/slice') {
+    try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'slice.html'), 'utf8').replace('</head>', () => '<script>window.SLICE_LIVE=true</script></head>')); }
+    catch (_) { res.writeHead(404); return res.end('no page'); }
+  }
+  if (['/slice_bg.jpg', '/slice_k1.webp', '/slice_k2.webp', '/slice_font.woff'].includes(url.pathname)) {
+    try { const b = fs.readFileSync(path.join(dir, url.pathname.slice(1))); res.writeHead(200, { 'Content-Type': { jpg: 'image/jpeg', webp: 'image/webp', woff: 'font/woff' }[url.pathname.split('.').pop()], 'Cache-Control': 'public, max-age=3600' }); return res.end(b); }
+    catch (_) { res.writeHead(404); return res.end('no file'); }
+  }
+  if (url.pathname === '/api/pic') { // viewer pictures, only from TikTok's own image servers
+    try {
+      const u = new URL(url.searchParams.get('u') || '');
+      if (u.protocol !== 'https:' || u.port || !PIC_HOST.test(u.hostname)) { res.writeHead(403); return res.end('not allowed'); }
+      const r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(8000) });
+      const type = r.headers.get('content-type') || '';
+      if (!r.ok || !/^image\/(jpeg|png|webp|gif|avif|heic)/.test(type) || Number(r.headers.get('content-length')) > 3e6) throw new Error('bad picture ' + r.status + ' ' + type);
+      const b = Buffer.from(await r.arrayBuffer());
+      res.writeHead(200, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=3600' }); return res.end(b);
+    } catch (e) { console.log('[pic]', e?.message || e); res.writeHead(502); return res.end('no picture'); }
   }
   if (url.pathname === '/cans') {
     try {
