@@ -232,7 +232,7 @@ setInterval(()=>{if(!queue.length&&!speaking&&performance.now()-lastSay>50000)sa
 /* ---------- orders ---------- */
 const queue=[],cool=new Map();let made=0;
 const IDLE=['Merry Xmas','Love','Hello','Good Vibes','Your Name','Happy 2027','Smile'];let idleI=0;
-const tierOf=c=>c>=500?3:c>=100?2:c>=10?1:0;
+const tierOf=c=>c>=500?3:c>=100?2:c>=30?1:0;
 function order(name,f,pri,uid,tier=0){name=clean(name);if(!name)return false;uid=uid||name;const now=performance.now();if(pri<9&&cool.has(uid)&&now-cool.get(uid)<45000)return false;const q=queue.find(x=>x.uid===uid);
  if(q){if(f>=0)q.f=f;ui();return false}if(queue.length>=(pri>=9?80:12)){const i=queue.findLastIndex(x=>x.pri<pri);if(i<0)return false;queue.splice(i,1)}
  cool.set(uid,now);if(cool.size>2000)cool.clear();let i=queue.findIndex(x=>x.pri<pri);if(i<0)i=queue.length;queue.splice(i,0,{name,f:f>=0?f:Math.random()*10|0,pri,uid,tier,ic:pick(['heart','star','flake'])});ui();return true}
@@ -359,4 +359,5 @@ if(LIVE){const es=new EventSource('/events');es.onmessage=m=>{let d;try{d=JSON.p
  else if(d.type==='bt'&&d.k==='gift'){gift(n,d.coins,d.user)}
  else if(d.type==='status')$('st').className=d.state==='connected'?'ok':''}}
 else $('st').style.display='none';
+if(Q.get('list')==='0')$('pl').hidden=true;
 if(TEST){$('panel').hidden=false;document.querySelectorAll('#tiers button').forEach(b=>b.onclick=()=>{const n=$('nm').value.trim();if(!n)return;$('nm').blur();gift(n,+b.dataset.c,n)});$('hide').onclick=()=>$('panel').hidden=true}
