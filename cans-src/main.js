@@ -359,5 +359,4 @@ if(LIVE){const es=new EventSource('/events');es.onmessage=m=>{let d;try{d=JSON.p
  else if(d.type==='bt'&&d.k==='gift'){gift(n,d.coins,d.user)}
  else if(d.type==='status')$('st').className=d.state==='connected'?'ok':''}}
 else $('st').style.display='none';
-if(Q.get('list')==='0')$('pl').hidden=true;
 if(TEST){$('panel').hidden=false;document.querySelectorAll('#tiers button').forEach(b=>b.onclick=()=>{const n=$('nm').value.trim();if(!n)return;$('nm').blur();gift(n,+b.dataset.c,n)});$('hide').onclick=()=>$('panel').hidden=true}
