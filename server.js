@@ -17,6 +17,7 @@ const USER = (process.env.TIKTOK_USERNAME || '').replace(/^@/, '').trim();
 const clients = new Set();
 let conn = null, timer = null, retry = 0, lastEvt = Date.now(), last = { type: 'status', state: 'idle', msg: 'starting…' };
 
+let gseq = Date.now(); const recent = []; // gifts of the last 10 minutes, so a page that lost the line can catch up
 const send = o => { const s = 'data: ' + JSON.stringify(o) + '\n\n'; for (const r of clients) r.write(s); };
 const status = (state, msg) => { last = { type: 'status', state, msg }; send(last); console.log('[status]', state, msg); };
 const firstUrl = p => p?.url?.[0] ?? p?.urls?.[0] ?? p?.urlList?.[0] ?? (Array.isArray(p) ? p[0] : undefined);
@@ -147,7 +148,7 @@ function onGift(d) {
   const count = Number(d.repeatCount) || 1;
   const gift = d.giftDetails?.giftName || d.giftName || d.extendedGiftInfo?.name || /gifted the host \d+ (.+)$/i.exec(desc)?.[1] || 'Rose';
   const out = { type: 'gift', user: uid, nick, pic, per, count, coins: per * count, gift };
-  const emit = o => { console.log('[gift]', o.user, o.nick, o.gift, 'x' + o.count, o.coins, o.pic ? 'pic' : 'nopic'); send({ ...o, type: 'bt', k: 'gift', pic: bigPic(u) || o.pic }); if (process.env.GIFT_CARDS !== '0') send(o); }; // GIFT_CARDS=0 stops printing gift cards
+  const emit = o => { console.log('[gift]', o.user, o.nick, o.gift, 'x' + o.count, o.coins, o.pic ? 'pic' : 'nopic'); const bg = { ...o, type: 'bt', k: 'gift', pic: bigPic(u) || o.pic, seq: ++gseq }; recent.push({ t: Date.now(), o: bg }); if (recent.length > 300) recent.shift(); send(bg); console.log('[sent to pages]', clients.size); if (process.env.GIFT_CARDS !== '0') send(o); }; // GIFT_CARDS=0 stops printing gift cards
   // A non-streak gift is sent at once. A streak (rose etc.) is collected: one card when the streak ends, or 4 s after the last message.
   if (type !== undefined && type !== null && type !== 1) return emit(out);
   const key = uid + '|' + gift;
@@ -335,7 +336,9 @@ http.createServer(async (req, res) => {
     res.write('retry: 3000\n\n');
     res.write('data: ' + JSON.stringify(last) + '\n\n');
     clients.add(res);
-    const hb = setInterval(() => res.write(': ping\n\n'), 15000);
+    const v2 = url.searchParams.get('v') === '2', since = Number(url.searchParams.get('since')) || 0;
+    if (v2) { if (since) for (const r of recent) if (r.o.seq > since && Date.now() - r.t < 600000) res.write('data: ' + JSON.stringify(r.o) + '\n\n'); res.write('data: ' + JSON.stringify({ type: 'hello', seq: gseq }) + '\n\n'); }
+    const hb = setInterval(() => res.write(v2 ? 'data: {"type":"beat"}\n\n' : ': ping\n\n'), 15000);
     req.on('close', () => { clearInterval(hb); clients.delete(res); });
     return;
   }

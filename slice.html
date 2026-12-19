@@ -34,7 +34,7 @@ const top=edge(-B),bot=edge(B),ROWS=[];for(let y=Math.round(top[2]);y<bot[2];y+=
 const PLX=[180,360,540,720,900],PLY=500;
 // ---------- pictures ----------
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const load=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=s});
+const load=s=>new Promise((ok,no)=>{const i=new Image;setTimeout(no,7000);i.onload=()=>ok(i);i.onerror=no;i.src=s});
 const hue=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
 function square(im){const c=mk(400,400),x=c.getContext('2d'),w=im.width,h=im.height,m=Math.min(w,h);x.imageSmoothingQuality='high';x.drawImage(im,(w-m)/2,(h-m)/3,m,m,0,0,400,400);return c}
 function drawn(txt,key){const c=mk(400,400),x=c.getContext('2d'),h=hue(key),G=x.createRadialGradient(150,120,20,200,200,300);G.addColorStop(0,`hsl(${h} 75% 78%)`);G.addColorStop(1,`hsl(${(h+35)%360} 62% 42%)`);x.fillStyle=G;x.fillRect(0,0,400,400);
@@ -166,7 +166,11 @@ let own=null;const who=()=>$('nm').value.trim()||'Kinga',gift=c=>event({type:'bt
 $('gs').innerHTML=TIERS.map(t=>`<button data-c="${t[1]}">${t[2]}<br>${t[1]}</button>`).join('');$('gs').onclick=e=>{const b=e.target.closest('button');if(b)gift(+b.dataset.c)};
 $('guess').onclick=()=>cur&&cur.thing&&chat({nick:who(),text:cur.thing[2].split(' ')[0]});$('hide').onclick=()=>{$('panel').hidden=true};
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{own=square(await load(u));gift(30)}catch(_){say('Cannot open this picture')}URL.revokeObjectURL(u);e.target.value=''};
-if(LIVE){$('st').hidden=!/test=1/.test(location.search);const es=new EventSource('/events');es.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}if(started||d.type==='status')event(d)}}
+if(LIVE){$('st').hidden=!/test=1/.test(location.search);
+ // Keeps the line to the server open: reconnects by itself and asks for the gifts it missed
+ let es,seq=0,beat=Date.now();const connect=()=>{try{es?.close()}catch(_){}beat=Date.now();es=new EventSource('/events?v=2'+(started?'&since='+seq:''));
+  es.onmessage=e=>{beat=Date.now();let d;try{d=JSON.parse(e.data)}catch(_){return}if(d.type==='hello'){if(!seq)seq=d.seq;return}if(d.type==='beat')return;if(d.seq){if(d.seq<=seq)return;seq=d.seq}if(started||d.type==='status')event(d)}};
+ connect();setInterval(()=>{if(es.readyState===2||Date.now()-beat>35000)connect()},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(es.readyState===2||Date.now()-beat>20000))connect()})}
 window.__s={tick,event,get cur(){return cur},queue,start};
 Promise.all([load('slice_bg.jpg'),load('slice_k1.webp'),load('slice_k2.webp'),document.fonts.load('40px AB')]).then(a=>{[bg,k1,k2]=a;k1s=shade(k1);k2s=shade(k2);if(!window.__MAN)requestAnimationFrame(frame)});
 }
