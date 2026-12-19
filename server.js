@@ -388,6 +388,10 @@ http.createServer(async (req, res) => {
     try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'battle.html'), 'utf8').replace('</head>', '<script>window.BATTLE_LIVE=true</script></head>')); }
     catch (_) { res.writeHead(404); return res.end('no page'); }
   }
+  if (url.pathname === '/cans_host.jpg') {
+    try { const b = fs.readFileSync(path.join(dir, 'cans_host.jpg')); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' }); return res.end(b); }
+    catch (_) { res.writeHead(404); return res.end('no image'); }
+  }
   if (url.pathname === '/cans') {
     try {
       const html = fs.readFileSync(path.join(dir, 'cans.html'), 'utf8').replace('</head>', () => '<script>window.CANS_LIVE=true</script></head>');
