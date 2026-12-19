@@ -200,6 +200,15 @@ function hit(fr=[620,1190,1870],v=.14,l=.3){if(!AC)return;const t=AC.currentTime
 function hiss(v=.16,l=.35,f=3200){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=audio.nb;const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=.6;const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+l);s.connect(b).connect(g).connect(MG);s.start(t,R(1));s.stop(t+l)}
 function chime(){if(!AC)return;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>hit([f,f*2],.12,.9),i*95))}
 
+/* ---------- Viki's voice (served by the live server) ---------- */
+const VQ=[];let speaking=0,lastSay=0,vn=0;
+function say(k,n='',c=0,keep=0){if(!LIVE||!AC)return;if(VQ.length>=2){if(!keep)return;VQ.shift()}VQ.push({k,n,c,at:performance.now()});talk()}
+function talk(){if(speaking)return;let q;while((q=VQ.shift())&&performance.now()-q.at>14000);if(!q)return;speaking=1;
+ const a=new Audio('/api/viki?'+new URLSearchParams({k:q.k,n:q.n,c:q.c,v:q.k==='idle'?vn++:Math.random()*4|0})),mu=$('mu');let ended=0;
+ const end=()=>{if(ended)return;ended=1;speaking=0;lastSay=performance.now();$('host').classList.remove('talk');mu.volume=.3;setTimeout(talk,900)};
+ a.onplaying=()=>{$('host').classList.add('talk');mu.volume=.1};a.onended=a.onerror=end;a.play().catch(end);setTimeout(end,15000)}
+setInterval(()=>{if(!queue.length&&!speaking&&performance.now()-lastSay>50000)say('idle')},5000);
+
 /* ---------- orders ---------- */
 const queue=[],cool=new Map();let made=0;
 const IDLE=['Merry Xmas','Love','Hello','Good Vibes','Your Name','Happy 2027','Smile'];let idleI=0;
@@ -233,7 +242,7 @@ function step(dt,now){
   const lx=-.02+Math.sin(now*21)*.3*(1-.2*Math.sin(now*3.1))-.1;head.lx=laser?lx:0;head.hy=2.28;if(k>.06)first('warm',()=>hit([880,1320],.05,.3));S3(k<.1?'Focus':k<.92?'Engraving':'Done',job.name,e,k<.92?'#ff8a3c':'#35e06c');S2('Ready','awaiting can')}
  else if(p===4){can.u.eHot.value=0;const g=ss(0,.16,k),m=ss(.25,.76,k),d=ss(.78,.94,k);c.set(lerp(0,2,m),lerp(1.447,1.6,m)+Math.sin(ss(.16,.94,k)*PI)*.95,.3);can.quaternion.slerpQuaternions(lie(ANG(A0)).clone(),upQ(0),m);p2.set(c.x,c.y+lerp(.42,.55,m)+(1-g)*1.2+ss(.94,1,k)*1.2,.3);P2.open(k<.14||k>.93?1:0);if(k>.14)first('g3',()=>{hiss(.14,.25);hit([380,820],.09,.15)});if(k>.92)first('l3',()=>hit([300,710,1300],.13,.28));S3('Ready','awaiting can')}
  else if(p===5){const e=ss(0,1,k*.98+.01);c.set(2,1.6,lerp(.3,5,e));can.quaternion.copy(upQ(Math.sin(e*PI)*-.35));beltOut=1;const on=clamp(1-Math.abs(c.z-2.45)/.6);sh2.material.opacity=on*.16;if(on>.5)first('v',()=>hit([1500,2100],.05,.2));S4(c.z>2.5?'PASS':'Checking',job.name,clamp((c.z-1.6)/1.6),c.z>2.5?'#35e06c':'#39e6d2')}
- else if(p===6){sh2.material.opacity=0;const a=Math.sin(k*PI*2)*.5*(1-k*.2);c.set(2,1.6,5);can.quaternion.copy(upQ(a));table.rotation.y=a;first('hero',()=>{chime();if(!job.idle)cta('<b>'+esc([...job.name].slice(0,22).join(''))+'</b>your can is ready!',1);if(!job.idle){made++;$('cnt').textContent=made}});if(k>.92)first('cta',()=>cta(CTA))}
+ else if(p===6){sh2.material.opacity=0;const a=Math.sin(k*PI*2)*.5*(1-k*.2);c.set(2,1.6,5);can.quaternion.copy(upQ(a));table.rotation.y=a;first('hero',()=>{chime();if(!job.idle)cta('<b>'+esc([...job.name].slice(0,22).join(''))+'</b>your can is ready!',1);if(!job.idle){say('ready',job.name);made++;$('cnt').textContent=made}});if(k>.92)first('cta',()=>cta(CTA))}
  else if(p===7){const e=ss(0,1,k);c.set(lerp(2,.55,e),1.64,5);can.quaternion.copy(upQ(R(0)));const sh=dt*sp/D[7];}
  // finished line moves up
  done.forEach((d,i)=>{const tx=.55-(done.length-1-i+(p===7?1:0))*.82-(p===7?0:0);d.position.x=lerp(d.position.x,tx,1-Math.exp(-dt*3.2));d.position.y=1.64});
@@ -316,10 +325,10 @@ $('dots').innerHTML=FL.map(f=>`<i style="background:${f.c}"></i>`).join('');
 /* ---------- TikTok events ---------- */
 // Cans are made for comments, joins and follows. A gift gets a thank-you on screen and never starts a machine.
 if(LIVE){const es=new EventSource('/events');es.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch(_){return}const n=clean(d.nick)||d.user;
- if(d.type==='chat')order(n,findFlavour(d.text),3,d.user);
+ if(d.type==='chat'){if(order(n,findFlavour(d.text),3,d.user))say('hi',n,queue.find(q=>q.uid===d.user)?.f??0)}
  else if(d.type==='gift'&&d.gift==='member'){if(queue.length<5)order(n,-1,1,d.user)}
- else if(d.type==='bt'&&d.k==='follow')order(n,6,2,d.user);
- else if(d.type==='bt'&&d.k==='gift')toast('Thank you, <b>'+esc(n)+'</b> ♥');
+ else if(d.type==='bt'&&d.k==='follow'){if(order(n,6,2,d.user))say('follow',n)}
+ else if(d.type==='bt'&&d.k==='gift'){say('thanks',n,0,1);toast('Thank you, <b>'+esc(n)+'</b> ♥')}
  else if(d.type==='status')$('st').className=d.state==='connected'?'ok':''}}
 else $('st').style.display='none';
-if(TEST){$('panel').hidden=false;let sel=0;const b=$('cols');FL.forEach((f,i)=>{const x=document.createElement('button');x.style.background=f.c;x.setAttribute('aria-label',f.k);x.onclick=()=>{sel=i;[...b.children].forEach((y,j)=>y.className=j===i?'s':'')};if(!i)x.className='s';b.append(x)});$('go').onclick=()=>{const n=$('nm').value.trim();if(!n)return;order(n,sel,9,n+Math.random());$('nm').blur();toast('<b>'+esc(n)+'</b> is in the queue')};$('hide').onclick=()=>$('panel').hidden=true}
+if(TEST){$('panel').hidden=false;let sel=0;const b=$('cols');FL.forEach((f,i)=>{const x=document.createElement('button');x.style.background=f.c;x.setAttribute('aria-label',f.k);x.onclick=()=>{sel=i;[...b.children].forEach((y,j)=>y.className=j===i?'s':'')};if(!i)x.className='s';b.append(x)});$('go').onclick=()=>{const n=$('nm').value.trim();if(!n)return;if(order(n,sel,9,n+Math.random()))say('hi',n,sel);$('nm').blur();toast('<b>'+esc(n)+'</b> is in the queue')};$('hide').onclick=()=>$('panel').hidden=true}

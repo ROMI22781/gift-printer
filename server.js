@@ -265,14 +265,14 @@ async function oracle(name, q) {
 }
 
 const ttsCache = new Map(); let ttsTimes = [];
-async function synthTTS(text) {
+async function synthTTS(text, voice = 'hu-HU-NoemiNeural', prosody = { rate: '-6%', pitch: '+2Hz' }) {
   const mod = await import('msedge-tts');
   const { MsEdgeTTS, OUTPUT_FORMAT } = mod;
   const tts = new MsEdgeTTS();
-  await tts.setMetadata('hu-HU-NoemiNeural', OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+  await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
   text = text.replace(/ha(ha)+!?/gi, 'ha ha ha!').replace(/hi(hi)+!?/gi, 'hi hi hi!');
   let r;
-  try { r = tts.toStream(text, { rate: '-6%', pitch: '+2Hz' }); } catch (_) { r = tts.toStream(text); }
+  try { r = tts.toStream(text, prosody); } catch (_) { r = tts.toStream(text); }
   const stream = r && r.audioStream ? r.audioStream : r;
   const chunks = [];
   await new Promise((ok, bad) => {
@@ -286,6 +286,31 @@ async function synthTTS(text) {
   const buf = Buffer.concat(chunks);
   if (buf.length < 500) throw new Error('empty audio');
   return buf;
+}
+// ---- Viki, the host of /cans: only these sentences can be spoken, the viewer name is the only free part ----
+const VIKI = {
+  hi: ['Hi {n}! One {c} can, coming right up!', 'Hey {n}! Great choice. Your {c} can is on the way!', 'Welcome, {n}! Let me make you a {c} can.', '{n}, I love it! A {c} can, just for you.'],
+  ready: ['{n}, your can is ready! Looks great, right?', 'Here it is, {n}! Your very own can.', 'Ta-da! This one is for {n}.', 'All done, {n}! I really like this one.'],
+  follow: ['Thank you for the follow, {n}! A gold can for you.'],
+  thanks: ['Thank you so much, {n}! That is really kind of you.', 'Oh wow, {n}, thank you!'],
+  idle: ['Hi everyone! Type a colour in the chat, and I will put your name on a can.', 'Which colour is your favourite? Tell me in the chat!', 'Red, gold, blue or pink? Pick one, and watch the laser write your name.', 'So, where are you all watching from today?', 'I could watch this laser all day. Who is next?']
+};
+const VIKI_COL = ['red', 'ice blue', 'silver', 'peach', 'pink', 'black', 'gold', 'purple', 'green', 'blue'];
+const vikiCache = new Map(); let vikiTimes = [];
+function vikiLine(q) {
+  const L = VIKI[q.get('k')]; if (!L) return '';
+  const n = String(q.get('n') || '').replace(/[^\p{L}\p{N} '\-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 24) || 'my friend';
+  return L[(Number(q.get('v')) || 0) % L.length].replace('{n}', () => n).replace('{c}', VIKI_COL[Number(q.get('c'))] || 'special');
+}
+async function vikiSay(t) {
+  let b = vikiCache.get(t); if (b) return b;
+  const now = Date.now(); vikiTimes = vikiTimes.filter(x => now - x < 60000);
+  if (vikiTimes.length >= 20) throw new Error('slow down');
+  vikiTimes.push(now);
+  const pr = { rate: '+2%', pitch: '+0Hz' };
+  try { b = await synthTTS(t, 'en-US-AvaMultilingualNeural', pr); } catch (e) { console.log('[viki] Ava failed', e.message); b = await synthTTS(t, 'en-US-JennyNeural', pr); }
+  vikiCache.set(t, b); if (vikiCache.size > 200) vikiCache.delete(vikiCache.keys().next().value);
+  return b;
 }
 process.on('unhandledRejection', e => console.error('unhandled', e && e.message));
 http.createServer(async (req, res) => {
@@ -352,7 +377,7 @@ http.createServer(async (req, res) => {
     });
     return;
   }
-  if (url.pathname === '/jolan_loop.mp4' || url.pathname === '/jolan_poster.jpg') {
+  if (['/jolan_loop.mp4', '/jolan_poster.jpg', '/cans_host.mp4'].includes(url.pathname)) {
     try {
       const isV = url.pathname.endsWith('.mp4');
       const buf = fs.readFileSync(path.join(dir, url.pathname.slice(1)));
@@ -391,6 +416,15 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/cans_host.jpg') {
     try { const b = fs.readFileSync(path.join(dir, 'cans_host.jpg')); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' }); return res.end(b); }
     catch (_) { res.writeHead(404); return res.end('no image'); }
+  }
+  if (url.pathname === '/api/viki') {
+    const t = vikiLine(url.searchParams);
+    if (!t) { res.writeHead(400); return res.end('no line'); }
+    try {
+      const b = await vikiSay(t);
+      if (url.searchParams.get('info')) { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok ' + b.length + ' bytes: ' + t); }
+      res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400' }); return res.end(b);
+    } catch (e) { console.log('[viki error]', e.message); res.writeHead(502); return res.end('tts failed: ' + e.message); }
   }
   if (url.pathname === '/cans') {
     try {
