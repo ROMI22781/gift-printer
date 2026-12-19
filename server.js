@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const TTL = await import('tiktok-live-connector');
@@ -386,6 +387,14 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/battle') {
     try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'battle.html'), 'utf8').replace('</head>', '<script>window.BATTLE_LIVE=true</script></head>')); }
     catch (_) { res.writeHead(404); return res.end('no page'); }
+  }
+  if (url.pathname === '/cans') {
+    try {
+      const html = fs.readFileSync(path.join(dir, 'cans.html'), 'utf8').replace('</head>', () => '<script>window.CANS_LIVE=true</script></head>');
+      const gz = /gzip/.test(req.headers['accept-encoding'] || '');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...(gz ? { 'Content-Encoding': 'gzip' } : {}) });
+      return res.end(gz ? gzipSync(html) : html);
+    } catch (_) { res.writeHead(404); return res.end('no page'); }
   }
   if (url.pathname === '/jos') {
     try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'jos.html'))); }
