@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Romi Cube</title>
+<meta name="claude:search" content="A livestream overlay game. Two hands solve a puzzle cube made from a viewer's picture against the clock, show it to the camera and add it to a pile. Gifts pick the cube size, one free cube per viewer for a comment. Includes a practice panel for trying it with your own photo.">
+<style>
+@font-face{font-family:AB;src:url(slice_font.woff) format('woff')}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0e16;overflow:hidden;-webkit-user-select:none;user-select:none;color:#fff;font:15px/1.35 system-ui,Roboto,sans-serif}
+#c{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:block}
+#tap{position:fixed;left:50%;top:70%;transform:translateX(-50%);border:0;border-radius:30px;padding:14px 24px;font:700 17px system-ui,Roboto,sans-serif;background:#fff;color:#10151f;white-space:nowrap}
+#st{position:fixed;left:8px;top:8px;width:9px;height:9px;border-radius:50%;background:#e0641c}#st.ok{background:#35e06c}
+#panel{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:rgba(14,18,30,.95);border-radius:14px;padding:10px;display:grid;gap:8px}
+#panel div{display:flex;gap:8px}#panel input[type=text]{flex:1;min-width:0;height:44px;font-size:16px;border:0;border-radius:9px;padding:0 12px;background:#fff;color:#10151f}
+#panel button,#panel label{flex:1;min-height:44px;border:0;border-radius:9px;background:#2b3654;color:#fff;font:600 14px/1.15 system-ui,Roboto,sans-serif;display:grid;place-items:center;text-align:center;padding:4px 8px;cursor:pointer}
+#gs{gap:5px!important}#gs button{padding:4px 2px}#panel #hide{flex:0 0 44px}#panel :focus-visible,#panel label:focus-within{outline:3px solid #ffc24a}
+#file{position:absolute;opacity:0;width:1px;height:1px}[hidden]{display:none!important}
+</style></head><body><canvas id="c" width="1080" height="2400" role="img" aria-label="Two hands solving a puzzle cube made from a picture"></canvas>
+<button id="tap">Tap to start</button><i id="st" hidden></i>
+<div id="panel" hidden><div><input type="text" id="nm" maxlength="30" value="Kinga" aria-label="Néző neve"><label>Saját kép<input type="file" id="file" accept="image/*"></label><button id="hide" aria-label="Panel elrejtése">✕</button></div>
+<div id="gs"></div><div><button id="me">„Me” komment</button><button id="guess">Jó tipp a chatben</button></div></div>
+<audio id="mu" preload="none"></audio>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),LIVE=!!window.CUBE_LIVE,W=1080,H=2400,FONT='AB,"Noto Sans","Roboto",sans-serif',Q=new URLSearchParams(location.search);
+// ---------- settings ----------
+// [cubes per side, coins, icon, list name, edge colour, finish: 0 plain 1 crystal 2 gold 3 neon, moves, seconds, trophy stand]
+const TIERS=[[3,1,'🌹','3x3',[.80,.05,.33],0,13,3.0],[4,5,'🫰','4x4',[.05,.55,.62],0,17,3.6],[5,10,'🧸','5x5',[.30,.75,.55],0,22,4.4],[5,20,'💎','CRYSTAL',[.55,.85,1],1,22,4.4,1],[5,30,'🍩','GOLD',[1,.66,.18],2,22,4.4,1],[7,100,'👑','NEON 7x7',[.75,.2,1],3,30,6,1]],FREE=[2,0,'👋','2x2',[.85,.85,.9],0,8,2.1];
+const LIST=Q.get('list')!=='0',MAXQ=300,MAXFREE=15,MAXREP=20; // ?list=0 hides the size list
+const THINGS=[['🍕','PIZZA','pizza'],['🦁','LION','lion oroszlan leu leon lew lowe'],['🍓','STRAWBERRY','strawberry eper capsuna fresa erdbeere'],['🚗','CAR','car auto masina coche kocsi'],['🐧','PENGUIN','penguin pingvin pinguin pinguino'],['🎄','CHRISTMAS TREE','tree christmas karacsonyfa brad arbol weihnachtsbaum fenyo'],['🦋','BUTTERFLY','butterfly pillango lepke fluture mariposa schmetterling'],['🍔','BURGER','burger hamburger'],['🐙','OCTOPUS','octopus polip caracatita pulpo krake'],['🚀','ROCKET','rocket raketa racheta cohete rakete urhajo'],['🍉','WATERMELON','watermelon dinnye gorogdinnye pepene sandia wassermelone'],['🐼','PANDA','panda'],['⚽','FOOTBALL','football soccer ball labda foci minge balon fussball futball'],['🌻','SUNFLOWER','sunflower napraforgo girasol sonnenblume'],['🦊','FOX','fox roka vulpe zorro fuchs'],['🍩','DONUT','donut doughnut fank gogoasa'],['🎸','GUITAR','guitar gitar chitara guitarra gitarre'],['🐢','TURTLE','turtle teknos testoasa tortuga schildkrote'],['☃️','SNOWMAN','snowman hoember snow schneemann'],['🍍','PINEAPPLE','pineapple ananas pina'],['🐘','ELEPHANT','elephant elefant elefante'],['🏰','CASTLE','castle kastely var castel castillo schloss burg'],['🍦','ICE CREAM','ice icecream fagyi fagylalt inghetata helado eis'],['🦄','UNICORN','unicorn unikornis egyszarvu unicornio einhorn'],['🍋','LEMON','lemon citrom lamaie limon zitrone'],['🐸','FROG','frog beka broasca rana frosch']];
+const ME=/(^|[^\p{L}])(me+|én|en|eu+|yo|ich|moi|io|ja|я|меня|mich|mir)(?![\p{L}])/iu;
+const DAY='cube_free_'+new Date().toDateString();let had=new Set;try{if(LIVE)had=new Set(JSON.parse(localStorage.getItem(DAY)||'[]'))}catch(_){}
+const strip=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,sm=t=>(t=cl(t))*t*(3-2*t),out=t=>1-(1-cl(t))**3,R=(a,b)=>a+Math.random()*(b-a);
+const cut=(s,n=13)=>{const a=[...s];return a.length>n?a.slice(0,n-1).join('')+'…':s};
+// ---------- camera: the same numbers the scene was rendered with ----------
+const K=1650,PI=Math.PI,PT=22*PI/180,SP=Math.sin(PT),CP=Math.cos(PT);
+const pj=(x,y,z)=>{y-=3;const d=-y*SP-z*CP;return[540+x/d*K,1200-(y*CP-z*SP)/d*K,d]};
+const ray=(sy,D)=>{const u=-(sy-1200)/K;return[0,3+D*(-SP+u*CP),D*(-CP-u*SP)]}; // point at depth D under screen height sy
+const HOLD=[0,.95,-4.6],SHOWY=1235,SD=(()=>{const u=(SHOWY-1200)/K;return(K/690+.5)/Math.hypot(1,u)})(),SHOW=ray(SHOWY,SD),SHOWA=-(PT+Math.atan((SHOWY-1200)/K));
+// ---------- small matrix kit (column major) ----------
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
+const rotM=(ax,a)=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array(ax===0?[1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]:ax===1?[c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]:[c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1])};
+const posM=(p,s,rx=0,ry=0,rz=0)=>{const m=mul(rotM(1,ry),mul(rotM(0,rx),rotM(2,rz)));for(let i=0;i<12;i++)m[i]*=s;m[12]=p[0];m[13]=p[1];m[14]=p[2];return m};
+// ---------- the cube, drawn with WebGL ----------
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const GW=1080,GH=1240,GY=560,glc=mk(GW,GH),gl=glc.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
+let P;const VS=`#version 300 es
+precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 home;layout(location=3)in vec4 r0;layout(location=4)in vec4 r1;layout(location=5)in vec4 r2;
+uniform mat4 M;uniform float N;uniform vec2 pit;out vec3 L,ln,wn,wp,hm;void main(){L=p;ln=n;hm=home;vec4 q=vec4(p/N,1.);vec3 c=vec3(dot(r0,q),dot(r1,q),dot(r2,q)),m=vec3(dot(r0.xyz,n),dot(r1.xyz,n),dot(r2.xyz,n));
+vec4 w=M*vec4(c,1.);wp=w.xyz;wn=mat3(M)*m;vec3 e=w.xyz-vec3(0,3,0);float d=-e.y*pit.x-e.z*pit.y,u=e.y*pit.y-e.z*pit.x;vec2 s=vec2(540.+e.x/d*1650.,1200.-u/d*1650.);
+gl_Position=vec4(s.x/540.-1.,1.-(s.y-${GY}.)/${GH/2}.,(d-1.)/14.*2.-1.,1.);gl_Position.xyz*=d;gl_Position.w=d;}`;
+const FS=`#version 300 es
+precision highp float;in vec3 L,ln,wn,wp,hm;uniform sampler2D T;uniform float N,kind,lit,time;uniform vec3 edge;uniform vec2 pit;out vec4 o;
+vec3 env(vec3 d){vec3 c=mix(vec3(.05,.05,.08),vec3(.10,.13,.20),clamp(d.y*.5+.5,0.,1.));
+float a=smoothstep(.76,.90,dot(d,normalize(vec3(-.55,.9,.35)))),b=smoothstep(.80,.93,dot(d,normalize(vec3(.7,.75,.35))));c+=vec3(1.9,1.7,1.45)*a+vec3(1.6,1.45,1.3)*b;
+c+=vec3(.1,.45,.65)*smoothstep(.7,.95,dot(d,normalize(vec3(-1,.25,-.4))))+vec3(.55,.2,.55)*smoothstep(.7,.95,dot(d,normalize(vec3(1,.25,-.4))));return c;}
+void main(){vec3 n=normalize(wn),v=normalize(vec3(0,3,0)-wp),a=abs(ln);vec2 u,t;vec3 h=(hm+L/N)+.5;float outer; // which side of the small cube is this
+ float lim=.5-.5/N;if(a.x>a.y&&a.x>a.z){u=L.zy;t=vec2(ln.x>0.?1.-h.z:h.z,h.y);outer=step(lim-.01,hm.x*sign(ln.x));}else if(a.y>a.z){u=L.xz;t=vec2(h.x,ln.y>0.?1.-h.z:h.z);outer=step(lim-.01,hm.y*sign(ln.y));}else{u=L.xy;t=vec2(ln.z>0.?h.x:1.-h.x,h.y);outer=step(lim-.01,hm.z*sign(ln.z));}
+ vec2 q=abs(u)-vec2(.445-.09);float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.09;float w=fwidth(d);float st=(1.-smoothstep(-w,w,d))*outer;
+ vec3 pic=pow(texture(T,vec2(t.x,1.-t.y)).rgb,vec3(2.2)),al=mix(edge,pic,st);
+ float groove=smoothstep(.0,.03,abs(d+.0));float k=max(dot(n,normalize(vec3(-.45,.8,.55))),0.)*.62+max(dot(n,normalize(vec3(.6,.55,.6))),0.)*.42;float amb=.34+.16*n.y;
+ float f=pow(1.-max(dot(n,v),0.),5.);vec3 r=reflect(-v,n),e=env(r);vec3 c=al*min(k+amb+lit,1.08)*mix(.72,1.,max(groove,1.-st));c+=e*(.035+.55*f);float A=1.;
+ if(kind>.5&&kind<1.5){ // crystal
+  float tw=pow(max(0.,sin(dot(floor((hm+.5)*N+.5),vec3(12.7,31.1,7.3))+time*2.4)),24.);c=mix(edge*.55+e*.9,pic*(k+amb+.30),st*.88)+e*(.10+.9*f)+vec3(.9,1.,1.1)*tw*.35*st;A=mix(.6,.78,st);}
+ else if(kind>1.5&&kind<2.5){vec3 G=vec3(1.,.63,.20)*(e*1.5+.18+k*.35);c=mix(G,pic*(k+amb+lit)*1.02+vec3(1.,.8,.5)*e*.14,st);}
+ else if(kind>2.5){float z=.5+.5*sin(time*2.2+(hm.x+hm.y*1.3+hm.z)*7.);vec3 hu=mix(vec3(.15,.85,1.),vec3(1.,.15,.85),z);c=mix(hu*1.35,c*.96,st)+hu*.22*exp(-abs(d)*22.)*st;}
+ c=mix(c,1.-(1.-.72)*exp(-(c-.72)/(1.-.72)),step(.72,c));o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))*A,A);}`;
+let cnt=0,ibuf;const inst=new Float32Array(15*400);
+function glInit(){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
+ for(const u of['M','N','pit','T','kind','lit','time','edge'])P[u]=gl.getUniformLocation(P,u);
+ // rounded small cube, side 1
+ const h=.497,r=.055,b=h-r,G=[-h,-b-r*.38,-b,b,b+r*.38,h],v=[];for(let ax=0;ax<3;ax++)for(const s of[-1,1])for(let i=0;i<5;i++)for(let j=0;j<5;j++){const c=[[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]];if(s<0)c.reverse();for(const[a,e]of c){const p=[0,0,0];p[ax]=s*h;p[(ax+1)%3]=G[a];p[(ax+2)%3]=G[e];const k=p.map(x=>cl(x,-b,b)),d=p.map((x,i)=>x-k[i]),l=Math.hypot(...d);const n=d.map(x=>x/l);v.push(...k.map((x,i)=>x+n[i]*r),...n)}}
+ cnt=v.length/6;const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);
+ ibuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ibuf);gl.bufferData(gl.ARRAY_BUFFER,inst.byteLength,gl.DYNAMIC_DRAW);for(const[i,n,o]of[[2,3,0],[3,4,12],[4,4,28],[5,4,44]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,60,o);gl.vertexAttribDivisor(i,1)}
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform2f(P.pit,SP,CP);gl.viewport(0,0,GW,GH);gl.clearColor(0,0,0,0)}
+function texOf(c){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
+// each small cube: home place, turned axes (rows) and present place, all in exact whole steps
+function newCube(N){const a=[],m=(N-1)/2;for(let x=0;x<N;x++)for(let y=0;y<N;y++)for(let z=0;z<N;z++)if([x,y,z].some(q=>q===0||q===N-1)){const p=[x-m,y-m,z-m];a.push({h:p,p:[...p],r:[[1,0,0],[0,1,0],[0,0,1]]})}return a}
+const turn=(v,ax,q)=>{const a=(ax+1)%3,b=(ax+2)%3,o=[...v];for(let i=0;i<(q+4)%4;i++){const t=o[a];o[a]=-o[b];o[b]=t}return o};
+function apply(c,m){for(const k of c)if(m.L.includes(Math.round(k.p[m.ax]+(m.N-1)/2))){k.p=turn(k.p,m.ax,m.q);const C=[0,1,2].map(j=>turn([k.r[0][j],k.r[1][j],k.r[2][j]],m.ax,m.q));k.r=[0,1,2].map(i=>[C[0][i],C[1][i],C[2][i]])}}
+function scramble(c,N,n){const s=[];let la=-1,ll=-1;for(let i=0;i<n;i++){let ax,l;do{const w=Math.random();ax=w<.42?1:w<.78?0:2;l=Math.random()<.72||N<4?(Math.random()<.62?N-1:0):Math.random()*N|0}while(ax===la&&l===ll||(N===3&&l===1));la=ax;ll=l;const L=N>4&&Math.random()<.4?(l>N/2?[l,l-1]:[l,l+1]):[l],m={ax,N,L:L.filter(x=>x>=0&&x<N),q:Math.random()<.5?1:-1};apply(c,m);s.push(m)}return s.reverse().map(m=>({...m,q:-m.q}))}
+function draw3(cube,N,tex,T,M,mv,ang,lit=0,time=0,clear=true){if(clear)gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let o=0;const c=Math.cos(ang),s=Math.sin(ang);
+ for(const k of cube){let rows=k.r,p=k.p;if(mv&&mv.L.includes(Math.round(p[mv.ax]+(N-1)/2))){const a=(mv.ax+1)%3,b=(mv.ax+2)%3,ro=v=>{const w=[...v];w[a]=v[a]*c-v[b]*s;w[b]=v[a]*s+v[b]*c;return w};p=ro(p);const C=[0,1,2].map(j=>ro([rows[0][j],rows[1][j],rows[2][j]]));rows=[0,1,2].map(i=>[C[0][i],C[1][i],C[2][i]])}
+  inst[o++]=k.h[0]/N;inst[o++]=k.h[1]/N;inst[o++]=k.h[2]/N;for(let i=0;i<3;i++){inst[o++]=rows[i][0];inst[o++]=rows[i][1];inst[o++]=rows[i][2];inst[o++]=p[i]/N}}
+ gl.bindBuffer(gl.ARRAY_BUFFER,ibuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,o));gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniformMatrix4fv(P.M,false,M);gl.uniform1f(P.N,N);gl.uniform1f(P.kind,T[5]);gl.uniform1f(P.lit,lit);gl.uniform1f(P.time,time);gl.uniform3f(P.edge,...T[4]);
+ if(T[5]===1){gl.cullFace(gl.FRONT);gl.drawArraysInstanced(gl.TRIANGLES,0,cnt,cube.length);gl.clear(gl.DEPTH_BUFFER_BIT)}gl.cullFace(gl.BACK);gl.drawArraysInstanced(gl.TRIANGLES,0,cnt,cube.length)}
+// a finished cube on the table becomes a flat picture, so old cubes cost nothing
+function still(tex,T,p,s,ry){draw3(newCube(T[0]),T[0],tex,T,posM(p,s,0,ry),null,0);const a=pj(...p),r=Math.ceil(s*K/a[2]*.98),x=Math.round(a[0]-r),y=Math.round(a[1]-r),c=mk(2*r,2*r);c.getContext('2d').drawImage(glc,-x,GY-y);return{im:c,x,y}}
+// ---------- pictures ----------
+const load=s=>new Promise((ok,no)=>{const i=new Image;setTimeout(no,8000);i.onload=()=>ok(i);i.onerror=no;i.src=s});
+const hue=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
+function square(im){const c=mk(512,512),x=c.getContext('2d'),w=im.width,h=im.height,m=Math.min(w,h);x.imageSmoothingQuality='high';x.drawImage(im,(w-m)/2,(h-m)/3,m,m,0,0,512,512);return c}
+function drawn(txt,key){const c=mk(512,512),x=c.getContext('2d'),h=hue(key),G=x.createLinearGradient(0,0,512,512);G.addColorStop(0,`hsl(${h} 80% 72%)`);G.addColorStop(.5,`hsl(${(h+30)%360} 72% 54%)`);G.addColorStop(1,`hsl(${(h+75)%360} 70% 42%)`);x.fillStyle=G;x.fillRect(0,0,512,512);x.globalAlpha=.16;x.fillStyle='#fff';for(let i=0;i<5;i++){x.beginPath();x.arc((h*7+i*137)%512,(h*3+i*211)%512,40+i*22,0,7);x.fill()}x.globalAlpha=1;
+ x.textAlign='center';x.textBaseline='middle';const e=/\p{Extended_Pictographic}/u.test(txt);x.font=e?'350px "Noto Color Emoji","Apple Color Emoji",sans-serif':'310px '+FONT;x.shadowColor='#0006';x.shadowBlur=26;x.shadowOffsetY=12;x.fillStyle='#fff';x.fillText(txt,256,e?280:270);return c}
+async function picture(o){if(o.img)return o.img;if(o.pic)try{return square(await load(o.pic.startsWith('http')&&LIVE?'/api/pic?u='+encodeURIComponent(o.pic):o.pic))}catch(_){}
+ return drawn((String(o.nick).match(/[\p{L}\p{N}]/u)||['★'])[0].toUpperCase(),o.nick)}
+// ---------- who is next ----------
+const queue=[];let bag=[],busy=false,toast=null,solved=null,paused=false,started=false,cur=null,best=null,pile=[],sweep=0,made=0;
+const STAND=[[-1.95,.97,-9,.66],[1.95,.97,-9,.66],[-2.02,.35,-6.95,.56],[2.02,.35,-6.95,.56]],stands=[null,null,null,null];let standN=0;
+const PS=.5,ROWS=[6,5,4],SLOTS=[];ROWS.forEach((n,r)=>{for(let i=0;i<n;i++)SLOTS.push([(i-(n-1)/2)*PS*1.03,.02+PS*(r+.5),-8.5+r*.03])});
+const tierOf=c=>{let i=0;TIERS.forEach((t,k)=>{if(c>=t[1])i=k});return i};
+function order(o){if(queue.length>=MAXQ)return;const i=queue.findIndex(q=>q.free);i<0?queue.push(o):queue.splice(i,0,o);hurry()}
+function freeTurn(o){if(!o.user||had.has(o.user)||!ME.test(o.text)||o.text.trim().split(/\s+/).length>3||queue.filter(q=>q.free).length>=MAXFREE)return;had.add(o.user);
+ if(LIVE)try{for(const k of Object.keys(localStorage))if(k.startsWith('cube_free_')&&k!==DAY)localStorage.removeItem(k);localStorage.setItem(DAY,JSON.stringify([...had].slice(-5000)))}catch(_){}
+ queue.push({user:o.user,nick:o.nick,pic:o.pic,img:o.img,free:true,T:FREE,rep:1,i:1});say('@'+cut(o.nick)+' is in line!');hurry()}
+const hurry=()=>{if(cur&&cur.thing&&cur.ph==='solve')cur.rush=true}; // a waiting viewer does not sit through a guess cube
+async function nextOne(){if(busy)return;busy=true;try{let q=queue.shift(),src;solved=null;if(q)src=q.src||await picture(q);else{if(!bag.length)bag=THINGS.map((_,i)=>i).sort(()=>Math.random()-.5);const t=THINGS[bag.pop()];q={user:'',nick:t[1],thing:t,T:TIERS[Math.random()*3|0],rep:1,i:1};src=drawn(t[0],t[1])}
+  const T=q.T,c=newCube(T[0]),mv=scramble(c,T[0],T[6]),d=T[7]*R(.82,1.12)*(q.rep>3?.7:1);let S=0;for(const m of mv)S+=m.w=R(.75,1.2);let a=0;for(const m of mv){m.t0=a/S*d;a+=m.w;m.t1=a/S*d}
+  const av=mk(72,72),x=av.getContext('2d');x.beginPath();x.arc(36,36,36,0,7);x.clip();x.drawImage(src,0,0,72,72);
+  cur={...q,src,tex:texOf(src),c,mv,k:0,d,ph:'ready',b:0,rec:false,t:0,clock:0,av,seed:R(0,9)}}finally{busy=false}}
+const say=t=>{toast={t,at:performance.now()}};
+function chat(o){if(cur&&cur.thing&&!solved&&(cur.ph==='ready'||cur.ph==='solve')){const ws=strip(o.text).split(/[^a-z0-9]+/);if(cur.thing[2].split(' ').some(a=>ws.includes(a))){solved=o.nick;say('@'+cut(o.nick)+' got it!');burst(26,540,900);sfx.ding()}}}
+function event(d){if(d.type==='status'){$('st').className=d.state==='connected'?'ok':'';return}
+ const nick=String(d.nick||d.user||'').slice(0,40);
+ if(d.type==='sl'&&d.k==='chat'){const o={user:d.user,nick,pic:d.pic,img:d.img,text:String(d.text||'')};chat(o);return freeTurn(o)}
+ if(d.type==='bt'&&d.k==='gift'){const n=Math.max(1,+d.count||1),coins=+d.coins||n,per=+d.per||Math.max(1,Math.round(coins/n));order({user:d.user,nick,pic:d.pic,img:d.img,T:TIERS[tierOf(per)],rep:Math.min(MAXREP,n),n,i:1});sfx.ding();say('@'+cut(nick)+' sent '+(n>1?n+' cubes!':'a cube!'))}}
+// ---------- particles ----------
+let parts=[];const COL=['#ffc24a','#ff5a6d','#fff','#43d1ea','#c06bff'];
+function burst(n,x,y,g0=1){for(let i=0;i<n;i++){const a=R(0,7),v=R(150,720)*g0;parts.push({x:x+R(-60,60),y:y+R(-60,60),vx:Math.cos(a)*v,vy:Math.sin(a)*v-240,a:R(0,6),va:R(-9,9),s:R(8,18),c:COL[i%5],l:R(.9,2.1),g:900})}parts=parts.slice(-220)}
+// ---------- sound (made in the browser) ----------
+let ac=null,ao;const sfx={on(){if(ac)return ac.resume();ac=new(window.AudioContext||webkitAudioContext);ao=ac.createGain();ao.gain.value=.5;ao.connect(ac.destination)},
+ noise(t,d,f,v,q=1){const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length)**3;n.buffer=b;const k=ac.createBiquadFilter(),h=ac.createGain();k.type='bandpass';k.frequency.value=f;k.Q.value=q;h.gain.value=v;n.connect(k);k.connect(h);h.connect(ao);n.start(t)},
+ tone(t,f,d,v,ty='sine',f2){const o=ac.createOscillator(),h=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);h.gain.setValueAtTime(v,t);h.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(h);h.connect(ao);o.start(t);o.stop(t+d)},
+ click(){if(!ac)return;const t=ac.currentTime;this.noise(t,.05,R(900,1500),.55,.7);this.noise(t+.07,.035,R(2600,3900),.9,1.6);this.tone(t+.07,R(300,380),.03,.16,'triangle',170)},
+ beep(f=1900){if(ac)this.tone(ac.currentTime,f,.09,.16,'square')},drop(){if(ac){this.tone(ac.currentTime,170,.12,.6,'sine',70);this.noise(ac.currentTime,.06,700,.7)}},ding(){if(ac)[1318,1760].forEach((f,i)=>this.tone(ac.currentTime+i*.09,f,.5,.2))},
+ whoosh(){if(ac)this.noise(ac.currentTime,.28,900,.5,.6)},win(){if(ac)[523,659,784,1047].forEach((f,i)=>this.tone(ac.currentTime+i*.075,f,.42,.18,'triangle'))},best(){if(ac)[784,988,1175,1568,1976].forEach((f,i)=>this.tone(ac.currentTime+i*.08,f,.6,.17,'triangle'))}};
+// ---------- 2D helpers ----------
+function text(s,x,y,size,o={}){const c=o.g||g;c.font=size+'px '+FONT;let w=c.measureText(s).width;const m=o.max||960;if(w>m){size*=m/w;c.font=size+'px '+FONT}c.textAlign=o.al||'center';c.textBaseline='middle';c.lineJoin='round';if(o.st){c.lineWidth=size*(o.lw||.2);c.strokeStyle=o.st;c.strokeText(s,x,y+size*.07);c.strokeText(s,x,y)}c.fillStyle=o.c||'#fff';c.fillText(s,x,y);return Math.min(w,m)}
+const rr=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+const SEG=[0x77,0x24,0x5d,0x6d,0x2e,0x6b,0x7b,0x25,0x7f,0x6f]; // top, top-left, top-right, middle, bottom-left, bottom-right, bottom
+function digit(c,n,x,y,w,h,on,off){const t=w*.17,q=(i,ax,ay,bx,by)=>{const f=n>=0&&SEG[n]>>i&1;if(!f&&!off)return;c.fillStyle=f?on:off;const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy),u=dx/l,v=dy/l,k=t/2,e=t*.12;c.beginPath();c.moveTo(ax+u*e,ay+v*e);c.lineTo(ax+u*(e+k)-v*k,ay+v*(e+k)+u*k);c.lineTo(bx-u*(e+k)-v*k,by-v*(e+k)+u*k);c.lineTo(bx-u*e,by-v*e);c.lineTo(bx-u*(e+k)+v*k,by-v*(e+k)-u*k);c.lineTo(ax+u*(e+k)+v*k,ay+v*(e+k)-u*k);c.fill()};
+ const m=y+h/2;q(0,x,y,x+w,y);q(1,x,y,x,m);q(2,x+w,y,x+w,m);q(3,x,m,x+w,m);q(4,x,m,x,y+h);q(5,x+w,m,x+w,y+h);q(6,x,y+h,x+w,y+h)}
+function clock(c,v,xr,y,w,h,on,off){const s=Math.min(99.99,v).toFixed(2).padStart(5,' '),st=w*1.42;let x=xr-w;for(let i=4;i>=0;i--){if(s[i]==='.'){c.fillStyle=on;c.beginPath();c.arc(x+w*1.21,y+h,w*.12,0,7);c.fill();continue}digit(c,s[i]===' '?-1:+s[i],x,y,w,h,on,off);x-=st}}
+function icon(k,x,y){g.fillStyle='rgba(255,255,255,.07)';g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=2.5;g.beginPath();g.roundRect(x-36,y-34,72,68,17);g.fill();g.stroke();g.strokeStyle=g.fillStyle='#fff3dc';g.lineWidth=5;g.lineCap='round';g.beginPath();
+ if(k==='gear'){g.arc(x,y,10,0,7);g.stroke();for(let i=0;i<8;i++){const a=i*PI/4;g.beginPath();g.moveTo(x+Math.cos(a)*13,y+Math.sin(a)*13);g.lineTo(x+Math.cos(a)*16,y+Math.sin(a)*16);g.stroke()}}
+ else if(k==='sound'){g.moveTo(x-17,y-6);g.lineTo(x-9,y-6);g.lineTo(x,y-15);g.lineTo(x,y+15);g.lineTo(x-9,y+6);g.lineTo(x-17,y+6);g.fill();g.beginPath();if(muted){g.moveTo(x+8,y-7);g.lineTo(x+20,y+7);g.moveTo(x+20,y-7);g.lineTo(x+8,y+7)}else{g.arc(x+2,y,9,-.8,.8);g.moveTo(x+14,y-12);g.arc(x+2,y,17,-.8,.8)}g.stroke()}
+ else if(k==='pause'){if(paused){g.moveTo(x-8,y-14);g.lineTo(x+14,y);g.lineTo(x-8,y+14);g.fill()}else{g.fillRect(x-11,y-14,7,28);g.fillRect(x+4,y-14,7,28)}}
+ else{for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(x+a*14,y+b*5);g.lineTo(x+a*14,y+b*14);g.lineTo(x+a*5,y+b*14)}g.stroke()}}
+let muted=false;const setMute=m=>{muted=m;if(ao)ao.gain.value=m?0:.5;$('mu').muted=m};
+// ---------- hands: right hand pictures, the left is the mirror image ----------
+// each: full picture, front-only picture (what lies over the cube), soft shadow of the front part
+let bg,hd={};const HO={h1:[540,760],h2:[540,760],h3:[540,700],h4:[540,1150]};
+const shade=im=>{const s=mk(im.width>>2,im.height>>2),x=s.getContext('2d');x.filter='blur(5px)';x.drawImage(im,0,0,s.width,s.height);x.filter='none';x.globalCompositeOperation='source-in';x.fillStyle='#000';x.fillRect(0,0,s.width,s.height);return s};
+// c: target canvas, k: pose, part: 0 whole 1 front 2 shadow; the pose is scaled around (px,py) and moved to (tx,ty)
+function hand(c,k,part,side,px,py,tx,ty,s,al=1,dx=0,dy=0,rot=0){const h=hd[k];if(!h||al<=0)return;c.save();c.globalAlpha=al*(part===2?.5:1);c.translate(tx,ty);c.scale(side*s,s);c.translate(dx,dy);if(rot){c.translate(430,330);c.rotate(rot);c.translate(-430,-330)}c.translate(HO[k][0]-px,HO[k][1]-py);const im=h[part];if(part===2){c.translate(6,22);c.drawImage(im,0,0,im.width*4,im.height*4)}else c.drawImage(im,0,0);c.restore()}
+// ---------- one frame ----------
+const holdS=pj(...HOLD),showS=[540,SHOWY,SD];const lay=mk(GW,GH),lg=lay.getContext('2d');
+let lastT=0,fly=null,push=0,now0=0,rank=0;
+const ordinal=s=>s[0].toUpperCase()+s.slice(1);
+function land(){const f=fly;fly=null;if(!f)return;const s=still(f.tex,f.T,f.to,f.ts,f.ry||0);s.nick=f.nick;s.pop=0;if(f.st>=0){stands[f.st]=s;burst(30,s.x+s.im.width/2,s.y+40,.7)}else pile[f.slot]=s;gl.deleteTexture(f.tex);sfx.drop()}
+function advance(dt){if(!cur){if(started&&!busy&&!sweep)nextOne();return}
+ cur.t+=dt;const c=cur;
+ if(c.ph==='ready'){if(!c.b&&c.t>.12){c.b=1;sfx.beep(1300)}if(c.t>.42){c.ph='grab';c.t=0;sfx.beep(2100);c.go=1}}
+ else if(c.ph==='grab'){c.clock+=dt;if(c.t>.30){c.ph='solve';c.t=0}}
+ else if(c.ph==='solve'){const q=c.rush?2.6:1;c.t+=dt*(q-1);c.clock+=dt*q;while(c.k<c.mv.length&&c.t>=c.mv[c.k].t1){apply(c.c,c.mv[c.k]);c.k++;sfx.click()}if(c.k>=c.mv.length){c.ph='show';c.t=0;sfx.win();made++;c.rec=!c.thing&&!c.free&&c.T[0]===3&&(!best||c.clock<best.t);if(c.rec){best={t:c.clock,nick:c.nick};if(made>3)sfx.best()}if(!c.thing)burst(c.T[8]?70:26,540,1150)}}
+ else if(c.ph==='show'){const L=(c.thing?.95:c.rep>3?.7:c.T[8]?2:1.35);if(c.t>L){c.ph='put';c.t=0;sfx.whoosh();let st=-1;if(c.T[8]&&!c.thing&&c.i===c.rep){st=standN++%4}
+   if(st>=0){stands[st]=null;const s=STAND[st];fly={t:0,tex:c.tex,T:c.T,st,to:[s[0],s[1]+s[3]/2+.03,s[2]],ts:s[3],ry:st%2?-.28:.28,nick:c.nick}}
+   else{const i=pile.length;fly={t:0,tex:c.tex,T:c.T,st:-1,slot:i,to:SLOTS[i],ts:PS,nick:c.nick}}pile.length+=st<0?1:0}}
+ else if(c.ph==='put'){if(fly){fly.t+=dt/.42;if(fly.t>=1){land();sfx.beep(1700)}}
+  if(c.t>.62){if(c.i<c.rep)queue.unshift({...c,i:c.i+1,src:c.src});if(pile.length>=SLOTS.length)sweep=.001;cur=null;if(!sweep)nextOne()}}}
+function tick(now){const dt=Math.min(.05,(now-lastT)/1000||0);lastT=now;if(!bg||paused)return;now0=now/1000;
+ advance(dt);if(sweep){sweep+=dt/.7;if(sweep>=1){sweep=0;pile=[]}}
+ const c=cur,ph=c?c.ph:'idle',t=c?c.t:0;
+ // how far the cube is up in the hands (0 table .. 1 held) and up at the lens (0 .. 1)
+ const up=ph==='ready'||ph==='idle'?0:ph==='grab'?sm(t/.30):1,lens=ph==='show'?sm(t/.26):ph==='put'?1-sm(t/.3):0;
+ push+=((ph==='show'?1:0)-push)*Math.min(1,dt*7);const Z=1+.05*push;
+ g.setTransform(1,0,0,1,0,0);g.save();g.translate(540,1150);g.scale(Z,Z);g.translate(-540,-1150);
+ g.drawImage(bg,0,0);
+ // score board
+ {const T=c?c.T:TIERS[0],on='#fff6e0';text(T[5]?T[3].split(' ')[0]:T[3],232,632,T[5]?46:66,{c:'#7fe9ff',max:180});g.shadowColor='rgba(255,220,150,.75)';g.shadowBlur=c&&ph!=='ready'?16:6;clock(g,c?c.clock:0,672,582,58,98,on,'rgba(255,240,210,.055)');g.shadowBlur=0;
+  text('BEST 3x3',812,594,24,{c:'#ffc24a',max:190});if(best){clock(g,best.t,890,618,25,40,'#ffc24a','');text('@'+cut(best.nick,12),812,684,22,{c:'#fff',max:200})}else text('- - -',812,642,34,{c:'#8d7a4e'})}
+ // name plate
+ if(c){const hide=c.thing&&ph!=='show'&&ph!=='put'&&!solved,n=c.thing?(hide?'WHAT IS IT?':solved?'@'+cut(solved,14):c.nick):'@'+cut(c.nick,16),r=c.rep>1?'  '+c.i+'/'+c.rep:'';g.font='36px '+FONT;const w=Math.min(400,g.measureText(n+r).width),av=!c.thing;const x=540-w/2+(av?30:0);if(av){g.drawImage(c.av,x-62,772-24,48,48);g.strokeStyle='#ffc24a';g.lineWidth=3;g.beginPath();g.arc(x-38,772,25,0,7);g.stroke()}text(n+r,x,774,36,{al:'left',c:'#ffe2a3',max:400})}
+ // trophy stands
+ stands.forEach((s,i)=>{const S=STAND[i],b=i<2?pj(S[0],.70,-8.59):pj(S[0],.13,-6.61);if(s){s.pop=Math.min(1,s.pop+dt*3);const k=1+.12*Math.sin(s.pop*PI)*(1-s.pop);g.save();g.translate(s.x+s.im.width/2,s.y+s.im.height);g.scale(k,k);g.drawImage(s.im,-s.im.width/2,-s.im.height);g.restore()}
+  text(s?'@'+cut(s.nick,12):i<2?'YOUR CUBE':'VIP',b[0],b[1],s?24:20,{c:s?'#fff':'#b48a3c',max:i<2?142:150})});
+ // pile
+ pile.forEach((s,i)=>{if(!s)return;s.pop=Math.min(1,s.pop+dt*4);let x=s.x,y=s.y,a=0;if(sweep){const k=cl(sweep*1.5-(i%6)*.06);x+=k*k*1100;y+=k*k*(60-(i%5)*30);a=k*2.5}
+  if(i<6){g.globalAlpha=.55*(1-sweep);g.fillStyle='#000';g.filter='none';const p=pj(SLOTS[i][0],0,-8.2);const G=g.createRadialGradient(p[0],p[1],5,p[0],p[1],62);G.addColorStop(0,'rgba(0,0,0,.8)');G.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate(0,p[1]*.7);g.scale(1,.3);g.fillStyle=G;g.fillRect(p[0]-62,p[1]-62,124,124);g.restore();g.globalAlpha=1}
+  g.save();g.translate(x+s.im.width/2,y+s.im.height/2);if(a)g.rotate(a);const k=1+.08*Math.sin(s.pop*PI);g.scale(k,k);g.drawImage(s.im,-s.im.width/2,-s.im.height/2);g.restore()});
+ // pad: clock and lamps
+ {const a=pj(-.36,.2,-5.02),b=pj(.36,.2,-5.02),w=b[0]-a[0];g.save();g.translate(540,a[1]);g.scale(1,.62);clock(g,c?c.clock:0,540-540+w*.40,-32,w*.135,64,'#10231a','rgba(16,35,26,.07)');g.restore();
+  const run=ph==='grab'||ph==='solve'||ph==='show';for(const[x,on,cc]of[[-.34,!run,'255,60,50'],[.34,run||ph==='ready'&&t>.12,'70,255,120']])if(on){const p=pj(x,.22,-5.42),G=g.createRadialGradient(p[0],p[1],2,p[0],p[1],46);G.addColorStop(0,`rgba(${cc},.95)`);G.addColorStop(.25,`rgba(${cc},.5)`);G.addColorStop(1,`rgba(${cc},0)`);g.globalCompositeOperation='lighter';g.fillStyle=G;g.fillRect(p[0]-46,p[1]-46,92,92);g.globalCompositeOperation='source-over'}}
+ // ---- hands on the pad ----
+ const flat=ph==='idle'||ph==='ready'?1:ph==='grab'?1-sm(t/.17):ph==='put'?sm((t-.24)/.2):0;
+ const press=ph==='ready'?-7*Math.sin(cl(t/.2)*PI):0;
+ const padHands=()=>{for(const s of[1,-1])hand(g,'h4',0,s,540,1500,540,1500,1,Math.min(1,flat*4),(1-flat)*150,(1-flat)*-90-press+(ph==='idle'?3*Math.sin(now0*2+s):0))};
+ if(flat>0&&ph!=='put')padHands();
+ // ---- the cube ----
+ if(c&&!(ph==='put'&&!fly)){const wob=up*(1-lens),b=now0*2.3+c.seed,sx=wob*.05*Math.sin(b*1.3),sy=wob*.03*Math.sin(b*1.7+1),mv=ph==='solve'?c.mv[c.k]:null;let ang=0;if(mv)ang=mv.q*PI/2*sm((c.t-mv.t0)/(mv.t1-mv.t0));
+  let p,s=1,rx,ry=0,rz=0;const START=[0,.34,-6.75];
+  if(ph==='put'){const u=sm(fly.t),a=[0,1,2].map(i=>lerp(SHOW[i],fly.to[i],u));p=a;p[1]+=Math.sin(u*PI)*.55;s=lerp(1,fly.ts,u);rx=lerp(SHOWA,0,u)-u*(1-u)*2;ry=fly.ry?lerp(0,fly.ry,u):0}
+  else{const l=lens;p=[0,1,2].map(i=>lerp(lerp(START[i],HOLD[i],up),SHOW[i],l));p[0]+=sx;p[1]+=sy;s=lerp(lerp(.64,1,up),1,l);rx=lerp(0,SHOWA,l)+wob*.10*Math.sin(b);ry=lerp(lerp(.35,0,up),0,l)+wob*.13*Math.sin(b*.9+2);if(ph==='show'&&t>.3){ry+=.045*Math.sin((t-.3)*5);rx+=.02*Math.sin((t-.3)*3.2)}}
+  if(up<.6){const q=pj(p[0],0,p[2]),G=g.createRadialGradient(0,0,4,0,0,105);G.addColorStop(0,'rgba(0,0,0,.75)');G.addColorStop(1,'rgba(0,0,0,0)');g.save();g.globalAlpha=1-up/.6;g.translate(q[0],q[1]);g.scale(1,.35);g.fillStyle=G;g.fillRect(-105,-105,210,210);g.restore()}
+  draw3(c.c,c.T[0],c.tex,c.T,posM(p,s,rx,ry,rz),mv,ang,.10*lens,now0);
+  // where the hands go: they follow the cube
+  const cs=pj(...p),holdA=(ph==='grab'?sm((t-.08)/.17):ph==='put'?1-sm(t/.16):up),kS=(1/(cs[2]))/(1/holdS[2]),big=cl((lens-.45)/.4),kB=(1/cs[2])/(1/showS[2]);
+  let k1='h1',k2='h1',d1=0,d2=0,r1=0,r2=0;if(mv){const q=cl((c.t-mv.t0)/(mv.t1-mv.t0)),l=Math.sin(q*PI),hi=mv.L[0]>=(mv.N-1)/2;if(mv.ax===1){if(mv.q>0){if(q<.62)k1='h2';r1=-.03*l;d2=2*l}else{if(q<.62)k2='h2';r2=-.03*l;d1=2*l}}else if(mv.ax===0){if(hi){d1=16*l;r1=(mv.q>0?-.10:.10)*l}else{d2=16*l;r2=(mv.q>0?-.10:.10)*l}}else{d1=9*l;r1=.06*l*mv.q;if(q<.5)k1='h2'}}
+  const open=(1-holdA)*170,rel=ph==='put'?1:0;
+  const hands=(ctx,part)=>{for(const[sd,k,d,r]of[[1,k1,d1,r1],[-1,k2,d2,r2]]){if(big<1)hand(ctx,k,part,sd,holdS[0],holdS[1],cs[0],cs[1],kS,Math.min(1,holdA*4)*(part===2?1-big:1),d+open,open*.35,r);if(big>0)hand(ctx,'h3',part,sd,showS[0],showS[1],cs[0],cs[1],kB,big*Math.min(1,holdA*4),open*1.4,open*.5)}};
+  hands(g,0);
+  if(c.T[5]>1||ph==='show'){const G=g.createRadialGradient(cs[0],cs[1],30,cs[0],cs[1],560),h=c.T[5]===2?'255,190,70':c.T[5]===3?'190,80,255':c.T[5]===1?'120,220,255':'255,225,170';G.addColorStop(0,`rgba(${h},${.30*lens})`);G.addColorStop(1,`rgba(${h},0)`);g.globalCompositeOperation='lighter';g.fillStyle=G;g.fillRect(0,560,1080,1400);g.globalCompositeOperation='source-over'}
+  lg.globalCompositeOperation='copy';lg.drawImage(glc,0,0);lg.globalCompositeOperation='source-atop';lg.save();lg.translate(0,-GY);if(holdA>0)hands(lg,2);lg.restore();
+  if(ph==='show'){const u=(t-.28)/.5;if(u>0&&u<1){const x=cs[0]-700+u*1400,G=lg.createLinearGradient(x-90,0,x+90,60);G.addColorStop(0,'rgba(255,255,255,0)');G.addColorStop(.5,'rgba(255,255,255,.34)');G.addColorStop(1,'rgba(255,255,255,0)');lg.fillStyle=G;lg.fillRect(0,0,GW,GH)}} // a gleam runs over the finished cube
+  g.drawImage(lay,0,GY);
+  if(holdA>0)hands(g,1);}
+ if(flat>0&&ph==='put')padHands();
+ g.restore();
+ // ---- fixed layer: top bar, list, words ----
+ g.fillStyle='#10131f';g.fillRect(0,272,W,113);g.fillStyle='#ffc24a';g.fillRect(0,382,W,3);
+ g.save();g.translate(35,331);g.transform(1,0,-.2,1,0,0);text('ROMI',0,0,46,{al:'left',c:'#fff'});const lw=g.measureText('ROMI ').width;text('CUBE',lw,0,46,{al:'left',c:'#ffc24a'});g.restore();
+ ['gear','sound','pause','full'].forEach((k,i)=>icon(k,747+i*88,331));
+ if(LIST)TIERS.forEach((T,i)=>{const x=97+i*177.2,on=c&&!c.free&&!c.thing&&c.T===T;rr(x-83,400,166,104,20,on?'rgba(255,194,74,.95)':'rgba(10,13,24,.78)');g.strokeStyle=on?'#fff':'rgba(255,255,255,.22)';g.lineWidth=2.5;g.beginPath();g.roundRect(x-83,400,166,104,20);g.stroke();g.font='44px "Noto Color Emoji","Apple Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(T[2],x-46,436);text(String(T[1]),x+28,438,36,{c:on?'#241a05':'#ffd98a',max:88});text(T[3],x,482,27,{c:on?'#241a05':'#fff',max:150})});
+ if(c&&ph==='show'){const a=sm(t/.2),s=1+.25*(1-a),line=c.thing?(solved?'@'+cut(solved)+' GOT IT!':c.nick+'!'):c.rec&&best?'NEW BEST  '+c.clock.toFixed(2):c.free?'SOLVED!  '+c.clock.toFixed(2):'THANK YOU!';g.save();g.globalAlpha=a;g.translate(540,1672);g.scale(s,s);text(c.thing?line:'@'+cut(c.nick,16),0,0,70,{st:'#0b0e16',c:'#fff',max:900});if(!c.thing)text(line,0,74,48,{st:'#0b0e16',c:'#ffc24a',max:800});g.restore()}
+ else{const m=queue.length?queue.length+(queue.length===1?' CUBE':' CUBES')+' IN LINE':c&&c.thing?'GUESS IT IN THE CHAT':'';g.save();g.globalAlpha=.94;rr(265,1782,550,62,31,'rgba(10,13,24,.8)');text('COMMENT “ME” TO PLAY',540,1815,34,{c:'#ffc24a',max:500});g.restore();if(m)text(m,540,1880,28,{c:'#fff',st:'#0b0e16'})}
+ for(const p of parts){p.l-=dt;p.vy+=p.g*dt;p.vx*=1-dt*.8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt;g.save();g.globalAlpha=cl(p.l*3);g.translate(p.x,p.y);g.rotate(p.a);g.scale(1,Math.cos(p.a*1.7));g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.65);g.restore()}parts=parts.filter(p=>p.l>0);
+ if(toast){const a=(now-toast.at)/1000,L=2.2;if(a>L||a<0)toast=null;else{g.globalAlpha=Math.min(1,a*6,(L-a)*4);g.font='42px '+FONT;const w=Math.min(960,g.measureText(toast.t).width+90);rr(540-w/2,838,w,78,39,'#ffc24a');text(toast.t,540,879,42,{c:'#241a05',max:w-60});g.globalAlpha=1}}
+}
+function frame(now){requestAnimationFrame(frame);tick(now)}
+function fit(){const w=innerWidth,h=innerHeight,s=w/h>.6?h/H*1.18:Math.max(w/W,h/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}addEventListener('resize',fit);fit();
+let song=Math.random()*3|0;const mu=$('mu'),play=()=>{mu.src='battle'+(song++%3+1)+'.mp3';mu.volume=.42;mu.play().catch(()=>{})};mu.onended=play;
+async function start(){if(started)return;started=true;$('tap').hidden=true;sfx.on();play();if(!LIVE||Q.get('test')==='1')$('panel').hidden=false;try{await navigator.wakeLock?.request('screen')}catch(_){}}
+$('tap').onclick=start;cv.onclick=e=>{if(!started)return start();sfx.on();if(mu.paused)mu.play().catch(()=>{});const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;if(Math.abs(y-331)>60||x<700)return;const i=Math.round((x-747)/88);
+ if(i===0)$('panel').hidden=!$('panel').hidden;if(i===1)setMute(!muted);if(i===2){paused=!paused;if(paused)icon('pause',923,331)}if(i===3)document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
+// double tap throws away the present cube (a picture that does not belong on the air) with all its repeats
+cv.ondblclick=e=>{const b=cv.getBoundingClientRect(),y=(e.clientY-b.top)/b.height*H;if(y<700)return;if(cur&&!fly&&!busy){gl.deleteTexture(cur.tex);cur=null}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&started)navigator.wakeLock?.request('screen').catch(()=>{})});
+let own=null;const who=()=>$('nm').value.trim()||'Kinga',gift=(c,n=1)=>event({type:'bt',k:'gift',user:who(),nick:who(),img:own,count:n,per:c,coins:c*n});
+$('gs').innerHTML=TIERS.map(t=>`<button data-c="${t[1]}">${t[2]}<br>${t[1]}</button>`).join('')+'<button data-c="1" data-n="3">🌹<br>×3</button>';$('gs').onclick=e=>{const b=e.target.closest('button');if(b)gift(+b.dataset.c,+b.dataset.n||1)};
+let mn=0;$('me').onclick=()=>event({type:'sl',k:'chat',user:who()+(++mn),nick:who(),img:own,text:'me'});
+$('guess').onclick=()=>cur&&cur.thing&&chat({nick:who(),text:cur.thing[2].split(' ')[0]});$('hide').onclick=()=>{$('panel').hidden=true};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{own=square(await load(u));gift(1)}catch(_){say('Cannot open this picture')}URL.revokeObjectURL(u);e.target.value=''};
+if(LIVE){$('st').hidden=Q.get('test')!=='1';
+ // Keeps the line to the server open: reconnects by itself and asks for the gifts it missed
+ let es,seq=0,beat=Date.now();const connect=()=>{try{es?.close()}catch(_){}beat=Date.now();es=new EventSource('/events?v=2'+(started?'&since='+seq:''));
+  es.onmessage=e=>{beat=Date.now();let d;try{d=JSON.parse(e.data)}catch(_){return}if(d.type==='hello'){if(!seq)seq=d.seq;return}if(d.type==='beat')return;if(d.seq){if(d.seq<=seq)return;seq=d.seq}if(started||d.type==='status')event(d)}};
+ connect();setInterval(()=>{if(es.readyState===2||Date.now()-beat>35000)connect()},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(es.readyState===2||Date.now()-beat>20000))connect()})}
+window.__s={tick,event,get cur(){return cur},queue,start,get pile(){return pile},stands};
+if(!gl)$('tap').textContent='This phone cannot draw 3D';else{glInit();glc.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),500));
+const N=['h1','h2','h3','h4'];Promise.all([load('cube_bg.jpg'),...N.flatMap(n=>[load('cube_'+n+'.webp'),n==='h4'?null:load('cube_'+n+'f.webp')]),document.fonts.load('40px AB')]).then(a=>{bg=a[0];N.forEach((n,i)=>{const f=a[2+i*2];hd[n]=[a[1+i*2],f,f&&shade(f)]});if(!window.__MAN)requestAnimationFrame(frame)}).catch(()=>{$('tap').textContent='Loading failed, please reload'})}
+}
+</script></body></html>

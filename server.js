@@ -457,6 +457,14 @@ http.createServer(async (req, res) => {
     try { const b = fs.readFileSync(path.join(dir, url.pathname.slice(1))); res.writeHead(200, { 'Content-Type': { jpg: 'image/jpeg', webp: 'image/webp', woff: 'font/woff' }[url.pathname.split('.').pop()], 'Cache-Control': 'public, max-age=3600' }); return res.end(b); }
     catch (_) { res.writeHead(404); return res.end('no file'); }
   }
+  if (url.pathname === '/cube') { // Romi Cube: two hands solve a cube made of the viewer's picture
+    try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(dir, 'cube.html'), 'utf8').replace('</head>', () => '<script>window.CUBE_LIVE=true;setInterval(()=>fetch("/ping",{cache:"no-store"}).catch(()=>{}),240000)</script></head>')); }
+    catch (_) { res.writeHead(404); return res.end('no page'); }
+  }
+  if (/^\/cube_(bg\.jpg|hand\.js)$/.test(url.pathname)) {
+    try { const b = fs.readFileSync(path.join(dir, url.pathname.slice(1))); res.writeHead(200, { 'Content-Type': url.pathname.endsWith('.jpg') ? 'image/jpeg' : 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=600' }); return res.end(b); }
+    catch (_) { res.writeHead(404); return res.end('no file'); }
+  }
   if (url.pathname === '/api/pic') { // viewer pictures, only from TikTok's own image servers
     try {
       const u = new URL(url.searchParams.get('u') || '');
